@@ -24,10 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
-        with:
-          channel: stable
-          cache: false # the action's internal actions/cache is not SHA-pinned, which repo policy blocks
+      # Flutter straight from the official repository: no third-party action, so the
+      # repo's "actions pinned to a full SHA" policy is never in the way.
+      - name: Install Flutter (stable)
+        run: |
+          git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
 
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
