@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvinho: open-source voice assistant for developers</title>
+<meta name="description" content="Ask your phone 'did my build pass?'. An open-source voice assistant for developers that runs on the AI you choose, with no backend.">
+<meta property="og:title" content="Jarvinho">
+<meta property="og:description" content="Open-source voice assistant for developers. Your AI, your keys, no backend.">
+<meta property="og:image" content="https://devcatropa.github.io/jarvinho/screenshots/chat-pt-BR.png">
+<link rel="icon" href="brand/mascote-jarvinho.svg" type="image/svg+xml">
+<style>
+  :root { --teal:#14B8A6; --indigo:#6366F1; --ink:#0F172A; --muted:#475569; --bg:#F8FAFC; --card:#fff; --line:#E2E8F0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--indigo); }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  header { background:linear-gradient(135deg,var(--teal),var(--indigo)); color:#fff; padding:56px 0 64px; text-align:center; }
+  header img { width:120px; height:120px; filter:drop-shadow(0 8px 24px rgba(0,0,0,.25)); }
+  h1 { font-size:44px; margin:12px 0 4px; letter-spacing:-.5px; }
+  .tag { font-size:20px; opacity:.95; margin:0 auto 24px; max-width:620px; }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; }
+  .btn.main { background:#fff; color:var(--indigo); }
+  .btn.ghost { border:2px solid rgba(255,255,255,.8); color:#fff; }
+  .btn:focus-visible { outline:3px solid #FDE047; outline-offset:2px; }
+  section { padding:48px 0; }
+  h2 { font-size:28px; margin:0 0 20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:0; color:var(--muted); }
+  .shots { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .shots img { width:220px; border-radius:16px; border:1px solid var(--line); box-shadow:0 6px 20px rgba(15,23,42,.08); }
+  #help { background:#EEF2FF; }
+  ol.steps { padding-left:22px; } ol.steps li { margin:6px 0; }
+  code { background:#E2E8F0; padding:1px 6px; border-radius:6px; font-size:14px; }
+  .pt { border-top:1px solid var(--line); color:var(--muted); }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:24px 0 40px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="brand/mascote-jarvinho.svg" alt="Jarvinho mascot: a friendly robot with terminal-prompt eyes">
+    <h1>Jarvinho</h1>
+    <p class="tag">Ask your phone "did my build pass?". An open-source voice assistant for developers that runs on the AI you choose, with no backend.</p>
+    <div class="btns">
+      <a class="btn main" href="https://github.com/DEVcatropa/jarvinho/releases/latest">Download for Android</a>
+      <a class="btn ghost" href="https://github.com/DEVcatropa/jarvinho">View on GitHub</a>
+      <a class="btn ghost" href="#help">I want to help</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><h3>🎙️ Talk, don't type</h3><p>Ask by voice and hear the answer, using your phone's own voices.</p></div>
+      <div class="card"><h3>🔌 Your AI, your key</h3><p>Claude, OpenAI, any OpenAI-compatible service, or a local model through Ollama.</p></div>
+      <div class="card"><h3>🐙 Your projects</h3><p>Open PRs and the latest build of the repos you pick, summed up in one sentence.</p></div>
+      <div class="card"><h3>🔒 No backend</h3><p>Keys stay in your phone's secure storage. Read-only: it explains, it never merges.</p></div>
+      <div class="card"><h3>🌍 Six languages</h3><p>English, Português, Español, Français, 日本語 and 中文, plus downloadable language packs.</p></div>
+      <div class="card"><h3>▶️ Try it in 10 seconds</h3><p>Demo mode works with no key at all.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap shots">
+    <img src="screenshots/chat-pt-BR.png" alt="Chat screen">
+    <img src="screenshots/github-en.png" alt="GitHub panel">
+    <img src="screenshots/chat-ja.png" alt="Chat screen in Japanese">
+  </div>
+</section>
+
+<section id="help">
+  <div class="wrap">
+    <h2>I want to help</h2>
+    <p>Jarvinho is built by the community. You don't need to be an expert: pick something small and start.</p>
+    <div class="grid">
+      <div class="card"><h3>🌱 First contribution</h3><p><a href="https://github.com/DEVcatropa/jarvinho/labels/good%20first%20issue">Good first issues</a>: small tasks with the file to change and clear steps.</p></div>
+      <div class="card"><h3>🔌 Add an AI provider</h3><p>Gemini, Mistral, Groq… Each one is a single file in <code>lib/core/llm/</code>.</p></div>
+      <div class="card"><h3>🌍 Translate</h3><p>Add your language as a <a href="https://github.com/DEVcatropa/jarvinho/tree/main/l10n_packs">language pack</a>: plain JSON, no code.</p></div>
+      <div class="card"><h3>🐞 Report or suggest</h3><p><a href="https://github.com/DEVcatropa/jarvinho/issues/new/choose">Open an issue</a> or chat in <a href="https://github.com/DEVcatropa/jarvinho/discussions">Discussions</a>.</p></div>
+      <div class="card"><h3>🛡️ Found a security problem?</h3><p>Please report it privately. See the <a href="https://github.com/DEVcatropa/jarvinho/security/policy">security policy</a>.</p></div>
+    </div>
+    <h3 style="margin-top:28px">How to send your first change</h3>
+    <ol class="steps">
+      <li>Pick an issue and comment "I'd like to work on this".</li>
+      <li>Fork the repository and run <code>flutter pub get</code> and <code>flutter test</code>.</li>
+      <li>Make your change and open a pull request. The template has a short checklist.</li>
+      <li>The automated checks run, the maintainer reviews, and your change is merged. Welcome aboard!</li>
+    </ol>
+    <p>Full guide: <a href="https://github.com/DEVcatropa/jarvinho/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+  </div>
+</section>
+
+<section class="pt">
+  <div class="wrap" lang="pt-BR">
+    <h2>Em português</h2>
+    <p>O Jarvinho é um assistente de voz open source para quem programa, direto no celular. Você conversa com a IA que escolher e acompanha seus projetos do GitHub sem abrir o computador. Quer ajudar? Escolha uma <a href="https://github.com/DEVcatropa/jarvinho/labels/good%20first%20issue">tarefa para iniciantes</a>, traduza para o seu idioma ou mande uma ideia nas <a href="https://github.com/DEVcatropa/jarvinho/discussions">Discussões</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  MIT License · Made by <a href="https://github.com/DEVcatropa">DEVcatropa</a> and contributors.<br>
+  Jarvinho is a community project and is not affiliated with Marvel or any film studio.
+</footer>
+</body>
+</html>

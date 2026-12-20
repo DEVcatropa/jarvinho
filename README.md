@@ -1,10 +1,20 @@
-# Jarvinho
+<p align="center">
+  <img src="docs/brand/mascote-jarvinho.svg" width="160" alt="Jarvinho mascot: a friendly robot with terminal-prompt eyes">
+</p>
 
-**An open-source voice assistant for developers, on your phone.**
+<h1 align="center">Jarvinho</h1>
+
+<p align="center">
+  <b>An open-source voice assistant for developers, on your phone.</b><br>
+  <a href="https://github.com/DEVcatropa/jarvinho/releases/latest">Download APK</a> ·
+  <a href="https://devcatropa.github.io/jarvinho/">Website</a> ·
+  <a href="https://devcatropa.github.io/jarvinho/#help">I want to help</a> ·
+  <a href="https://github.com/DEVcatropa/jarvinho/discussions">Discussions</a>
+</p>
 
 Talk to the AI you choose, and check on your projects from anywhere. Ask "did my build pass?" or "what's in the new PR?" and hear the answer.
 
-> 🚧 Early stage (v0.1 in progress). Contributions are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+> 🚧 Early stage: v0.1 is out. Contributions are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/DEVcatropa/jarvinho/labels/good%20first%20issue).
 
 ## Features (v0.1)
 
@@ -53,7 +63,7 @@ Implement `LlmProvider` in `lib/core/llm/`. This is a great first contribution!
 
 ## Roadmap
 
-- [ ] v0.1: chat, voice, provider choice, GitHub panel
+- [x] v0.1: chat, voice, provider choice, GitHub panel
 - [ ] v0.2: notifications when a build fails
 - [ ] v0.3: "PC mode", to run allowed commands (tests, logs) on your computer
 - [ ] v0.4: iOS

@@ -1,0 +1,55 @@
+name: Welcome
+
+# Posts one automatic, clearly labelled welcome reply on new issues and discussions.
+# Security: no checkout, no third-party actions, and no issue/discussion text is ever
+# put into a shell command (only numeric/node IDs, passed through env).
+
+on:
+  issues:
+    types: [opened]
+  discussion:
+    types: [created]
+
+permissions: read-all
+
+jobs:
+  welcome:
+    if: github.actor != 'DEVcatropa' && github.actor != 'dependabot[bot]' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      discussions: write
+    steps:
+      - name: Write the message
+        run: |
+          cat > msg.md <<'EOF'
+          👋 Thanks for writing! This is an **automatic message** from the Jarvinho bot.
+
+          The maintainer reads every issue and discussion and will reply here. Meanwhile, these may help:
+          - 📖 [README](https://github.com/DEVcatropa/jarvinho#readme): setup, providers (Claude, OpenAI, OpenAI-compatible, Ollama) and FAQ-style notes.
+          - 📲 [Latest APK](https://github.com/DEVcatropa/jarvinho/releases/latest). Early builds use a development key, so Android asks to allow the install.
+          - 🌱 Want to contribute? See [good first issues](https://github.com/DEVcatropa/jarvinho/labels/good%20first%20issue) and [CONTRIBUTING.md](https://github.com/DEVcatropa/jarvinho/blob/main/CONTRIBUTING.md).
+          - 🛡️ Found a security problem? Please **don't** post details here: use [private vulnerability reporting](https://github.com/DEVcatropa/jarvinho/security/advisories/new).
+
+          ---
+          🇧🇷 Obrigado por escrever! Esta é uma **mensagem automática**. O mantenedor lê tudo e vai responder aqui. Problemas de segurança: use o [aviso privado](https://github.com/DEVcatropa/jarvinho/security/advisories/new), não poste aqui.
+          EOF
+
+      - name: Reply to the new issue
+        if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --body-file msg.md
+
+      - name: Reply to the new discussion
+        if: github.event_name == 'discussion'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_ID: ${{ github.event.discussion.node_id }}
+        run: |
+          gh api graphql \
+            -f query='mutation($id: ID!, $body: String!) { addDiscussionComment(input: {discussionId: $id, body: $body}) { comment { id } } }' \
+            -f id="$NODE_ID" -F body=@msg.md
