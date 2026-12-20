@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an idea for Jarvinho.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: New hosts, permissions or dependencies
+      description: Would this need the app to call a new server, ask for a new Android permission, or add a package? Say which.

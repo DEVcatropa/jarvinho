@@ -1,0 +1,202 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'Jarvinho';
+
+  @override
+  String get navChat => 'Discussion';
+
+  @override
+  String get navGithub => 'GitHub';
+
+  @override
+  String get navSettings => 'Réglages';
+
+  @override
+  String get chatHint => 'Écrivez un message…';
+
+  @override
+  String get chatEmpty =>
+      'Posez-moi une question sur votre code, vos builds ou vos pull requests.';
+
+  @override
+  String get send => 'Envoyer';
+
+  @override
+  String get listen => 'Parler';
+
+  @override
+  String get stopListening => 'Arrêter l’écoute';
+
+  @override
+  String get speakReplies => 'Lire les réponses à voix haute';
+
+  @override
+  String get voiceUnavailable =>
+      'La saisie vocale n’est pas disponible sur cet appareil.';
+
+  @override
+  String get thinking => 'Réflexion…';
+
+  @override
+  String errorMessage(String message) {
+    return 'Erreur : $message';
+  }
+
+  @override
+  String get noProviderConfigured =>
+      'Configurez d’abord un fournisseur d’IA dans les Réglages.';
+
+  @override
+  String get settingsProvider => 'Fournisseur d’IA';
+
+  @override
+  String get settingsModel => 'Modèle';
+
+  @override
+  String get settingsApiKey => 'Clé d’API';
+
+  @override
+  String get settingsApiKeyHint => 'Enregistrée uniquement sur cet appareil';
+
+  @override
+  String get settingsOllamaUrl => 'Adresse d’Ollama';
+
+  @override
+  String get settingsOllamaUrlHint => 'Par exemple http://192.168.0.10:11434';
+
+  @override
+  String get settingsGithubToken => 'Jeton GitHub (lecture seule)';
+
+  @override
+  String get settingsRepos => 'Dépôts';
+
+  @override
+  String get settingsReposHint =>
+      'propriétaire/dépôt, séparés par des virgules';
+
+  @override
+  String get settingsLanguage => 'Langue';
+
+  @override
+  String get settingsLanguageSystem => 'Langue du système';
+
+  @override
+  String get settingsMoreLanguages => 'Autres langues…';
+
+  @override
+  String get settingsSave => 'Enregistrer';
+
+  @override
+  String get settingsSaved => 'Réglages enregistrés.';
+
+  @override
+  String get invalidUrl =>
+      'Utilisez HTTPS. Le HTTP simple ne fonctionne que pour une adresse du réseau local, avec l’option Wi-Fi activée.';
+
+  @override
+  String invalidRepo(String repo) {
+    return 'Dépôt non valide : $repo';
+  }
+
+  @override
+  String get langPackDownloading => 'Téléchargement du pack de langue…';
+
+  @override
+  String langPackFailed(String locale) {
+    return 'Impossible de charger le pack de langue $locale. L’anglais sera utilisé.';
+  }
+
+  @override
+  String langPackInstalled(String name) {
+    return 'Pack de langue installé : $name';
+  }
+
+  @override
+  String get langPackPrompt => 'Choisissez une langue à télécharger';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get githubNoRepos =>
+      'Ajoutez des dépôts dans les Réglages pour les voir ici.';
+
+  @override
+  String get githubRefresh => 'Actualiser';
+
+  @override
+  String githubOpenPrs(int count) {
+    return 'Pull requests ouvertes : $count';
+  }
+
+  @override
+  String get githubNoPrs => 'Aucune pull request ouverte.';
+
+  @override
+  String githubLastRun(String status) {
+    return 'Dernier build : $status';
+  }
+
+  @override
+  String get githubNoRuns => 'Aucun build pour l’instant.';
+
+  @override
+  String get githubSummarize => 'Résumer avec l’IA';
+
+  @override
+  String get runSuccess => 'réussi';
+
+  @override
+  String get runFailure => 'échoué';
+
+  @override
+  String get runInProgress => 'en cours';
+
+  @override
+  String get runCancelled => 'annulé';
+
+  @override
+  String get privacyTagline =>
+      'Lecture seule. Vos clés restent sur votre appareil. Aucun serveur.';
+
+  @override
+  String get demoReply =>
+      'Mode démo : ceci est une réponse d’exemple. Ouvrez les Réglages et choisissez une IA (Claude, OpenAI, un serveur compatible ou Ollama) pour obtenir de vraies réponses.';
+
+  @override
+  String get providerDemo => 'Démo (sans clé)';
+
+  @override
+  String get providerCompatible =>
+      'Compatible OpenAI (OpenRouter, LM Studio, Groq…)';
+
+  @override
+  String get settingsBaseUrl => 'Adresse du serveur (URL de base)';
+
+  @override
+  String get settingsBaseUrlHint => 'Par exemple https://openrouter.ai/api/v1';
+
+  @override
+  String get settingsAllowLanHttp =>
+      'Autoriser les connexions non chiffrées sur mon réseau Wi-Fi';
+
+  @override
+  String get settingsAllowLanHttpHint =>
+      'Uniquement pour des adresses locales comme 192.168.x.x ou 10.x.x.x';
+
+  @override
+  String get settingsTestConnection => 'Tester la connexion';
+
+  @override
+  String get connectionOk => 'La connexion fonctionne.';
+}

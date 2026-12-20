@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Found a security problem?** Do not open an issue. Use Security → "Report a vulnerability" instead.
+        Never paste API keys or tokens here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open Settings\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jarvinho version
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 7, Android 15"
+  - type: dropdown
+    id: provider
+    attributes:
+      label: AI provider
+      options: ["Anthropic", "OpenAI", "Ollama", "Not related"]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove any keys or tokens before pasting.
+      render: shell

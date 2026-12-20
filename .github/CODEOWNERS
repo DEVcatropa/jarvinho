@@ -1,0 +1,12 @@
+# Every change needs a review from the owner.
+# Turn on "Require review from Code Owners" in the main branch ruleset for this to be enforced.
+*                   @DEVcatropa
+
+# High-risk paths: dependencies, CI, Android build, and the code that handles keys and network calls.
+# Listed on their own so the owner stays the reviewer even if more owners are added to "*" later.
+/pubspec.yaml       @DEVcatropa
+/pubspec.lock       @DEVcatropa
+/.github/           @DEVcatropa
+/android/           @DEVcatropa
+/lib/core/          @DEVcatropa
+/SECURITY.md        @DEVcatropa

@@ -1,0 +1,130 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../llm/anthropic_provider.dart';
+import '../llm/ollama_provider.dart';
+import '../llm/openai_provider.dart';
+import '../net/host_allowlist.dart';
+
+enum ProviderKind { demo, anthropic, openai, compatible, ollama }
+
+/// Secrets kept only in secure storage. Each one goes only to its own provider.
+enum Secret { anthropicKey, openaiKey, compatibleKey, githubToken }
+
+/// Non-secret settings. Keys and tokens never live here.
+class AppSettings {
+  const AppSettings({
+    this.provider = ProviderKind.demo,
+    this.model = 'demo',
+    this.ollamaUrl = 'http://192.168.0.10:11434',
+    this.compatibleUrl = 'https://openrouter.ai/api/v1',
+    this.allowLanHttp = false,
+    this.localeCode,
+    this.repos = const [],
+  });
+
+  final ProviderKind provider;
+  final String model;
+  final String ollamaUrl;
+
+  /// Base URL of an OpenAI-compatible server. The user adds this host explicitly.
+  final String compatibleUrl;
+
+  /// Opt-in for plain HTTP to a local-network address (Ollama, LM Studio).
+  final bool allowLanHttp;
+
+  /// null = follow the system language.
+  final String? localeCode;
+  final List<String> repos;
+
+  static String defaultModelFor(ProviderKind p) => switch (p) {
+    ProviderKind.demo => 'demo',
+    ProviderKind.anthropic => AnthropicProvider.defaultModel,
+    ProviderKind.openai => OpenAiProvider.defaultModel,
+    ProviderKind.compatible => '',
+    ProviderKind.ollama => OllamaProvider.defaultModel,
+  };
+
+  static List<String> modelsFor(ProviderKind p) => switch (p) {
+    ProviderKind.demo => const ['demo'],
+    ProviderKind.anthropic => AnthropicProvider.models,
+    ProviderKind.openai => OpenAiProvider.models,
+    ProviderKind.compatible => const [],
+    ProviderKind.ollama => OllamaProvider.models,
+  };
+
+  /// The user-typed server address the current provider uses, if any.
+  String? get userServerUrl => switch (provider) {
+    ProviderKind.ollama => ollamaUrl,
+    ProviderKind.compatible => compatibleUrl,
+    _ => null,
+  };
+
+  AppSettings copyWith({
+    ProviderKind? provider,
+    String? model,
+    String? ollamaUrl,
+    String? compatibleUrl,
+    bool? allowLanHttp,
+    String? Function()? localeCode,
+    List<String>? repos,
+  }) => AppSettings(
+    provider: provider ?? this.provider,
+    model: model ?? this.model,
+    ollamaUrl: ollamaUrl ?? this.ollamaUrl,
+    compatibleUrl: compatibleUrl ?? this.compatibleUrl,
+    allowLanHttp: allowLanHttp ?? this.allowLanHttp,
+    localeCode: localeCode != null ? localeCode() : this.localeCode,
+    repos: repos ?? this.repos,
+  );
+}
+
+final repoPattern = RegExp(r'^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$');
+
+/// True when [s] has a user server address the allowlist accepts (or needs none).
+bool userServerAllowed(AppSettings s) =>
+    s.userServerUrl == null || isAllowedUserUrl(s.userServerUrl!, allowLanHttp: s.allowLanHttp);
+
+class SettingsStore {
+  SettingsStore(this._prefs, [FlutterSecureStorage? secure])
+    : _secure = secure ?? const FlutterSecureStorage();
+
+  final SharedPreferences _prefs;
+  final FlutterSecureStorage _secure;
+
+  SharedPreferences get prefs => _prefs;
+
+  AppSettings load() {
+    const d = AppSettings();
+    final provider = ProviderKind.values.asNameMap()[_prefs.getString('provider')] ?? d.provider;
+    return AppSettings(
+      provider: provider,
+      model: _prefs.getString('model') ?? AppSettings.defaultModelFor(provider),
+      ollamaUrl: _prefs.getString('ollamaUrl') ?? d.ollamaUrl,
+      compatibleUrl: _prefs.getString('compatibleUrl') ?? d.compatibleUrl,
+      allowLanHttp: _prefs.getBool('allowLanHttp') ?? false,
+      localeCode: _prefs.getString('locale'),
+      repos: (_prefs.getStringList('repos') ?? []).where(repoPattern.hasMatch).toList(),
+    );
+  }
+
+  Future<void> save(AppSettings s) async {
+    await _prefs.setString('provider', s.provider.name);
+    await _prefs.setString('model', s.model);
+    await _prefs.setString('ollamaUrl', s.ollamaUrl);
+    await _prefs.setString('compatibleUrl', s.compatibleUrl);
+    await _prefs.setBool('allowLanHttp', s.allowLanHttp);
+    if (s.localeCode == null) {
+      await _prefs.remove('locale');
+    } else {
+      await _prefs.setString('locale', s.localeCode!);
+    }
+    await _prefs.setStringList('repos', s.repos);
+  }
+
+  Future<String?> readSecret(Secret s) => _secure.read(key: s.name);
+
+  /// Empty value deletes the secret.
+  Future<void> writeSecret(Secret s, String value) =>
+      value.isEmpty ? _secure.delete(key: s.name) : _secure.write(key: s.name, value: value);
+}

@@ -1,0 +1,502 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_pt.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('ja'),
+    Locale('pt'),
+    Locale('pt', 'BR'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jarvinho'**
+  String get appTitle;
+
+  /// No description provided for @navChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get navChat;
+
+  /// No description provided for @navGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get navGithub;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message…'**
+  String get chatHint;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me about your code, your builds or your pull requests.'**
+  String get chatEmpty;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @listen.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get listen;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get stopListening;
+
+  /// No description provided for @speakReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Read replies aloud'**
+  String get speakReplies;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input is not available on this device.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get thinking;
+
+  /// No description provided for @errorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String errorMessage(String message);
+
+  /// No description provided for @noProviderConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an AI provider in Settings first.'**
+  String get noProviderConfigured;
+
+  /// No description provided for @settingsProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'AI provider'**
+  String get settingsProvider;
+
+  /// No description provided for @settingsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get settingsModel;
+
+  /// No description provided for @settingsApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settingsApiKey;
+
+  /// No description provided for @settingsApiKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored only on this device'**
+  String get settingsApiKeyHint;
+
+  /// No description provided for @settingsOllamaUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Ollama address'**
+  String get settingsOllamaUrl;
+
+  /// No description provided for @settingsOllamaUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example http://192.168.0.10:11434'**
+  String get settingsOllamaUrlHint;
+
+  /// No description provided for @settingsGithubToken.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub token (read-only)'**
+  String get settingsGithubToken;
+
+  /// No description provided for @settingsRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Repositories'**
+  String get settingsRepos;
+
+  /// No description provided for @settingsReposHint.
+  ///
+  /// In en, this message translates to:
+  /// **'owner/repo, separated by commas'**
+  String get settingsReposHint;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsMoreLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'More languages…'**
+  String get settingsMoreLanguages;
+
+  /// No description provided for @settingsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get settingsSave;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get settingsSaved;
+
+  /// No description provided for @invalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Use HTTPS. Plain HTTP works only for a local-network address, with the Wi-Fi option turned on.'**
+  String get invalidUrl;
+
+  /// No description provided for @invalidRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid repository: {repo}'**
+  String invalidRepo(String repo);
+
+  /// No description provided for @langPackDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading language pack…'**
+  String get langPackDownloading;
+
+  /// No description provided for @langPackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the language pack for {locale}. Using English.'**
+  String langPackFailed(String locale);
+
+  /// No description provided for @langPackInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Language pack installed: {name}'**
+  String langPackInstalled(String name);
+
+  /// No description provided for @langPackPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a language to download'**
+  String get langPackPrompt;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @githubNoRepos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add repositories in Settings to see them here.'**
+  String get githubNoRepos;
+
+  /// No description provided for @githubRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get githubRefresh;
+
+  /// No description provided for @githubOpenPrs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open pull requests: {count}'**
+  String githubOpenPrs(int count);
+
+  /// No description provided for @githubNoPrs.
+  ///
+  /// In en, this message translates to:
+  /// **'No open pull requests.'**
+  String get githubNoPrs;
+
+  /// No description provided for @githubLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Last build: {status}'**
+  String githubLastRun(String status);
+
+  /// No description provided for @githubNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No builds yet.'**
+  String get githubNoRuns;
+
+  /// No description provided for @githubSummarize.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize with AI'**
+  String get githubSummarize;
+
+  /// No description provided for @runSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get runSuccess;
+
+  /// No description provided for @runFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get runFailure;
+
+  /// No description provided for @runInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'running'**
+  String get runInProgress;
+
+  /// No description provided for @runCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get runCancelled;
+
+  /// No description provided for @privacyTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only. Your keys stay on your device. No server.'**
+  String get privacyTagline;
+
+  /// No description provided for @demoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: this is a sample answer. Open Settings and choose an AI (Claude, OpenAI, a compatible server or Ollama) to get real replies.'**
+  String get demoReply;
+
+  /// No description provided for @providerDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo (no key needed)'**
+  String get providerDemo;
+
+  /// No description provided for @providerCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI-compatible (OpenRouter, LM Studio, Groq…)'**
+  String get providerCompatible;
+
+  /// No description provided for @settingsBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address (base URL)'**
+  String get settingsBaseUrl;
+
+  /// No description provided for @settingsBaseUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example https://openrouter.ai/api/v1'**
+  String get settingsBaseUrlHint;
+
+  /// No description provided for @settingsAllowLanHttp.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow unencrypted connections on my Wi-Fi network'**
+  String get settingsAllowLanHttp;
+
+  /// No description provided for @settingsAllowLanHttpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for local addresses such as 192.168.x.x or 10.x.x.x'**
+  String get settingsAllowLanHttpHint;
+
+  /// No description provided for @settingsTestConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get settingsTestConnection;
+
+  /// No description provided for @connectionOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection works.'**
+  String get connectionOk;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) => <String>[
+    'en',
+    'es',
+    'fr',
+    'ja',
+    'pt',
+    'zh',
+  ].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
+        }
+        break;
+      }
+  }
+
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'pt':
+      return AppLocalizationsPt();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

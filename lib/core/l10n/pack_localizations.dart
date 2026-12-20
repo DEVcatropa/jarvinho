@@ -1,0 +1,188 @@
+// Serves a downloaded language pack. Every getter falls back to English.
+// When you add a key to app_en.arb, add its override here too
+// (test/language_pack_test.dart checks that none is missing).
+
+import '../../l10n/app_localizations_en.dart';
+import 'language_pack.dart';
+
+class PackLocalizations extends AppLocalizationsEn {
+  PackLocalizations(this.pack) : super(pack.locale);
+  final LanguagePack pack;
+
+  String _s(String key, String english, [Map<String, Object> args = const {}]) {
+    final v = pack.strings[key];
+    if (v == null) return english;
+    return v.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => '${args[m.group(1)] ?? m.group(0)}');
+  }
+
+  @override
+  String get appTitle => _s('appTitle', super.appTitle);
+
+  @override
+  String get navChat => _s('navChat', super.navChat);
+
+  @override
+  String get navGithub => _s('navGithub', super.navGithub);
+
+  @override
+  String get navSettings => _s('navSettings', super.navSettings);
+
+  @override
+  String get chatHint => _s('chatHint', super.chatHint);
+
+  @override
+  String get chatEmpty => _s('chatEmpty', super.chatEmpty);
+
+  @override
+  String get send => _s('send', super.send);
+
+  @override
+  String get listen => _s('listen', super.listen);
+
+  @override
+  String get stopListening => _s('stopListening', super.stopListening);
+
+  @override
+  String get speakReplies => _s('speakReplies', super.speakReplies);
+
+  @override
+  String get voiceUnavailable => _s('voiceUnavailable', super.voiceUnavailable);
+
+  @override
+  String get thinking => _s('thinking', super.thinking);
+
+  @override
+  String get noProviderConfigured => _s('noProviderConfigured', super.noProviderConfigured);
+
+  @override
+  String get settingsProvider => _s('settingsProvider', super.settingsProvider);
+
+  @override
+  String get settingsModel => _s('settingsModel', super.settingsModel);
+
+  @override
+  String get settingsApiKey => _s('settingsApiKey', super.settingsApiKey);
+
+  @override
+  String get settingsApiKeyHint => _s('settingsApiKeyHint', super.settingsApiKeyHint);
+
+  @override
+  String get settingsOllamaUrl => _s('settingsOllamaUrl', super.settingsOllamaUrl);
+
+  @override
+  String get settingsOllamaUrlHint => _s('settingsOllamaUrlHint', super.settingsOllamaUrlHint);
+
+  @override
+  String get settingsGithubToken => _s('settingsGithubToken', super.settingsGithubToken);
+
+  @override
+  String get settingsRepos => _s('settingsRepos', super.settingsRepos);
+
+  @override
+  String get settingsReposHint => _s('settingsReposHint', super.settingsReposHint);
+
+  @override
+  String get settingsLanguage => _s('settingsLanguage', super.settingsLanguage);
+
+  @override
+  String get settingsLanguageSystem => _s('settingsLanguageSystem', super.settingsLanguageSystem);
+
+  @override
+  String get settingsMoreLanguages => _s('settingsMoreLanguages', super.settingsMoreLanguages);
+
+  @override
+  String get settingsSave => _s('settingsSave', super.settingsSave);
+
+  @override
+  String get settingsSaved => _s('settingsSaved', super.settingsSaved);
+
+  @override
+  String get invalidUrl => _s('invalidUrl', super.invalidUrl);
+
+  @override
+  String get langPackDownloading => _s('langPackDownloading', super.langPackDownloading);
+
+  @override
+  String get langPackPrompt => _s('langPackPrompt', super.langPackPrompt);
+
+  @override
+  String get cancel => _s('cancel', super.cancel);
+
+  @override
+  String get githubNoRepos => _s('githubNoRepos', super.githubNoRepos);
+
+  @override
+  String get githubRefresh => _s('githubRefresh', super.githubRefresh);
+
+  @override
+  String get githubNoPrs => _s('githubNoPrs', super.githubNoPrs);
+
+  @override
+  String get githubNoRuns => _s('githubNoRuns', super.githubNoRuns);
+
+  @override
+  String get githubSummarize => _s('githubSummarize', super.githubSummarize);
+
+  @override
+  String get runSuccess => _s('runSuccess', super.runSuccess);
+
+  @override
+  String get runFailure => _s('runFailure', super.runFailure);
+
+  @override
+  String get runInProgress => _s('runInProgress', super.runInProgress);
+
+  @override
+  String get runCancelled => _s('runCancelled', super.runCancelled);
+
+  @override
+  String get privacyTagline => _s('privacyTagline', super.privacyTagline);
+
+  @override
+  String get demoReply => _s('demoReply', super.demoReply);
+
+  @override
+  String get providerDemo => _s('providerDemo', super.providerDemo);
+
+  @override
+  String get providerCompatible => _s('providerCompatible', super.providerCompatible);
+
+  @override
+  String get settingsBaseUrl => _s('settingsBaseUrl', super.settingsBaseUrl);
+
+  @override
+  String get settingsBaseUrlHint => _s('settingsBaseUrlHint', super.settingsBaseUrlHint);
+
+  @override
+  String get settingsAllowLanHttp => _s('settingsAllowLanHttp', super.settingsAllowLanHttp);
+
+  @override
+  String get settingsAllowLanHttpHint => _s('settingsAllowLanHttpHint', super.settingsAllowLanHttpHint);
+
+  @override
+  String get settingsTestConnection => _s('settingsTestConnection', super.settingsTestConnection);
+
+  @override
+  String get connectionOk => _s('connectionOk', super.connectionOk);
+
+  @override
+  String errorMessage(String message) =>
+      _s('errorMessage', super.errorMessage(message), {'message': message});
+
+  @override
+  String invalidRepo(String repo) => _s('invalidRepo', super.invalidRepo(repo), {'repo': repo});
+
+  @override
+  String langPackFailed(String locale) =>
+      _s('langPackFailed', super.langPackFailed(locale), {'locale': locale});
+
+  @override
+  String langPackInstalled(String name) =>
+      _s('langPackInstalled', super.langPackInstalled(name), {'name': name});
+
+  @override
+  String githubOpenPrs(int count) => _s('githubOpenPrs', super.githubOpenPrs(count), {'count': count});
+
+  @override
+  String githubLastRun(String status) => _s('githubLastRun', super.githubLastRun(status), {'status': status});
+}

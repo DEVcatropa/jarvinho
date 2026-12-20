@@ -1,0 +1,101 @@
+{
+  "@@locale": "en",
+  "appTitle": "Jarvinho",
+  "navChat": "Chat",
+  "navGithub": "GitHub",
+  "navSettings": "Settings",
+  "chatHint": "Type a message…",
+  "chatEmpty": "Ask me about your code, your builds or your pull requests.",
+  "send": "Send",
+  "listen": "Speak",
+  "stopListening": "Stop listening",
+  "speakReplies": "Read replies aloud",
+  "voiceUnavailable": "Voice input is not available on this device.",
+  "thinking": "Thinking…",
+  "errorMessage": "Error: {message}",
+  "@errorMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "noProviderConfigured": "Set up an AI provider in Settings first.",
+  "settingsProvider": "AI provider",
+  "settingsModel": "Model",
+  "settingsApiKey": "API key",
+  "settingsApiKeyHint": "Stored only on this device",
+  "settingsOllamaUrl": "Ollama address",
+  "settingsOllamaUrlHint": "For example http://192.168.0.10:11434",
+  "settingsGithubToken": "GitHub token (read-only)",
+  "settingsRepos": "Repositories",
+  "settingsReposHint": "owner/repo, separated by commas",
+  "settingsLanguage": "Language",
+  "settingsLanguageSystem": "System default",
+  "settingsMoreLanguages": "More languages…",
+  "settingsSave": "Save",
+  "settingsSaved": "Settings saved.",
+  "invalidUrl": "Use HTTPS. Plain HTTP works only for a local-network address, with the Wi-Fi option turned on.",
+  "invalidRepo": "Invalid repository: {repo}",
+  "@invalidRepo": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      }
+    }
+  },
+  "langPackDownloading": "Downloading language pack…",
+  "langPackFailed": "Could not load the language pack for {locale}. Using English.",
+  "@langPackFailed": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "langPackInstalled": "Language pack installed: {name}",
+  "@langPackInstalled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "langPackPrompt": "Choose a language to download",
+  "cancel": "Cancel",
+  "githubNoRepos": "Add repositories in Settings to see them here.",
+  "githubRefresh": "Refresh",
+  "githubOpenPrs": "Open pull requests: {count}",
+  "@githubOpenPrs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubNoPrs": "No open pull requests.",
+  "githubLastRun": "Last build: {status}",
+  "@githubLastRun": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "githubNoRuns": "No builds yet.",
+  "githubSummarize": "Summarize with AI",
+  "runSuccess": "passed",
+  "runFailure": "failed",
+  "runInProgress": "running",
+  "runCancelled": "cancelled",
+  "privacyTagline": "Read-only. Your keys stay on your device. No server.",
+  "demoReply": "Demo mode: this is a sample answer. Open Settings and choose an AI (Claude, OpenAI, a compatible server or Ollama) to get real replies.",
+  "providerDemo": "Demo (no key needed)",
+  "providerCompatible": "OpenAI-compatible (OpenRouter, LM Studio, Groq…)",
+  "settingsBaseUrl": "Server address (base URL)",
+  "settingsBaseUrlHint": "For example https://openrouter.ai/api/v1",
+  "settingsAllowLanHttp": "Allow unencrypted connections on my Wi-Fi network",
+  "settingsAllowLanHttpHint": "Only for local addresses such as 192.168.x.x or 10.x.x.x",
+  "settingsTestConnection": "Test connection",
+  "connectionOk": "Connection works."
+}

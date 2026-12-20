@@ -1,0 +1,193 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Japanese (`ja`).
+class AppLocalizationsJa extends AppLocalizations {
+  AppLocalizationsJa([String locale = 'ja']) : super(locale);
+
+  @override
+  String get appTitle => 'Jarvinho';
+
+  @override
+  String get navChat => 'チャット';
+
+  @override
+  String get navGithub => 'GitHub';
+
+  @override
+  String get navSettings => '設定';
+
+  @override
+  String get chatHint => 'メッセージを入力…';
+
+  @override
+  String get chatEmpty => 'コード、ビルド、プルリクエストについて聞いてください。';
+
+  @override
+  String get send => '送信';
+
+  @override
+  String get listen => '話す';
+
+  @override
+  String get stopListening => '聞き取りを停止';
+
+  @override
+  String get speakReplies => '返答を読み上げる';
+
+  @override
+  String get voiceUnavailable => 'このデバイスでは音声入力を利用できません。';
+
+  @override
+  String get thinking => '考え中…';
+
+  @override
+  String errorMessage(String message) {
+    return 'エラー: $message';
+  }
+
+  @override
+  String get noProviderConfigured => 'まず設定で AI プロバイダーを設定してください。';
+
+  @override
+  String get settingsProvider => 'AI プロバイダー';
+
+  @override
+  String get settingsModel => 'モデル';
+
+  @override
+  String get settingsApiKey => 'API キー';
+
+  @override
+  String get settingsApiKeyHint => 'このデバイスにのみ保存されます';
+
+  @override
+  String get settingsOllamaUrl => 'Ollama のアドレス';
+
+  @override
+  String get settingsOllamaUrlHint => '例: http://192.168.0.10:11434';
+
+  @override
+  String get settingsGithubToken => 'GitHub トークン（読み取り専用）';
+
+  @override
+  String get settingsRepos => 'リポジトリ';
+
+  @override
+  String get settingsReposHint => 'owner/repo をカンマ区切りで';
+
+  @override
+  String get settingsLanguage => '言語';
+
+  @override
+  String get settingsLanguageSystem => 'システムの既定';
+
+  @override
+  String get settingsMoreLanguages => 'その他の言語…';
+
+  @override
+  String get settingsSave => '保存';
+
+  @override
+  String get settingsSaved => '設定を保存しました。';
+
+  @override
+  String get invalidUrl =>
+      'HTTPS を使用してください。HTTP はローカルネットワーク内のアドレスで、Wi-Fi のオプションをオンにした場合のみ使えます。';
+
+  @override
+  String invalidRepo(String repo) {
+    return '無効なリポジトリ: $repo';
+  }
+
+  @override
+  String get langPackDownloading => '言語パックをダウンロード中…';
+
+  @override
+  String langPackFailed(String locale) {
+    return '$locale の言語パックを読み込めませんでした。英語を使用します。';
+  }
+
+  @override
+  String langPackInstalled(String name) {
+    return '言語パックをインストールしました: $name';
+  }
+
+  @override
+  String get langPackPrompt => 'ダウンロードする言語を選択';
+
+  @override
+  String get cancel => 'キャンセル';
+
+  @override
+  String get githubNoRepos => '設定でリポジトリを追加すると、ここに表示されます。';
+
+  @override
+  String get githubRefresh => '更新';
+
+  @override
+  String githubOpenPrs(int count) {
+    return 'オープンなプルリクエスト: $count';
+  }
+
+  @override
+  String get githubNoPrs => 'オープンなプルリクエストはありません。';
+
+  @override
+  String githubLastRun(String status) {
+    return '最新のビルド: $status';
+  }
+
+  @override
+  String get githubNoRuns => 'まだビルドはありません。';
+
+  @override
+  String get githubSummarize => 'AI で要約';
+
+  @override
+  String get runSuccess => '成功';
+
+  @override
+  String get runFailure => '失敗';
+
+  @override
+  String get runInProgress => '実行中';
+
+  @override
+  String get runCancelled => 'キャンセル済み';
+
+  @override
+  String get privacyTagline => '読み取り専用。キーはこのデバイスにのみ保存されます。サーバーはありません。';
+
+  @override
+  String get demoReply =>
+      'デモモード: これはサンプルの返答です。設定を開いて AI（Claude、OpenAI、互換サーバー、Ollama）を選ぶと、実際の返答が得られます。';
+
+  @override
+  String get providerDemo => 'デモ（キー不要）';
+
+  @override
+  String get providerCompatible => 'OpenAI 互換（OpenRouter、LM Studio、Groq など）';
+
+  @override
+  String get settingsBaseUrl => 'サーバーのアドレス（ベース URL）';
+
+  @override
+  String get settingsBaseUrlHint => '例: https://openrouter.ai/api/v1';
+
+  @override
+  String get settingsAllowLanHttp => 'Wi-Fi ネットワーク内での暗号化されていない接続を許可する';
+
+  @override
+  String get settingsAllowLanHttpHint => '192.168.x.x や 10.x.x.x などのローカルアドレスのみ';
+
+  @override
+  String get settingsTestConnection => '接続をテスト';
+
+  @override
+  String get connectionOk => '接続できました。';
+}

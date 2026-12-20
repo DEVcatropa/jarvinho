@@ -1,0 +1,46 @@
+import 'package:http/http.dart' as http;
+
+import 'llm_provider.dart';
+
+/// OpenAI, or any OpenAI-compatible server (OpenRouter, LM Studio, Groq…),
+/// through the Chat Completions API.
+class OpenAiProvider implements LlmProvider {
+  OpenAiProvider({
+    required this.apiKey,
+    required this.model,
+    this.baseUrl = openAiBaseUrl,
+    http.Client? client,
+  }) : _client = client ?? http.Client();
+
+  static const openAiBaseUrl = 'https://api.openai.com/v1';
+
+  static const defaultModel = 'gpt-5-mini';
+  static const models = ['gpt-5-mini', 'gpt-5'];
+
+  final String apiKey;
+  final String baseUrl;
+  final String model;
+  final http.Client _client;
+
+  @override
+  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+    final json = await postJson(
+      _client,
+      Uri.parse('${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}/chat/completions'),
+      {if (apiKey.isNotEmpty) 'authorization': 'Bearer $apiKey'},
+      {
+        'model': model,
+        'messages': [
+          if (system != null) {'role': 'system', 'content': system},
+          for (final m in messages) {'role': m.role, 'content': m.text},
+        ],
+      },
+    );
+    final choices = json['choices'];
+    final first = choices is List && choices.isNotEmpty ? choices.first : null;
+    final msg = first is Map ? first['message'] : null;
+    final text = msg is Map ? msg['content'] : null;
+    if (text is! String) throw LlmException('Unexpected response from ${Uri.parse(baseUrl).host}');
+    return text;
+  }
+}

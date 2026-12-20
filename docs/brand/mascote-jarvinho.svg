@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">Jarvinho mascot: a small friendly robot with a terminal face and a voice wave</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <!-- app-icon background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- antenna with signal dot -->
+  <line x1="256" y1="92" x2="256" y2="138" stroke="#F8FAFC" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="84" r="18" fill="#FDE047"/>
+  <!-- ears / headset -->
+  <rect x="96" y="210" width="40" height="96" rx="20" fill="#F8FAFC"/>
+  <rect x="376" y="210" width="40" height="96" rx="20" fill="#F8FAFC"/>
+  <!-- head -->
+  <rect x="128" y="138" width="256" height="236" rx="72" fill="#F8FAFC"/>
+  <!-- screen face -->
+  <rect x="160" y="178" width="192" height="132" rx="40" fill="#0F172A"/>
+  <!-- terminal-prompt eyes: ">" and "_" -->
+  <polyline points="196,220 222,240 196,260" fill="none" stroke="#5EEAD4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="276" y1="262" x2="316" y2="262" stroke="#5EEAD4" stroke-width="14" stroke-linecap="round"/>
+  <!-- smile -->
+  <path d="M226 284 Q256 300 286 284" fill="none" stroke="#A5B4FC" stroke-width="8" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <circle cx="180" cy="338" r="10" fill="#FDA4AF"/>
+  <circle cx="332" cy="338" r="10" fill="#FDA4AF"/>
+  <!-- voice wave -->
+  <g stroke="#F8FAFC" stroke-width="12" stroke-linecap="round">
+    <line x1="196" y1="420" x2="196" y2="436"/>
+    <line x1="226" y1="408" x2="226" y2="448"/>
+    <line x1="256" y1="398" x2="256" y2="458"/>
+    <line x1="286" y1="408" x2="286" y2="448"/>
+    <line x1="316" y1="420" x2="316" y2="436"/>
+  </g>
+</svg>

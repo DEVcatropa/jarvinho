@@ -1,0 +1,204 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app_controller.dart';
+import '../../core/llm/llm_provider.dart';
+import '../../l10n/app_localizations.dart';
+
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key, required this.app});
+  final AppController app;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final _messages = <ChatMessage>[];
+  final _input = TextEditingController();
+  bool _busy = false;
+  bool _listening = false;
+  bool _speak = true;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final text = _input.text.trim();
+    if (text.isEmpty || _busy) return;
+    final t = AppLocalizations.of(context);
+    final app = widget.app;
+    final system = app.systemPrompt(context);
+    final lang = app.languageTag(context);
+    setState(() {
+      _messages.add(ChatMessage('user', text));
+      _input.clear();
+      _busy = true;
+    });
+    String reply;
+    var role = 'error';
+    try {
+      final provider = await app.provider(demoReply: t.demoReply);
+      reply = provider == null
+          ? t.noProviderConfigured
+          : await provider.complete(_messages.where((m) => m.role != 'error').toList(), system: system);
+      if (provider != null) {
+        role = 'assistant';
+        if (_speak) app.voice.speak(reply, lang);
+      }
+    } on LlmException catch (e) {
+      reply = t.errorMessage(e.message);
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      // Errors are shown but never sent back to the AI as if it said them.
+      _messages.add(ChatMessage(role, reply));
+    });
+  }
+
+  Future<void> _toggleMic() async {
+    final app = widget.app;
+    if (_listening) {
+      await app.voice.stopListening();
+      setState(() => _listening = false);
+      return;
+    }
+    final t = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await app.voice.listen(app.languageTag(context), (text, done) {
+      if (!mounted) return;
+      setState(() {
+        _input.text = text;
+        if (done) _listening = false;
+      });
+      if (done) _send();
+    });
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(t.voiceUnavailable)));
+    } else {
+      setState(() => _listening = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t.appTitle),
+        actions: [
+          IconButton(
+            tooltip: t.speakReplies,
+            isSelected: _speak,
+            icon: const Icon(Icons.volume_off_outlined),
+            selectedIcon: const Icon(Icons.volume_up),
+            onPressed: () {
+              setState(() => _speak = !_speak);
+              if (!_speak) widget.app.voice.stopSpeaking();
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: _messages.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            t.chatEmpty,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.lock_outline, size: 16, color: scheme.primary),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  t.privacyTagline,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(color: scheme.primary),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(12),
+                    itemCount: _messages.length + (_busy ? 1 : 0),
+                    itemBuilder: (context, i) {
+                      if (i == _messages.length) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(t.thinking, style: const TextStyle(fontStyle: FontStyle.italic)),
+                        );
+                      }
+                      final m = _messages[i];
+                      final mine = m.role == 'user';
+                      return Align(
+                        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.all(12),
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          decoration: BoxDecoration(
+                            color: mine
+                                ? scheme.primaryContainer
+                                : m.role == 'error'
+                                ? scheme.errorContainer
+                                : scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: SelectableText(m.text),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Row(
+                children: [
+                  IconButton.filledTonal(
+                    tooltip: _listening ? t.stopListening : t.listen,
+                    icon: Icon(_listening ? Icons.stop : Icons.mic),
+                    onPressed: _toggleMic,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      decoration: InputDecoration(hintText: t.chatHint, border: const OutlineInputBorder()),
+                      onSubmitted: (_) => _send(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: t.send,
+                    icon: const Icon(Icons.send),
+                    onPressed: _busy ? null : _send,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
