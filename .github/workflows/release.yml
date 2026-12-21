@@ -36,9 +36,26 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
-      # Signed with the debug key for now (android/app/build.gradle.kts), so it installs
-      # but cannot go to Google Play. A real key comes later from repository secrets.
+      # Every release must be signed with the same key, or phones refuse the update.
+      # The key lives only in repository secrets; the release fails without it.
+      - name: Write signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD secrets"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=jarvinho\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+
       - run: flutter build apk --release
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f android/release.jks android/key.properties
 
       - name: Rename APK and write its checksum
         env:
