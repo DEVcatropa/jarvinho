@@ -1,0 +1,1 @@
+Voice assistant for developers. Bring your own AI: Claude, OpenAI or Ollama.

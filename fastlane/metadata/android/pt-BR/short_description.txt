@@ -1,0 +1,1 @@
+Assistente de voz para devs. Use a IA que quiser: Claude, OpenAI ou Ollama.

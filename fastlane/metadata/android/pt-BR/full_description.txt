@@ -1,0 +1,19 @@
+Jarvinho é um assistente de voz open source para desenvolvedores. Pergunte em voz alta "meu build passou?" e ouça a resposta.
+
+<b>Recursos</b>
+<ul>
+<li>Conversa por voz ou texto, usando as vozes do próprio celular</li>
+<li>Use a IA que quiser: Claude, OpenAI, qualquer API compatível com OpenAI, ou um modelo local com Ollama na sua rede</li>
+<li>Painel do GitHub só de leitura: seus pull requests abertos e os últimos builds, resumidos numa frase</li>
+<li>Seis idiomas embutidos (português, inglês, espanhol, francês, japonês e chinês) e outros em pacotes para baixar</li>
+<li>Modo demonstração para testar sem nenhuma chave de API</li>
+</ul>
+
+<b>Privacidade</b>
+<ul>
+<li>Sem servidor, sem conta e sem rastreamento: o app só fala com o provedor de IA e com o GitHub, e só quando você pede</li>
+<li>Chaves de API e tokens ficam no aparelho, no cofre seguro do Android</li>
+<li>Só HTTPS (HTTP comum só para o Ollama na sua rede local)</li>
+</ul>
+
+Gratuito e open source (MIT). Código, issues e contribuições: https://github.com/DEVcatropa/jarvinho
