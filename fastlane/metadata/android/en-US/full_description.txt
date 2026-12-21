@@ -1,0 +1,19 @@
+Jarvinho is an open-source voice assistant for developers. Ask out loud "did my build pass?" and hear the answer.
+
+<b>Features</b>
+<ul>
+<li>Chat by voice or text, using your phone's own speech engines</li>
+<li>Bring your own AI: Claude, OpenAI, any OpenAI-compatible API, or a local model with Ollama on your network</li>
+<li>Read-only GitHub panel: your open pull requests and latest builds, summed up in one sentence</li>
+<li>Six languages built in (English, Portuguese, Spanish, French, Japanese, Chinese), more as downloadable language packs</li>
+<li>Demo mode to try it without any API key</li>
+</ul>
+
+<b>Privacy</b>
+<ul>
+<li>No backend, no account, no analytics: the app talks only to the AI provider and to GitHub, and only when you ask</li>
+<li>API keys and tokens stay on the device, in the Android secure keystore</li>
+<li>HTTPS only (plain HTTP is allowed just for Ollama on your local network)</li>
+</ul>
+
+Free and open source (MIT). Source code, issues and contributions: https://github.com/DEVcatropa/jarvinho
