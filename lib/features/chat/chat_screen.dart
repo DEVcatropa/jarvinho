@@ -91,15 +91,21 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
-          IconButton(
-            tooltip: t.speakReplies,
-            isSelected: _speak,
-            icon: const Icon(Icons.volume_off_outlined),
-            selectedIcon: const Icon(Icons.volume_up),
-            onPressed: () {
-              setState(() => _speak = !_speak);
-              if (!_speak) widget.app.voice.stopSpeaking();
-            },
+          MergeSemantics(
+            child: Semantics(
+              label: t.speakReplies,
+              toggled: _speak,
+              child: IconButton(
+                tooltip: t.speakReplies,
+                isSelected: _speak,
+                icon: const Icon(Icons.volume_off_outlined),
+                selectedIcon: const Icon(Icons.volume_up),
+                onPressed: () {
+                  setState(() => _speak = !_speak);
+                  if (!_speak) widget.app.voice.stopSpeaking();
+                },
+              ),
+            ),
           ),
         ],
       ),
