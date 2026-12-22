@@ -17,6 +17,7 @@ void main() {
     expect(s.provider, ProviderKind.demo);
     expect(s.allowLanHttp, isFalse);
     expect(AppSettings.defaultModelFor(ProviderKind.anthropic), 'claude-sonnet-5-5');
+    expect(AppSettings.defaultModelFor(ProviderKind.gemini), 'gemini-2.5-flash');
     expect(s.localeCode, isNull);
   });
 

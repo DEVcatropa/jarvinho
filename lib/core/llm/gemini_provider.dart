@@ -1,0 +1,56 @@
+import 'package:http/http.dart' as http;
+
+import 'llm_provider.dart';
+
+/// Google Gemini through the Generative Language API (`generateContent`).
+///
+/// The key goes in the `x-goog-api-key` header, so it never lands in a URL.
+class GeminiProvider implements LlmProvider {
+  GeminiProvider({
+    required this.apiKey,
+    required this.model,
+    this.baseUrl = geminiBaseUrl,
+    http.Client? client,
+  }) : _client = client ?? http.Client();
+
+  static const geminiBaseUrl = 'https://generativelanguage.googleapis.com/v1beta';
+
+  static const defaultModel = 'gemini-2.5-flash';
+  static const models = ['gemini-2.5-flash', 'gemini-2.5-pro'];
+
+  final String apiKey;
+  final String baseUrl;
+  final String model;
+  final http.Client _client;
+
+  @override
+  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+    final json = await postJson(
+      _client,
+      Uri.parse(
+        '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}/models/${Uri.encodeComponent(model)}:generateContent',
+      ),
+      {if (apiKey.isNotEmpty) 'x-goog-api-key': apiKey},
+      {
+        if (system != null) 'systemInstruction': {'parts': [{'text': system}]},
+        'contents': [
+          for (final m in messages)
+            {'role': m.role == 'assistant' ? 'model' : 'user', 'parts': [{'text': m.text}]},
+        ],
+      },
+    );
+    final candidates = json['candidates'];
+    final first = candidates is List && candidates.isNotEmpty ? candidates.first : null;
+    final content = first is Map ? first['content'] : null;
+    final parts = content is Map ? content['parts'] : null;
+    final text = parts is List
+        ? parts
+            .whereType<Map>()
+            .where((p) => p['thought'] != true && p['text'] is String)
+            .map((p) => p['text'] as String)
+            .join()
+        : null;
+    if (text == null || text.isEmpty) throw LlmException('Unexpected response from ${Uri.parse(baseUrl).host}');
+    return text;
+  }
+}

@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:jarvinho/core/llm/anthropic_provider.dart';
 import 'package:jarvinho/core/llm/llm_provider.dart';
 import 'package:jarvinho/core/llm/ollama_provider.dart';
+import 'package:jarvinho/core/llm/gemini_provider.dart';
 import 'package:jarvinho/core/llm/openai_provider.dart';
 import 'package:jarvinho/core/llm/demo_provider.dart';
 import 'package:jarvinho/core/net/host_allowlist.dart';
@@ -104,6 +105,88 @@ void main() {
     });
   });
 
+  group('GeminiProvider', () {
+    test('sends generateContent with the key in a header and maps roles', () async {
+      late http.Request sent;
+      final client = MockClient((req) async {
+        sent = req;
+        return http.Response(
+          jsonEncode({
+            'candidates': [
+              {
+                'content': {
+                  'role': 'model',
+                  'parts': [
+                    {'text': 'Hello'},
+                    {'text': ' there'},
+                  ],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      });
+      final p = GeminiProvider(apiKey: 'AIza-secret', model: 'gemini-2.5-flash', client: client);
+      expect(
+        await p.complete(const [ChatMessage('user', 'hi'), ChatMessage('assistant', 'ok')], system: 'be brief'),
+        'Hello there',
+      );
+      expect(
+        sent.url.toString(),
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+      );
+      expect(sent.headers['x-goog-api-key'], 'AIza-secret');
+      expect(sent.url.toString(), isNot(contains('AIza-secret')));
+      final body = jsonDecode(sent.body);
+      expect(body['systemInstruction'], {
+        'parts': [
+          {'text': 'be brief'},
+        ],
+      });
+      expect(body['contents'], [
+        {
+          'role': 'user',
+          'parts': [
+            {'text': 'hi'},
+          ],
+        },
+        {
+          'role': 'model',
+          'parts': [
+            {'text': 'ok'},
+          ],
+        },
+      ]);
+    });
+
+    test('API errors never leak the key', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'error': {'code': 400, 'message': 'API key not valid', 'status': 'INVALID_ARGUMENT'},
+          }),
+          400,
+        ),
+      );
+      final p = GeminiProvider(apiKey: 'AIza-secret', model: 'm', client: client);
+      await expectLater(
+        p.complete(msgs),
+        throwsA(
+          isA<LlmException>()
+              .having((e) => e.message, 'message', contains('400'))
+              .having((e) => e.toString(), 'text', isNot(contains('AIza-secret'))),
+        ),
+      );
+    });
+
+    test('malformed response is an LlmException', () async {
+      final client = MockClient((_) async => http.Response('{"candidates": []}', 200));
+      final p = GeminiProvider(apiKey: 'k', model: 'm', client: client);
+      await expectLater(p.complete(msgs), throwsA(isA<LlmException>()));
+    });
+  });
+
   group('OllamaProvider', () {
     test('posts to /api/chat without streaming', () async {
       late http.Request sent;
@@ -188,6 +271,10 @@ void main() {
           isAllowedRequest(Uri.parse(url), user, allowLanHttp: true);
       expect(ok('https://api.anthropic.com/v1/messages'), isTrue);
       expect(ok('https://api.github.com/repos/a/b/pulls'), isTrue);
+      expect(
+        ok('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'),
+        isTrue,
+      );
       expect(ok('http://api.anthropic.com/v1/messages'), isFalse); // no plain HTTP
       expect(ok('https://evil.example/steal'), isFalse);
       expect(ok('https://api.anthropic.com.evil.example/'), isFalse);

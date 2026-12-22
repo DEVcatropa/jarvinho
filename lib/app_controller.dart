@@ -5,6 +5,7 @@ import 'core/l10n/language_pack.dart';
 import 'core/l10n/pack_localizations.dart';
 import 'core/llm/anthropic_provider.dart';
 import 'core/llm/demo_provider.dart';
+import 'core/llm/gemini_provider.dart';
 import 'core/llm/llm_provider.dart';
 import 'core/llm/ollama_provider.dart';
 import 'core/llm/openai_provider.dart';
@@ -94,6 +95,9 @@ class AppController extends ChangeNotifier {
       case ProviderKind.openai:
         final key = await store.readSecret(Secret.openaiKey);
         return key == null ? null : OpenAiProvider(apiKey: key, model: s.model, client: client);
+      case ProviderKind.gemini:
+        final key = await store.readSecret(Secret.geminiKey);
+        return key == null ? null : GeminiProvider(apiKey: key, model: s.model, client: client);
       case ProviderKind.compatible:
         final key = await store.readSecret(Secret.compatibleKey) ?? '';
         return OpenAiProvider(apiKey: key, model: s.model, baseUrl: s.compatibleUrl, client: client);
