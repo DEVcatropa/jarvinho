@@ -127,14 +127,14 @@ void main() {
           200,
         );
       });
-      final p = GeminiProvider(apiKey: 'AIza-secret', model: 'gemini-2.5-flash', client: client);
+      final p = GeminiProvider(apiKey: 'AIza-secret', model: 'gemini-3.8-flash', client: client);
       expect(
         await p.complete(const [ChatMessage('user', 'hi'), ChatMessage('assistant', 'ok')], system: 'be brief'),
         'Hello there',
       );
       expect(
         sent.url.toString(),
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
       );
       expect(sent.headers['x-goog-api-key'], 'AIza-secret');
       expect(sent.url.toString(), isNot(contains('AIza-secret')));
@@ -272,7 +272,7 @@ void main() {
       expect(ok('https://api.anthropic.com/v1/messages'), isTrue);
       expect(ok('https://api.github.com/repos/a/b/pulls'), isTrue);
       expect(
-        ok('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'),
+        ok('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent'),
         isTrue,
       );
       expect(ok('http://api.anthropic.com/v1/messages'), isFalse); // no plain HTTP

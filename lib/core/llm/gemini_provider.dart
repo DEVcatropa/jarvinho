@@ -15,8 +15,8 @@ class GeminiProvider implements LlmProvider {
 
   static const geminiBaseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 
-  static const defaultModel = 'gemini-2.5-flash';
-  static const models = ['gemini-2.5-flash', 'gemini-2.5-pro'];
+  static const defaultModel = 'gemini-3.8-flash';
+  static const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
   final String apiKey;
   final String baseUrl;
