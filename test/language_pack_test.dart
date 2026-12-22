@@ -165,4 +165,35 @@ void main() {
       expect(prefs.getString('langpack.de'), isNull);
     });
   });
+
+  group('packs shipped in l10n_packs/', () {
+    final files = Directory('l10n_packs')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))
+        .toList();
+
+    test('every shipped pack passes the validator', () {
+      expect(files, isNotEmpty);
+      for (final f in files) {
+        final locale = f.uri.pathSegments.last.replaceAll('.json', '');
+        final pack = validateLanguagePack(f.readAsStringSync(), locale, template);
+        expect(pack.locale, locale, reason: f.path);
+        expect(pack.strings, isNotEmpty, reason: f.path);
+      }
+    });
+
+    test('the German pack covers every template key', () {
+      final pack = validateLanguagePack(
+        File('l10n_packs/de.json').readAsStringSync(),
+        'de',
+        template,
+      );
+      expect(pack.name, 'Deutsch');
+      expect(pack.strings.keys.toSet(), template.keys.toSet());
+      expect(pack.strings['navSettings'], 'Einstellungen');
+      expect(pack.strings['errorMessage'], contains('{message}'));
+      expect(pack.strings['githubOpenPrs'], contains('{count}'));
+    });
+  });
 }
