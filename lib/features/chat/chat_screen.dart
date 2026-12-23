@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_controller.dart';
+import '../../core/knowledge/knowledge_base.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -43,7 +44,10 @@ class _ChatScreenState extends State<ChatScreen> {
       final provider = await app.provider(demoReply: t.demoReply);
       reply = provider == null
           ? t.noProviderConfigured
-          : await provider.complete(_messages.where((m) => m.role != 'error').toList(), system: system);
+          : await provider.complete(
+              _messages.where((m) => m.role != 'error').toList(),
+              system: system + await securityKnowledgeFor(text),
+            );
       if (provider != null) {
         role = 'assistant';
         if (_speak) app.voice.speak(reply, lang);

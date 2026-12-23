@@ -23,6 +23,7 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask "did my
 - 🔌 **Bring your own AI:** Anthropic (Claude, default `claude-sonnet-5-5`), OpenAI, or a local model through [Ollama](https://ollama.com) on your computer. The model is your choice.
 - 🐙 GitHub panel: open PRs and the latest Actions build status of the repos you pick, summarized by the AI in one sentence
 - 🌍 Six languages built in (English, Português (Brasil), Español, Français, 日本語, 中文). Follows your system language, or pick one in Settings. Other languages can be downloaded as [language packs](l10n_packs/README.md) (plain JSON, strictly validated, never code).
+- 🛡️ Information security knowledge base: excerpts from OWASP, 23 NIST publications and the Brazilian LGPD, searched on your device, so the AI teaches the steps and names its source. [Sources and licenses](assets/knowledge/README.md)
 - 🔒 API keys and the GitHub token stay only on your device, in secure storage. There is no backend server. Plain HTTP is allowed only for Ollama on your local network.
 
 <p>

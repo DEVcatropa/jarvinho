@@ -22,7 +22,7 @@ class AnthropicProvider implements LlmProvider {
       {'x-api-key': apiKey, 'anthropic-version': '2023-06-01'},
       {
         'model': model,
-        'max_tokens': 1024,
+        'max_tokens': 4096,
         'system': ?system,
         'messages': [
           for (final m in messages) {'role': m.role, 'content': m.text},
