@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 const fixedHosts = {
   'api.anthropic.com', // Anthropic provider
   'api.openai.com', // OpenAI provider
+  'generativelanguage.googleapis.com', // Google Gemini provider
   'api.github.com', // GitHub panel (read-only)
   'raw.githubusercontent.com', // language packs, only from DEVcatropa/jarvinho
 };

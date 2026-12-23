@@ -104,6 +104,7 @@ Estas regras valem para todo código que entrar no Jarvinho. Na revisão de PR, 
 4. **Lista fechada de endereços (allowlist).** O app só conversa com estes servidores:
    - `api.anthropic.com`
    - `api.openai.com`
+   - `generativelanguage.googleapis.com`
    - `api.github.com`
    - o endereço do Ollama que o usuário digitou
 
