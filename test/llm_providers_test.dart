@@ -98,6 +98,17 @@ void main() {
       expect(body['messages'][1], {'role': 'user', 'content': 'hi'});
     });
 
+    test('joins an answer split into text parts', () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          '{"choices": [{"message": {"content": [{"type": "text", "text": "Hel"}, {"type": "text", "text": "lo"}]}}]}',
+          200,
+        ),
+      );
+      final p = OpenAiProvider(apiKey: 'k', model: 'm', client: client);
+      expect(await p.complete(msgs), 'Hello');
+    });
+
     test('malformed response is an LlmException', () async {
       final client = MockClient((_) async => http.Response('{"choices": []}', 200));
       final p = OpenAiProvider(apiKey: 'k', model: 'm', client: client);
