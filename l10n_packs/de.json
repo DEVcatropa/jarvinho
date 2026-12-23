@@ -58,6 +58,21 @@
     "settingsAllowLanHttp": "Unverschlüsselte Verbindungen in meinem WLAN-Netzwerk erlauben",
     "settingsAllowLanHttpHint": "Nur für lokale Adressen wie 192.168.x.x oder 10.x.x.x",
     "settingsTestConnection": "Verbindung testen",
-    "connectionOk": "Verbindung funktioniert."
+    "connectionOk": "Verbindung funktioniert.",
+    "securityCheck": "Sicherheitsprüfung",
+    "checkSite": "Website",
+    "checkSystem": "System oder App",
+    "checkComputer": "Computer",
+    "checkPhone": "Handy",
+    "checkSiteHint": "beispiel.de",
+    "checkSiteInvalid": "Gib die Adresse einer öffentlichen Website ein, zum Beispiel beispiel.de.",
+    "checkPermission": "Es gehört mir, oder ich habe eine schriftliche Erlaubnis zum Testen",
+    "checkSiteNote": "Die Adresse geht an das kostenlose HTTP Observatory von Mozilla. Es liest nur, was die Website allen zeigt, und greift nichts an.",
+    "checkDeviceNote": "Jarvinho kann das Gerät nicht selbst scannen. Er stellt Fragen und nennt die Schwachstellen. Gib nie Passwörter oder Schlüssel ein.",
+    "checkStart": "Starten",
+    "checkSiteAsk": "Sicherheitsprüfung der Website {host}. Erkläre jede Schwachstelle in einfachen Worten, von der schwersten zur leichtesten, und wie man sie behebt.",
+    "checkDeviceAsk": "Sicherheitsprüfung: {target}. Es gehört mir oder ich habe eine Erlaubnis. Stelle mir immer nur eine kurze Frage, höchstens acht, nie zu Passwörtern oder Schlüsseln. Nenne danach die Schwachstellen, von der schwersten zur leichtesten, und wie man jede behebt.",
+    "checkResult": "{host}: Note {grade}, {passed} von {total} Prüfungen bestanden.",
+    "checkFailed": "Diese Website konnte nicht geprüft werden. Prüfe die Adresse und ob die Website online ist, und versuche es in einer Minute erneut."
   }
 }

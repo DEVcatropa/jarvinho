@@ -195,4 +195,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionOk => 'Connection works.';
+
+  @override
+  String get securityCheck => 'Security check';
+
+  @override
+  String get checkSite => 'Website';
+
+  @override
+  String get checkSystem => 'System or app';
+
+  @override
+  String get checkComputer => 'Computer';
+
+  @override
+  String get checkPhone => 'Phone';
+
+  @override
+  String get checkSiteHint => 'example.com';
+
+  @override
+  String get checkSiteInvalid =>
+      'Type a public website address, such as example.com.';
+
+  @override
+  String get checkPermission =>
+      'It is mine, or I have written permission to test it';
+
+  @override
+  String get checkSiteNote =>
+      'The address goes to Mozilla\'s free HTTP Observatory, which reads only what the site shows everyone and attacks nothing.';
+
+  @override
+  String get checkDeviceNote =>
+      'Jarvinho cannot scan the device by itself. It asks you questions and points out the weak spots. Never type passwords or keys.';
+
+  @override
+  String get checkStart => 'Start';
+
+  @override
+  String checkSiteAsk(String host) {
+    return 'Security check of the website $host. Explain each weak point in simple words, from most to least serious, and how to fix it.';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return 'Security check: $target. I own it or have permission. Ask me one short question at a time, at most eight, never about passwords or keys. Then list the weak points, from most to least serious, and how to fix each one.';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host: grade $grade, $passed of $total checks passed.';
+  }
+
+  @override
+  String get checkFailed =>
+      'Could not check this site. See if the address is right and the site is online, then try again in a minute.';
 }

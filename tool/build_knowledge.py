@@ -1,7 +1,8 @@
 """Rebuilds assets/knowledge/security.json from already downloaded open sources.
 
 Usage: python -I tool/build_knowledge.py SOURCES_DIR
-SOURCES_DIR holds: CheatSheetSeries/, Top10/ and wstg/ (OWASP git checkouts), l.htm
+SOURCES_DIR holds: CheatSheetSeries/, Top10/, wstg/ and api/ (API-Security) (OWASP git
+checkouts), attack.json (enterprise-attack.json of mitre-attack/attack-stix-data), l.htm
 (LGPD, planalto.gov.br L13709compilado.htm), csf.txt (pdftotext -enc UTF-8 -layout of
 NIST.CSWP.29.pdf) and nist/800-*.txt (pdftotext -enc UTF-8 of each PDF in NIST_SP).
 Standard library only. It never touches the network.
@@ -18,14 +19,16 @@ NIST_SP = {
     '800-12r1': 'Introduction to Information Security', '800-30r1': 'Guide for Conducting Risk Assessments',
     '800-34r1': 'Contingency Planning Guide', '800-39': 'Managing Information Security Risk',
     '800-41r1': 'Guidelines on Firewalls and Firewall Policy', '800-50': 'Security Awareness and Training Program',
+    '800-46r2': 'Guide to Enterprise Telework, Remote Access and BYOD Security',
     '800-53r5': 'Security and Privacy Controls', '800-57pt1r5': 'Recommendation for Key Management',
     '800-61r3': 'Incident Response Recommendations', '800-63B-4': 'Digital Identity: Authentication',
     '800-83r1': 'Malware Incident Prevention and Handling', '800-86': 'Integrating Forensic Techniques into Incident Response',
     '800-88r2': 'Guidelines for Media Sanitization', '800-92': 'Guide to Computer Security Log Management',
     '800-94': 'Intrusion Detection and Prevention Systems', '800-115': 'Technical Guide to Security Testing (Penetration Testing)',
+    '800-114r1': 'User Guide to Telework and Bring Your Own Device (BYOD) Security',
     '800-124r2': 'Security of Mobile Devices in the Enterprise', '800-150': 'Guide to Cyber Threat Information Sharing',
     '800-153': 'Securing Wireless Local Area Networks (WLANs)', '800-160v1r1': 'Engineering Trustworthy Secure Systems',
-    '800-207': 'Zero Trust Architecture', '800-218': 'Secure Software Development Framework (SSDF)',
+    '800-177r1': 'Trustworthy Email', '800-207': 'Zero Trust Architecture', '800-218': 'Secure Software Development Framework (SSDF)',
 }
 
 
@@ -107,6 +110,28 @@ for f in sorted((src / 'wstg/document').rglob('*.md')):
     markdown(f, 5, re.sub(r'^[\d.]+-', '', f.stem).replace('_', ' '),
              f'https://owasp.org/www-project-web-security-testing-guide/latest/{where}')
 
+for f in sorted((src / 'api/editions/2023/en').glob('0xa*.md')):
+    code, name = f.stem[2:].split('-', 1)
+    markdown(f, 7, f'API{int(code[1:], 16)}:2023 {name.replace("-", " ")}', f'https://owasp.org/API-Security/editions/2023/en/{f.stem}/')
+
+# Every attack technique with how to defend against it. The defense is never cut.
+attack = {o['id']: o for o in json.loads((src / 'attack.json').read_text('utf-8'))['objects'] if not o.get('revoked') and not o.get('x_mitre_deprecated')}
+plain = lambda s: re.sub(r'\s+', ' ', re.sub(r'\(Citation: [^)]*\)|</?code>', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', s))).strip()
+defenses = {}
+for o in attack.values():
+    if o['type'] == 'relationship' and o['relationship_type'] == 'mitigates' and o['source_ref'] in attack:
+        defenses.setdefault(o['target_ref'], []).append(f"{attack[o['source_ref']]['name']}: {plain(o.get('description', ''))}")
+for o in attack.values():
+    if o['type'] == 'attack-pattern':
+        ref = o['external_references'][0]
+        defense = '\n'.join(d if len(d) <= 350 else d[:350].rsplit(' ', 1)[0] + '...' for d in sorted(defenses.get(o['id'], []))[:6])
+        what = plain(o['description'])
+        what = what if len(what) <= 700 else what[:700].rsplit(' ', 1)[0] + '...'
+        sections.append([6, f"{ref['external_id']} {o['name']}", ', '.join(k['phase_name'].replace('-', ' ') for k in o['kill_chain_phases']),
+                         ref['url'], what + ('\nHow to defend:\n' + defense if defense else '')])
+
+markdown(root / 'assets/knowledge/hacker_etico.md', 8, 'Hacker ético', 'https://github.com/DEVcatropa/jarvinho/blob/main/assets/knowledge/hacker_etico.md')
+
 out = {
     'sources': [
         {'name': 'OWASP Cheat Sheet Series', 'license': 'CC BY-SA 4.0'},
@@ -115,9 +140,12 @@ out = {
         {'name': 'NIST CSF 2.0', 'license': 'US government work, public domain'},
         {'name': 'NIST', 'license': 'US government work, not subject to copyright in the United States'},
         {'name': 'OWASP Web Security Testing Guide', 'license': 'CC BY-SA 4.0'},
+        {'name': 'MITRE ATT&CK', 'license': '© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.'},
+        {'name': 'OWASP API Security Top 10', 'license': 'CC BY-SA 4.0'},
+        {'name': 'Guia do Jarvinho', 'license': 'CC BY-SA 4.0'},
     ],
     'sections': sections,
 }
 dest = root / 'assets/knowledge/security.json'
 dest.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), 'utf-8', newline='\n')
-print([sum(s[0] == i for s in sections) for i in range(6)], dest.stat().st_size)
+print([sum(s[0] == i for s in sections) for i in range(9)], dest.stat().st_size)

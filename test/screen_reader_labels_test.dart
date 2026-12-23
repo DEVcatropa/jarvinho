@@ -54,6 +54,28 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('security check needs permission and a public address', (tester) async {
+    final app = AppController(SettingsStore(await SharedPreferences.getInstance()));
+    await tester.pumpWidget(_wrap(ChatScreen(app: app)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Security check'));
+    await tester.pumpAndSettle();
+
+    final start = find.widgetWithText(FilledButton, 'Start');
+    expect(tester.widget<FilledButton>(start).onPressed, isNull);
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Type a public website address'), findsOneWidget);
+
+    await tester.tap(find.text('Computer'));
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Security check: Computer.'), findsOneWidget);
+  });
+
   testWidgets('github screen refresh button exposes localized label', (tester) async {
     final handle = tester.ensureSemantics();
     final prefs = await SharedPreferences.getInstance();

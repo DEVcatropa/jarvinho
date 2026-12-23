@@ -23,7 +23,8 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask "did my
 - 🔌 **Bring your own AI:** Anthropic (Claude, default `claude-sonnet-5-5`), OpenAI, or a local model through [Ollama](https://ollama.com) on your computer. The model is your choice.
 - 🐙 GitHub panel: open PRs and the latest Actions build status of the repos you pick, summarized by the AI in one sentence
 - 🌍 Six languages built in (English, Português (Brasil), Español, Français, 日本語, 中文). Follows your system language, or pick one in Settings. Other languages can be downloaded as [language packs](l10n_packs/README.md) (plain JSON, strictly validated, never code).
-- 🛡️ Information security knowledge base: excerpts from OWASP, 23 NIST publications and the Brazilian LGPD, searched on your device, so the AI teaches the steps and names its source. [Sources and licenses](assets/knowledge/README.md)
+- 🔎 Security check: the shield button checks a website you own or may test (public headers only, through Mozilla's HTTP Observatory), or asks you about your system, computer or phone, and shows how to fix each weak point.
+- 🛡️ Information security knowledge base: excerpts from OWASP, 26 NIST publications, MITRE ATT&CK, the Brazilian LGPD and an ethical hacking guide, searched on your device, so the AI teaches the steps and names its source. [Sources and licenses](assets/knowledge/README.md)
 - 🔒 API keys and the GitHub token stay only on your device, in secure storage. There is no backend server. Plain HTTP is allowed only for Ollama on your local network.
 
 <p>
@@ -33,6 +34,8 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask "did my
 </p>
 
 ## Download
+
+**iPhone or browser:** open [devcatropa.github.io/jarvinho/app](https://devcatropa.github.io/jarvinho/app/) in Safari, then Share → Add to Home Screen. Built from this code with `flutter build web --base-href /jarvinho/app/` and copied to `docs/app/` (without `canvaskit/`).
 
 Get the latest Android APK from the [Releases page](https://github.com/DEVcatropa/jarvinho/releases/latest). Each release also has a `.sha256` file so you can check the download.
 

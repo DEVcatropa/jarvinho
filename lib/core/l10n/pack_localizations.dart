@@ -185,4 +185,49 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String githubLastRun(String status) => _s('githubLastRun', super.githubLastRun(status), {'status': status});
+
+  @override
+  String get securityCheck => _s('securityCheck', super.securityCheck);
+
+  @override
+  String get checkSite => _s('checkSite', super.checkSite);
+
+  @override
+  String get checkSystem => _s('checkSystem', super.checkSystem);
+
+  @override
+  String get checkComputer => _s('checkComputer', super.checkComputer);
+
+  @override
+  String get checkPhone => _s('checkPhone', super.checkPhone);
+
+  @override
+  String get checkSiteHint => _s('checkSiteHint', super.checkSiteHint);
+
+  @override
+  String get checkSiteInvalid => _s('checkSiteInvalid', super.checkSiteInvalid);
+
+  @override
+  String get checkPermission => _s('checkPermission', super.checkPermission);
+
+  @override
+  String get checkSiteNote => _s('checkSiteNote', super.checkSiteNote);
+
+  @override
+  String get checkDeviceNote => _s('checkDeviceNote', super.checkDeviceNote);
+
+  @override
+  String get checkStart => _s('checkStart', super.checkStart);
+
+  @override
+  String checkSiteAsk(String host) => _s('checkSiteAsk', super.checkSiteAsk(host), {'host': host});
+
+  @override
+  String checkDeviceAsk(String target) => _s('checkDeviceAsk', super.checkDeviceAsk(target), {'target': target});
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) => _s('checkResult', super.checkResult(host, grade, passed, total), {'host': host, 'grade': grade, 'passed': passed, 'total': total});
+
+  @override
+  String get checkFailed => _s('checkFailed', super.checkFailed);
 }

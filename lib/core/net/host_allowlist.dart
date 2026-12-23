@@ -8,6 +8,7 @@ const fixedHosts = {
   'api.openai.com', // OpenAI provider
   'generativelanguage.googleapis.com', // Google Gemini provider
   'api.github.com', // GitHub panel (read-only)
+  'observatory-api.mdn.mozilla.net', // security check of a website: receives only its host name
   'raw.githubusercontent.com', // language packs, only from DEVcatropa/jarvinho
 };
 

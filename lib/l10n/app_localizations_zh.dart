@@ -189,4 +189,56 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectionOk => '连接正常。';
+
+  @override
+  String get securityCheck => '安全检查';
+
+  @override
+  String get checkSite => '网站';
+
+  @override
+  String get checkSystem => '系统或应用';
+
+  @override
+  String get checkComputer => '电脑';
+
+  @override
+  String get checkPhone => '手机';
+
+  @override
+  String get checkSiteHint => 'example.com';
+
+  @override
+  String get checkSiteInvalid => '请输入公开网站的地址，例如 example.com。';
+
+  @override
+  String get checkPermission => '它属于我，或我有书面测试许可';
+
+  @override
+  String get checkSiteNote =>
+      '该地址会发送给 Mozilla 的免费服务 HTTP Observatory。它只读取网站公开显示的内容，不会进行攻击。';
+
+  @override
+  String get checkDeviceNote => 'Jarvinho 无法自行扫描设备。它会提问并指出薄弱点。切勿输入密码或密钥。';
+
+  @override
+  String get checkStart => '开始';
+
+  @override
+  String checkSiteAsk(String host) {
+    return '网站 $host 的安全检查。请用简单的话按严重程度从高到低说明每个薄弱点以及修复方法。';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return '安全检查：$target。它属于我或我已获得许可。请每次只问一个简短的问题，最多八个，不要询问密码或密钥。然后按严重程度从高到低列出薄弱点以及各自的修复方法。';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host：评级 $grade，$total 项检查中通过 $passed 项。';
+  }
+
+  @override
+  String get checkFailed => '无法检查此网站。请确认地址正确且网站在线，一分钟后重试。';
 }

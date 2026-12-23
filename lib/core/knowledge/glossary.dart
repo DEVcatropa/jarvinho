@@ -14,6 +14,17 @@ const glossary = {
   'dos attack': 'denial of service', 'ssh': 'ssh', 'sbom': 'software bill of materials sbom', 'xxe': 'xml external entity',
   'idor': 'insecure direct object reference', 'saml': 'saml', 'prompt injection': 'prompt injection llm', 'clickjacking': 'clickjacking',
   'devsecops': 'secure software development ci cd', 'forense?': 'forensic', 'wi fi': 'wireless wlan', 'wifi': 'wireless wlan',
+  // Common attacks
+  'trojan': 'trojan horse malware', 'cavalo de tro[iy]a': 'trojan horse malware', 'troyano': 'trojan horse malware', 'spyware': 'spyware malware', 'adware': 'adware spyware malware',
+  'keylogger': 'keylogging keystroke logger malware', 'worm': 'worm malware', 'rootkit': 'rootkit malware', 'botnet': 'botnet malware',
+  'backdoor': 'backdoor malware', 'brute force': 'brute force password guessing', 'credential stuffing': 'credential stuffing',
+  'spoofing': 'spoofing', 'man in the middle': 'adversary in the middle', 'mitm': 'adversary in the middle', 'sim swap(ping)?': 'sim swap',
+  'smishing': 'phishing sms', 'vishing': 'phishing voice', 'deepfake': 'impersonation social engineering', 'zero day': 'zero day exploit vulnerability',
+  'social engineering': 'social engineering', 'antivirus': 'antivirus malware', 'mitre( att ck)?': 'technique',
+  // Learning to test, with permission
+  '(ethical hacking|ethical hacker|white hat)': 'hacker etico white hat pentester', 'red team': 'penetration testing', 'hacker(s)? (etico|branco|do bem)': 'hacker etico laboratorio pentester',
+  'hacking etico': 'hacker etico laboratorio pentester', 'pentester': 'hacker etico pentester penetration testing', 'bug bounty': 'vulnerability disclosure penetration testing',
+  '(ponto|parte)s? (mais )?(fraco|vulneravei|vulneravel)': 'ambiente controlado ponto fraco', 'ambiente controlado': 'ambiente controlado ponto fraco', 'vulneravel': 'vulnerability', 'nmap': 'network port scanning', 'escaneamento': 'scanning', 'varredura': 'scanning',
   // English
   'security': 'security', 'secure': 'secure', 'password': 'password', 'authentication': 'authentication', 'authorization': 'authorization access control',
   'encryption': 'encryption cryptographic', 'encrypt': 'encryption cryptographic', 'cryptography': 'cryptographic', 'vulnerability': 'vulnerability',
@@ -39,6 +50,11 @@ const glossary = {
   'descarte': 'media sanitization', 'apagar dados': 'media sanitization', 'conscientizacao': 'awareness training', 'dependencia': 'vulnerable dependency supply chain',
   'cadeia de suprimentos': 'supply chain', 'nuvem': 'cloud', 'celular': 'mobile device', 'chave criptografica': 'key management',
   'modelagem de ameacas': 'threat modeling', 'validacao de entrada': 'input validation', 'desenvolvimento seguro': 'secure software development',
+  'virus de computador': 'malware antivirus', 'antiviru': 'antivirus malware', 'programa espiao': 'spyware malware', 'espionando': 'spyware', 'sequestro de dados': 'ransomware malware recovery',
+  'forca bruta': 'brute force password guessing', 'homem no meio': 'adversary in the middle', 'link falso': 'phishing', 'site falso': 'phishing', 'e ?mail falso': 'phishing email spoofing',
+  'mensagem falsa': 'phishing', 'boleto falso': 'phishing social engineering', 'fraude': 'phishing social engineering', 'clonaram': 'phishing account multifactor authentication',
+  'clonado': 'phishing account multifactor authentication', 'clonar': 'phishing account multifactor authentication', 'porta dos fundos': 'backdoor malware', 'dia zero': 'zero day exploit vulnerability',
+  'roubaram (a )?minha conta': 'account incident response multifactor authentication', 'pendrive': 'removable media usb',
   // Spanish and French
   'seguridad': 'security', 'contrasena': 'password', 'cifrado': 'encryption', 'vulnerabilidad': 'vulnerability', 'riesgo': 'risk assessment',
   'autenticacion': 'authentication', 'securite': 'security', 'mot de passe': 'password', 'chiffrement': 'encryption', 'attaque': 'attack', 'vulnerabilite': 'vulnerability',
