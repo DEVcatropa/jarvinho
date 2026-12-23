@@ -40,6 +40,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speakReplies => '朗读回复';
 
   @override
+  String get copyAnswer => '复制回答';
+
+  @override
+  String get answerCopied => '已复制';
+
+  @override
+  String get copyAnswerFailed => '无法复制回答';
+
+  @override
   String get voiceUnavailable => '此设备不支持语音输入。';
 
   @override
