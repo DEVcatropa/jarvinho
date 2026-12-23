@@ -65,6 +65,8 @@ flutter:
   assets:
     # The English template, used to validate downloaded language packs.
     - lib/l10n/app_en.arb
+    # Open security references (their own licenses: assets/knowledge/README.md).
+    - assets/knowledge/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
