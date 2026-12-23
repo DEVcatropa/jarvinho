@@ -195,5 +195,18 @@ void main() {
       expect(pack.strings['errorMessage'], contains('{message}'));
       expect(pack.strings['githubOpenPrs'], contains('{count}'));
     });
+
+    test('the German pack covers every template key', () {
+      final pack = validateLanguagePack(
+        File('l10n_packs/de.json').readAsStringSync(),
+        'de',
+        template,
+      );
+      expect(pack.name, 'Deutsch');
+      expect(pack.strings.keys.toSet(), template.keys.toSet());
+      expect(pack.strings['navSettings'], 'Einstellungen');
+      expect(pack.strings['errorMessage'], contains('{message}'));
+      expect(pack.strings['githubOpenPrs'], contains('{count}'));
+    });
   });
 }
