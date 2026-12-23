@@ -39,8 +39,12 @@ class OpenAiProvider implements LlmProvider {
     final choices = json['choices'];
     final first = choices is List && choices.isNotEmpty ? choices.first : null;
     final msg = first is Map ? first['message'] : null;
-    final text = msg is Map ? msg['content'] : null;
-    if (text is! String) throw LlmException('Unexpected response from ${Uri.parse(baseUrl).host}');
+    final content = msg is Map ? msg['content'] : null;
+    // Some gateways (OmniRoute) send the answer as a list of text parts.
+    final text = content is List
+        ? content.whereType<Map>().map((p) => p['text']).whereType<String>().join()
+        : content;
+    if (text is! String || text.isEmpty) throw LlmException('Unexpected response from ${Uri.parse(baseUrl).host}');
     return text;
   }
 }
