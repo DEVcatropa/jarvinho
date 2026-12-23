@@ -2,14 +2,15 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../llm/anthropic_provider.dart';
+import '../llm/gemini_provider.dart';
 import '../llm/ollama_provider.dart';
 import '../llm/openai_provider.dart';
 import '../net/host_allowlist.dart';
 
-enum ProviderKind { demo, anthropic, openai, compatible, ollama }
+enum ProviderKind { demo, anthropic, openai, gemini, compatible, ollama }
 
 /// Secrets kept only in secure storage. Each one goes only to its own provider.
-enum Secret { anthropicKey, openaiKey, compatibleKey, githubToken }
+enum Secret { anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
 
 /// Non-secret settings. Keys and tokens never live here.
 class AppSettings {
@@ -41,6 +42,7 @@ class AppSettings {
     ProviderKind.demo => 'demo',
     ProviderKind.anthropic => AnthropicProvider.defaultModel,
     ProviderKind.openai => OpenAiProvider.defaultModel,
+    ProviderKind.gemini => GeminiProvider.defaultModel,
     ProviderKind.compatible => '',
     ProviderKind.ollama => OllamaProvider.defaultModel,
   };
@@ -49,6 +51,7 @@ class AppSettings {
     ProviderKind.demo => const ['demo'],
     ProviderKind.anthropic => AnthropicProvider.models,
     ProviderKind.openai => OpenAiProvider.models,
+    ProviderKind.gemini => GeminiProvider.models,
     ProviderKind.compatible => const [],
     ProviderKind.ollama => OllamaProvider.models,
   };

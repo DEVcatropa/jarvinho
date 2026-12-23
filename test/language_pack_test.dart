@@ -183,6 +183,19 @@ void main() {
       }
     });
 
+    test('the Hindi pack covers every template key', () {
+      final pack = validateLanguagePack(
+        File('l10n_packs/hi.json').readAsStringSync(),
+        'hi',
+        template,
+      );
+      expect(pack.name, 'हिन्दी');
+      expect(pack.strings.keys.toSet(), template.keys.toSet());
+      expect(pack.strings['navSettings'], 'सेटिंग्स');
+      expect(pack.strings['errorMessage'], contains('{message}'));
+      expect(pack.strings['githubOpenPrs'], contains('{count}'));
+    });
+
     test('the German pack covers every template key', () {
       final pack = validateLanguagePack(
         File('l10n_packs/de.json').readAsStringSync(),

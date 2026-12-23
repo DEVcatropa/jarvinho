@@ -39,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Secret? get _keySecret => switch (_provider) {
     ProviderKind.anthropic => Secret.anthropicKey,
     ProviderKind.openai => Secret.openaiKey,
+    ProviderKind.gemini => Secret.geminiKey,
     ProviderKind.compatible => Secret.compatibleKey,
     ProviderKind.demo || ProviderKind.ollama => null,
   };
@@ -170,6 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               DropdownMenuItem(value: ProviderKind.demo, child: Text(t.providerDemo)),
               const DropdownMenuItem(value: ProviderKind.anthropic, child: Text('Anthropic (Claude)')),
               const DropdownMenuItem(value: ProviderKind.openai, child: Text('OpenAI')),
+              const DropdownMenuItem(value: ProviderKind.gemini, child: Text('Google Gemini')),
               DropdownMenuItem(value: ProviderKind.compatible, child: Text(t.providerCompatible)),
               const DropdownMenuItem(value: ProviderKind.ollama, child: Text('Ollama')),
             ],
