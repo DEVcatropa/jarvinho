@@ -55,5 +55,20 @@
   "settingsAllowLanHttp": "Wi-Fi ネットワーク内での暗号化されていない接続を許可する",
   "settingsAllowLanHttpHint": "192.168.x.x や 10.x.x.x などのローカルアドレスのみ",
   "settingsTestConnection": "接続をテスト",
-  "connectionOk": "接続できました。"
+  "connectionOk": "接続できました。",
+  "securityCheck": "セキュリティ診断",
+  "checkSite": "ウェブサイト",
+  "checkSystem": "システムまたはアプリ",
+  "checkComputer": "パソコン",
+  "checkPhone": "スマートフォン",
+  "checkSiteHint": "example.com",
+  "checkSiteInvalid": "example.com のような公開サイトのアドレスを入力してください。",
+  "checkPermission": "自分のもの、または書面で診断の許可を得ています",
+  "checkSiteNote": "アドレスは Mozilla の無料サービス HTTP Observatory に送られます。公開されている情報だけを読み取り、攻撃はしません。",
+  "checkDeviceNote": "Jarvinho は端末を自動でスキャンできません。質問をして弱点を示します。パスワードやキーは絶対に入力しないでください。",
+  "checkStart": "開始",
+  "checkSiteAsk": "ウェブサイト {host} のセキュリティ診断。弱点を重大な順に、やさしい言葉で説明し、直し方も教えてください。",
+  "checkDeviceAsk": "セキュリティ診断：{target}。自分のもの、または許可を得ています。短い質問を一つずつ、最大八つまでしてください。パスワードやキーは聞かないでください。その後、弱点を重大な順に挙げ、それぞれの直し方を教えてください。",
+  "checkResult": "{host}：評価 {grade}、{total} 項目中 {passed} 項目に合格。",
+  "checkFailed": "このサイトを確認できませんでした。アドレスとサイトの稼働を確かめ、1 分後にもう一度お試しください。"
 }

@@ -198,6 +198,62 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get connectionOk => 'A conexão funciona.';
+
+  @override
+  String get securityCheck => 'Teste de segurança';
+
+  @override
+  String get checkSite => 'Site';
+
+  @override
+  String get checkSystem => 'Sistema ou aplicativo';
+
+  @override
+  String get checkComputer => 'Computador';
+
+  @override
+  String get checkPhone => 'Celular';
+
+  @override
+  String get checkSiteHint => 'exemplo.com.br';
+
+  @override
+  String get checkSiteInvalid =>
+      'Digite o endereço de um site público, como exemplo.com.br.';
+
+  @override
+  String get checkPermission =>
+      'É meu, ou tenho autorização por escrito para testar';
+
+  @override
+  String get checkSiteNote =>
+      'O endereço vai para o HTTP Observatory, serviço gratuito da Mozilla, que lê só o que o site mostra a todos e não ataca nada.';
+
+  @override
+  String get checkDeviceNote =>
+      'O Jarvinho não consegue varrer o aparelho sozinho. Ele faz perguntas e aponta os pontos fracos. Nunca digite senhas nem chaves.';
+
+  @override
+  String get checkStart => 'Começar';
+
+  @override
+  String checkSiteAsk(String host) {
+    return 'Teste de segurança do site $host. Explique cada ponto fraco com palavras simples, do mais grave ao menos grave, e como corrigir.';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return 'Teste de segurança: $target. É meu ou tenho autorização. Faça uma pergunta curta por vez, no máximo oito, nunca sobre senhas ou chaves. Depois liste os pontos fracos, do mais grave ao menos grave, e como corrigir cada um.';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host: nota $grade, $passed de $total verificações passaram.';
+  }
+
+  @override
+  String get checkFailed =>
+      'Não consegui verificar este site. Confira se o endereço está certo e se o site está no ar, e tente de novo em um minuto.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

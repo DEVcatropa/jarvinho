@@ -55,5 +55,20 @@
   "settingsAllowLanHttp": "Autoriser les connexions non chiffrées sur mon réseau Wi-Fi",
   "settingsAllowLanHttpHint": "Uniquement pour des adresses locales comme 192.168.x.x ou 10.x.x.x",
   "settingsTestConnection": "Tester la connexion",
-  "connectionOk": "La connexion fonctionne."
+  "connectionOk": "La connexion fonctionne.",
+  "securityCheck": "Test de sécurité",
+  "checkSite": "Site web",
+  "checkSystem": "Système ou application",
+  "checkComputer": "Ordinateur",
+  "checkPhone": "Téléphone",
+  "checkSiteHint": "exemple.fr",
+  "checkSiteInvalid": "Saisissez l’adresse d’un site public, comme exemple.fr.",
+  "checkPermission": "Il est à moi, ou j’ai une autorisation écrite pour le tester",
+  "checkSiteNote": "L’adresse est envoyée à HTTP Observatory, service gratuit de Mozilla, qui lit seulement ce que le site montre à tous et n’attaque rien.",
+  "checkDeviceNote": "Jarvinho ne peut pas analyser l’appareil tout seul. Il pose des questions et signale les points faibles. Ne saisissez jamais de mots de passe ni de clés.",
+  "checkStart": "Commencer",
+  "checkSiteAsk": "Test de sécurité du site {host}. Explique chaque point faible avec des mots simples, du plus grave au moins grave, et comment le corriger.",
+  "checkDeviceAsk": "Test de sécurité : {target}. Il est à moi ou j’ai une autorisation. Pose une question courte à la fois, huit au maximum, jamais sur les mots de passe ou les clés. Ensuite, liste les points faibles, du plus grave au moins grave, et comment corriger chacun.",
+  "checkResult": "{host} : note {grade}, {passed} vérifications réussies sur {total}.",
+  "checkFailed": "Impossible de vérifier ce site. Vérifiez l’adresse et que le site est en ligne, puis réessayez dans une minute."
 }

@@ -23,6 +23,16 @@ void main() {
     'Como apagar dados de um HD antes do descarte?': '800-88r2',
     'Como proteger meu Wi-Fi?': '800-153',
     '¿Cómo guardar una contraseña?': 'Password',
+    'Como me defender de um cavalo de Troia?': '800-83r1',
+    'O que é spyware?': '800-114r1',
+    'O que é um keylogger?': 'Keylogging',
+    'Como evitar ataque de força bruta?': 'Weak Lock Out Mechanism',
+    'Recebi um link falso do banco no WhatsApp': 'Phishing',
+    'Clonaram meu WhatsApp, o que faço?': 'Multifactor Authentication',
+    'Como me proteger de ransomware?': '800-83r1',
+    'Como ser um hacker ético?': 'Hacker ético',
+    'Quais são os pontos fracos do meu sistema?': 'Hacker ético',
+    'How do I test my API for broken authorization security?': 'API',
   };
   expected.forEach((question, source) {
     test(question, () {

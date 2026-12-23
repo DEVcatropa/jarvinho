@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
 import '../../core/knowledge/knowledge_base.dart';
 import '../../core/llm/llm_provider.dart';
+import '../../core/security/site_check.dart';
 import '../../l10n/app_localizations.dart';
+import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.app});
@@ -26,7 +28,20 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _securityCheck() async {
+    final request = await showModalBottomSheet<SecurityCheckRequest>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const SecurityCheckSheet(),
+    );
+    if (request == null || !mounted) return;
+    final t = AppLocalizations.of(context);
+    final host = request.host;
+    _input.text = host == null ? t.checkDeviceAsk(request.target) : t.checkSiteAsk(host);
+    await _send(site: host);
+  }
+
+  Future<void> _send({String? site}) async {
     final text = _input.text.trim();
     if (text.isEmpty || _busy) return;
     final t = AppLocalizations.of(context);
@@ -40,13 +55,29 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     String reply;
     var role = 'error';
+    var found = ''; // shown even when the AI fails: it is the real result
+    var facts = '';
+    if (site != null) {
+      try {
+        final check = await checkSite(site, app.client);
+        found = '${[t.checkResult(site, check.grade, check.passed, check.total), ...check.weakPoints.keys.map((w) => '• $w')].join('\n')}\n\n';
+        facts = siteCheckPrompt(site, check);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {
+          _busy = false;
+          _messages.add(ChatMessage('error', t.checkFailed));
+        });
+        return;
+      }
+    }
     try {
       final provider = await app.provider(demoReply: t.demoReply);
       reply = provider == null
           ? t.noProviderConfigured
           : await provider.complete(
               _messages.where((m) => m.role != 'error').toList(),
-              system: system + await securityKnowledgeFor(text),
+              system: system + await securityKnowledgeFor(text) + facts,
             );
       if (provider != null) {
         role = 'assistant';
@@ -59,7 +90,7 @@ class _ChatScreenState extends State<ChatScreen> {
     setState(() {
       _busy = false;
       // Errors are shown but never sent back to the AI as if it said them.
-      _messages.add(ChatMessage(role, reply));
+      _messages.add(ChatMessage(role, '$found$reply'));
     });
   }
 
@@ -95,6 +126,11 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
+          IconButton(
+            tooltip: t.securityCheck,
+            icon: const Icon(Icons.shield_outlined),
+            onPressed: _busy ? null : _securityCheck,
+          ),
           MergeSemantics(
             child: Semantics(
               label: t.speakReplies,
@@ -142,6 +178,12 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 24),
+                          FilledButton.tonalIcon(
+                            onPressed: _securityCheck,
+                            icon: const Icon(Icons.shield_outlined),
+                            label: Text(t.securityCheck),
                           ),
                         ],
                       ),

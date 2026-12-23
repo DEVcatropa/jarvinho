@@ -55,5 +55,20 @@
   "settingsAllowLanHttp": "允许在我的 Wi-Fi 网络中使用未加密连接",
   "settingsAllowLanHttpHint": "仅限 192.168.x.x 或 10.x.x.x 等局域网地址",
   "settingsTestConnection": "测试连接",
-  "connectionOk": "连接正常。"
+  "connectionOk": "连接正常。",
+  "securityCheck": "安全检查",
+  "checkSite": "网站",
+  "checkSystem": "系统或应用",
+  "checkComputer": "电脑",
+  "checkPhone": "手机",
+  "checkSiteHint": "example.com",
+  "checkSiteInvalid": "请输入公开网站的地址，例如 example.com。",
+  "checkPermission": "它属于我，或我有书面测试许可",
+  "checkSiteNote": "该地址会发送给 Mozilla 的免费服务 HTTP Observatory。它只读取网站公开显示的内容，不会进行攻击。",
+  "checkDeviceNote": "Jarvinho 无法自行扫描设备。它会提问并指出薄弱点。切勿输入密码或密钥。",
+  "checkStart": "开始",
+  "checkSiteAsk": "网站 {host} 的安全检查。请用简单的话按严重程度从高到低说明每个薄弱点以及修复方法。",
+  "checkDeviceAsk": "安全检查：{target}。它属于我或我已获得许可。请每次只问一个简短的问题，最多八个，不要询问密码或密钥。然后按严重程度从高到低列出薄弱点以及各自的修复方法。",
+  "checkResult": "{host}：评级 {grade}，{total} 项检查中通过 {passed} 项。",
+  "checkFailed": "无法检查此网站。请确认地址正确且网站在线，一分钟后重试。"
 }

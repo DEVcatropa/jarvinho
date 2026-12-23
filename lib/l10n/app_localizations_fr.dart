@@ -199,4 +199,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connectionOk => 'La connexion fonctionne.';
+
+  @override
+  String get securityCheck => 'Test de sécurité';
+
+  @override
+  String get checkSite => 'Site web';
+
+  @override
+  String get checkSystem => 'Système ou application';
+
+  @override
+  String get checkComputer => 'Ordinateur';
+
+  @override
+  String get checkPhone => 'Téléphone';
+
+  @override
+  String get checkSiteHint => 'exemple.fr';
+
+  @override
+  String get checkSiteInvalid =>
+      'Saisissez l’adresse d’un site public, comme exemple.fr.';
+
+  @override
+  String get checkPermission =>
+      'Il est à moi, ou j’ai une autorisation écrite pour le tester';
+
+  @override
+  String get checkSiteNote =>
+      'L’adresse est envoyée à HTTP Observatory, service gratuit de Mozilla, qui lit seulement ce que le site montre à tous et n’attaque rien.';
+
+  @override
+  String get checkDeviceNote =>
+      'Jarvinho ne peut pas analyser l’appareil tout seul. Il pose des questions et signale les points faibles. Ne saisissez jamais de mots de passe ni de clés.';
+
+  @override
+  String get checkStart => 'Commencer';
+
+  @override
+  String checkSiteAsk(String host) {
+    return 'Test de sécurité du site $host. Explique chaque point faible avec des mots simples, du plus grave au moins grave, et comment le corriger.';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return 'Test de sécurité : $target. Il est à moi ou j’ai une autorisation. Pose une question courte à la fois, huit au maximum, jamais sur les mots de passe ou les clés. Ensuite, liste les points faibles, du plus grave au moins grave, et comment corriger chacun.';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host : note $grade, $passed vérifications réussies sur $total.';
+  }
+
+  @override
+  String get checkFailed =>
+      'Impossible de vérifier ce site. Vérifiez l’adresse et que le site est en ligne, puis réessayez dans une minute.';
 }

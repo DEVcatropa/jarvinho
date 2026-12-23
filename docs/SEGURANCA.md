@@ -106,6 +106,8 @@ Estas regras valem para todo código que entrar no Jarvinho. Na revisão de PR, 
    - `api.openai.com`
    - `generativelanguage.googleapis.com`
    - `api.github.com`
+   - `raw.githubusercontent.com` (pacotes de idioma, só deste projeto)
+   - `observatory-api.mdn.mozilla.net` (teste de segurança de site: recebe só o endereço do site, quando a pessoa pede)
    - o endereço do Ollama que o usuário digitou
 
    A lista fica num só lugar em `lib/core/`. Qualquer endereço novo exige um PR que mude essa lista e explique o motivo. Cada chave vai **só** para o seu próprio provedor (a chave da Anthropic nunca vai para a OpenAI, e o token do GitHub só vai para `api.github.com`).

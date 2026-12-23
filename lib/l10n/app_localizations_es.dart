@@ -197,4 +197,60 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connectionOk => 'La conexión funciona.';
+
+  @override
+  String get securityCheck => 'Prueba de seguridad';
+
+  @override
+  String get checkSite => 'Sitio web';
+
+  @override
+  String get checkSystem => 'Sistema o aplicación';
+
+  @override
+  String get checkComputer => 'Computadora';
+
+  @override
+  String get checkPhone => 'Teléfono';
+
+  @override
+  String get checkSiteHint => 'ejemplo.com';
+
+  @override
+  String get checkSiteInvalid =>
+      'Escribe la dirección de un sitio público, como ejemplo.com.';
+
+  @override
+  String get checkPermission =>
+      'Es mío, o tengo permiso por escrito para probarlo';
+
+  @override
+  String get checkSiteNote =>
+      'La dirección va a HTTP Observatory, servicio gratuito de Mozilla, que solo lee lo que el sitio muestra a todos y no ataca nada.';
+
+  @override
+  String get checkDeviceNote =>
+      'Jarvinho no puede analizar el dispositivo por sí solo. Hace preguntas y señala los puntos débiles. Nunca escribas contraseñas ni claves.';
+
+  @override
+  String get checkStart => 'Empezar';
+
+  @override
+  String checkSiteAsk(String host) {
+    return 'Prueba de seguridad del sitio $host. Explica cada punto débil con palabras sencillas, del más grave al menos grave, y cómo corregirlo.';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return 'Prueba de seguridad: $target. Es mío o tengo permiso. Haz una pregunta corta a la vez, ocho como máximo, nunca sobre contraseñas o claves. Después enumera los puntos débiles, del más grave al menos grave, y cómo corregir cada uno.';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host: nota $grade, $passed de $total comprobaciones superadas.';
+  }
+
+  @override
+  String get checkFailed =>
+      'No se pudo comprobar este sitio. Revisa la dirección y que el sitio esté en línea, e inténtalo de nuevo en un minuto.';
 }

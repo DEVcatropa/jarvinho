@@ -55,5 +55,20 @@
   "settingsAllowLanHttp": "Permitir conexiones sin cifrar en mi red Wi-Fi",
   "settingsAllowLanHttpHint": "Solo para direcciones locales como 192.168.x.x o 10.x.x.x",
   "settingsTestConnection": "Probar conexión",
-  "connectionOk": "La conexión funciona."
+  "connectionOk": "La conexión funciona.",
+  "securityCheck": "Prueba de seguridad",
+  "checkSite": "Sitio web",
+  "checkSystem": "Sistema o aplicación",
+  "checkComputer": "Computadora",
+  "checkPhone": "Teléfono",
+  "checkSiteHint": "ejemplo.com",
+  "checkSiteInvalid": "Escribe la dirección de un sitio público, como ejemplo.com.",
+  "checkPermission": "Es mío, o tengo permiso por escrito para probarlo",
+  "checkSiteNote": "La dirección va a HTTP Observatory, servicio gratuito de Mozilla, que solo lee lo que el sitio muestra a todos y no ataca nada.",
+  "checkDeviceNote": "Jarvinho no puede analizar el dispositivo por sí solo. Hace preguntas y señala los puntos débiles. Nunca escribas contraseñas ni claves.",
+  "checkStart": "Empezar",
+  "checkSiteAsk": "Prueba de seguridad del sitio {host}. Explica cada punto débil con palabras sencillas, del más grave al menos grave, y cómo corregirlo.",
+  "checkDeviceAsk": "Prueba de seguridad: {target}. Es mío o tengo permiso. Haz una pregunta corta a la vez, ocho como máximo, nunca sobre contraseñas o claves. Después enumera los puntos débiles, del más grave al menos grave, y cómo corregir cada uno.",
+  "checkResult": "{host}: nota {grade}, {passed} de {total} comprobaciones superadas.",
+  "checkFailed": "No se pudo comprobar este sitio. Revisa la dirección y que el sitio esté en línea, e inténtalo de nuevo en un minuto."
 }

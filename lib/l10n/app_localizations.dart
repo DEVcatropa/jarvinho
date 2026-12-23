@@ -439,6 +439,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connection works.'**
   String get connectionOk;
+
+  /// No description provided for @securityCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Security check'**
+  String get securityCheck;
+
+  /// No description provided for @checkSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get checkSite;
+
+  /// No description provided for @checkSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System or app'**
+  String get checkSystem;
+
+  /// No description provided for @checkComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer'**
+  String get checkComputer;
+
+  /// No description provided for @checkPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get checkPhone;
+
+  /// No description provided for @checkSiteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'example.com'**
+  String get checkSiteHint;
+
+  /// No description provided for @checkSiteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a public website address, such as example.com.'**
+  String get checkSiteInvalid;
+
+  /// No description provided for @checkPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'It is mine, or I have written permission to test it'**
+  String get checkPermission;
+
+  /// No description provided for @checkSiteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The address goes to Mozilla\'s free HTTP Observatory, which reads only what the site shows everyone and attacks nothing.'**
+  String get checkSiteNote;
+
+  /// No description provided for @checkDeviceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Jarvinho cannot scan the device by itself. It asks you questions and points out the weak spots. Never type passwords or keys.'**
+  String get checkDeviceNote;
+
+  /// No description provided for @checkStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get checkStart;
+
+  /// No description provided for @checkSiteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Security check of the website {host}. Explain each weak point in simple words, from most to least serious, and how to fix it.'**
+  String checkSiteAsk(String host);
+
+  /// No description provided for @checkDeviceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Security check: {target}. I own it or have permission. Ask me one short question at a time, at most eight, never about passwords or keys. Then list the weak points, from most to least serious, and how to fix each one.'**
+  String checkDeviceAsk(String target);
+
+  /// No description provided for @checkResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{host}: grade {grade}, {passed} of {total} checks passed.'**
+  String checkResult(String host, String grade, int passed, int total);
+
+  /// No description provided for @checkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check this site. See if the address is right and the site is online, then try again in a minute.'**
+  String get checkFailed;
 }
 
 class _AppLocalizationsDelegate

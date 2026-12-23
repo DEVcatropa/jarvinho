@@ -190,4 +190,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectionOk => '接続できました。';
+
+  @override
+  String get securityCheck => 'セキュリティ診断';
+
+  @override
+  String get checkSite => 'ウェブサイト';
+
+  @override
+  String get checkSystem => 'システムまたはアプリ';
+
+  @override
+  String get checkComputer => 'パソコン';
+
+  @override
+  String get checkPhone => 'スマートフォン';
+
+  @override
+  String get checkSiteHint => 'example.com';
+
+  @override
+  String get checkSiteInvalid => 'example.com のような公開サイトのアドレスを入力してください。';
+
+  @override
+  String get checkPermission => '自分のもの、または書面で診断の許可を得ています';
+
+  @override
+  String get checkSiteNote =>
+      'アドレスは Mozilla の無料サービス HTTP Observatory に送られます。公開されている情報だけを読み取り、攻撃はしません。';
+
+  @override
+  String get checkDeviceNote =>
+      'Jarvinho は端末を自動でスキャンできません。質問をして弱点を示します。パスワードやキーは絶対に入力しないでください。';
+
+  @override
+  String get checkStart => '開始';
+
+  @override
+  String checkSiteAsk(String host) {
+    return 'ウェブサイト $host のセキュリティ診断。弱点を重大な順に、やさしい言葉で説明し、直し方も教えてください。';
+  }
+
+  @override
+  String checkDeviceAsk(String target) {
+    return 'セキュリティ診断：$target。自分のもの、または許可を得ています。短い質問を一つずつ、最大八つまでしてください。パスワードやキーは聞かないでください。その後、弱点を重大な順に挙げ、それぞれの直し方を教えてください。';
+  }
+
+  @override
+  String checkResult(String host, String grade, int passed, int total) {
+    return '$host：評価 $grade、$total 項目中 $passed 項目に合格。';
+  }
+
+  @override
+  String get checkFailed =>
+      'このサイトを確認できませんでした。アドレスとサイトの稼働を確かめ、1 分後にもう一度お試しください。';
 }
