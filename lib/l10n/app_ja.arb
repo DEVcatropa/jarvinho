@@ -107,5 +107,16 @@
   "promptText": "プロンプト本文",
   "promptSave": "保存",
   "promptDelete": "プロンプトを削除",
-  "promptLibrarySecurityNote": "セキュリティプロンプトはアプリ内蔵のオフライン知識ベースと連携します。"
+  "promptLibrarySecurityNote": "セキュリティプロンプトはアプリ内蔵のオフライン知識ベースと連携します。",
+  "buildFailedTitle": "ビルド失敗",
+  "buildFailedCount": "失敗中のビルドが{count}件あります。タップすると理由を聞けます。",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildExplain": "なぜ失敗した？",
+  "buildAllPassing": "すべてのビルドが成功しています。"
 }

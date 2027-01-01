@@ -97,6 +97,15 @@ class PackLocalizations extends AppLocalizationsEn {
       _s('explainErrorAsk', super.explainErrorAsk(error), {'error': error});
 
   @override
+  String get buildFailedTitle => _s('buildFailedTitle', super.buildFailedTitle);
+  @override
+  String buildFailedCount(int count) => _s('buildFailedCount', super.buildFailedCount(count), {'count': count});
+  @override
+  String get buildExplain => _s('buildExplain', super.buildExplain);
+  @override
+  String get buildAllPassing => _s('buildAllPassing', super.buildAllPassing);
+
+  @override
   String get settingsSpeechSpeed => _s('settingsSpeechSpeed', super.settingsSpeechSpeed);
 
   @override

@@ -107,5 +107,16 @@
   "promptText": "提示词文本",
   "promptSave": "保存",
   "promptDelete": "删除提示词",
-  "promptLibrarySecurityNote": "安全提示词与应用内置的离线安全知识库配合使用。"
+  "promptLibrarySecurityNote": "安全提示词与应用内置的离线安全知识库配合使用。",
+  "buildFailedTitle": "构建失败",
+  "buildFailedCount": "{count} 个仓库构建失败。点按一个听原因。",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildExplain": "为什么失败？",
+  "buildAllPassing": "所有构建都通过了。"
 }

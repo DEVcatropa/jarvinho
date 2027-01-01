@@ -295,6 +295,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get buildFailedTitle => '构建失败';
+
+  @override
+  String buildFailedCount(int count) {
+    return '$count 个仓库构建失败。点按一个听原因。';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files 个文件已更改，+$additions −$deletions 行';
   }
@@ -358,4 +366,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get promptLibrarySecurityNote => '安全提示词与应用内置的离线安全知识库配合使用。';
+
+  @override
+  String get buildExplain => '为什么失败？';
+
+  @override
+  String get buildAllPassing => '所有构建都通过了。';
 }

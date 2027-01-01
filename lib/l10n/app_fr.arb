@@ -107,5 +107,16 @@
   "promptText": "Texte du prompt",
   "promptSave": "Enregistrer",
   "promptDelete": "Supprimer le prompt",
-  "promptLibrarySecurityNote": "Les prompts de sécurité fonctionnent avec la base de connaissances de sécurité hors ligne de l'app."
+  "promptLibrarySecurityNote": "Les prompts de sécurité fonctionnent avec la base de connaissances de sécurité hors ligne de l'app.",
+  "buildFailedTitle": "Build en échec",
+  "buildFailedCount": "{count} dépôt(s) avec un build en échec. Touchez-en un pour entendre pourquoi.",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildExplain": "Pourquoi a-t-il échoué ?",
+  "buildAllPassing": "Tous les builds passent."
 }

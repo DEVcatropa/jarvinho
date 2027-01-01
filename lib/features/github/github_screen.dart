@@ -72,6 +72,30 @@ class _GithubScreenState extends State<GithubScreen> {
     _ => t.githubLastRun(run),
   };
 
+  Future<void> _explainFailure(RepoStatus r) async {
+    final t = AppLocalizations.of(context);
+    final app = widget.app;
+    final lang = app.languageName(context);
+    final tag = app.languageTag(context);
+    setState(() => _summarizing = true);
+    String result;
+    try {
+      final provider = await app.provider(demoReply: t.demoReply);
+      result = provider == null
+          ? t.noProviderConfigured
+          : await provider.complete([
+              ChatMessage('user',
+                  'The latest CI build of ${r.repo} failed. In ONE short sentence in $lang, '
+                  'say the most likely reason and what to check first. Open PRs: ${r.prTitles.take(5).join('; ')}'),
+            ]);
+      if (provider != null) app.voice.speak(result, tag, rate: app.settings.speechSpeed.rate);
+    } on LlmException catch (e) {
+      result = t.errorMessage(e.message);
+    }
+    if (!mounted) return;
+    setState(() { _summary = result; _summarizing = false; });
+  }
+
   Future<void> _summarize() async {
     final t = AppLocalizations.of(context);
     final app = widget.app;
@@ -203,6 +227,18 @@ class _GithubScreenState extends State<GithubScreen> {
           : ListView(
               padding: const EdgeInsets.all(12),
               children: [
+                Builder(builder: (context) {
+                  final failed = _repos.where((r) => r.lastRun == 'failure').length;
+                  if (_repos.isEmpty) return const SizedBox.shrink();
+                  return Card(
+                    color: failed > 0 ? Theme.of(context).colorScheme.errorContainer : null,
+                    child: ListTile(
+                      leading: Icon(failed > 0 ? Icons.warning_amber : Icons.check_circle),
+                      title: Text(failed > 0 ? t.buildFailedTitle : t.buildAllPassing),
+                      subtitle: failed > 0 ? Text(t.buildFailedCount(failed)) : null,
+                    ),
+                  );
+                }),
                 FilledButton.icon(
                   icon: const Icon(Icons.auto_awesome),
                   label: Text(t.githubSummarize),
@@ -254,25 +290,32 @@ class _GithubScreenState extends State<GithubScreen> {
                       ),
                       title: Text(r.repo),
                       subtitle: Text('${_runLabel(t, r.lastRun)} · ${t.githubOpenPrs(r.prTitles.length)}'),
-                      children: r.pullRequests.isEmpty
-                          ? [ListTile(title: Text(t.githubNoPrs))]
-                          : [
-                              for (final p in r.pullRequests)
-                                ListTile(
-                                  dense: true,
-                                  title: Text(p.label),
-                                  trailing: IconButton(
-                                    tooltip: t.githubSummarizePr,
-                                    icon: const Icon(Icons.auto_awesome),
-                                    onPressed: _summarizingPr == null
-                                        ? () => _summarizePr(r.repo, p)
-                                        : null,
-                                  ),
-                                  onTap: _summarizingPr == null
-                                      ? () => _summarizePr(r.repo, p)
-                                      : null,
-                                ),
-                            ],
+                      children: [
+                        if (r.lastRun == 'failure')
+                          ListTile(
+                            leading: const Icon(Icons.auto_awesome),
+                            title: Text(t.buildExplain),
+                            onTap: _summarizing ? null : () => _explainFailure(r),
+                          ),
+                        if (r.pullRequests.isEmpty)
+                          ListTile(title: Text(t.githubNoPrs))
+                        else
+                          for (final p in r.pullRequests)
+                            ListTile(
+                              dense: true,
+                              title: Text(p.label),
+                              trailing: IconButton(
+                                tooltip: t.githubSummarizePr,
+                                icon: const Icon(Icons.auto_awesome),
+                                onPressed: _summarizingPr == null
+                                    ? () => _summarizePr(r.repo, p)
+                                    : null,
+                              ),
+                              onTap: _summarizingPr == null
+                                  ? () => _summarizePr(r.repo, p)
+                                  : null,
+                            ),
+                      ],
                     ),
                   ),
               ],
