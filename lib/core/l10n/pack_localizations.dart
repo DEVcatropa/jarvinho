@@ -67,6 +67,16 @@ class PackLocalizations extends AppLocalizationsEn {
   String get regenerateAnswer => _s('regenerateAnswer', super.regenerateAnswer);
 
   @override
+  String get explainError => _s('explainError', super.explainError);
+
+  @override
+  String get explainErrorDetected => _s('explainErrorDetected', super.explainErrorDetected);
+
+  @override
+  String explainErrorAsk(String error) =>
+      _s('explainErrorAsk', super.explainErrorAsk(error), {'error': error});
+
+  @override
   String get settingsSpeechSpeed => _s('settingsSpeechSpeed', super.settingsSpeechSpeed);
 
   @override

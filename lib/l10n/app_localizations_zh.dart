@@ -61,6 +61,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get regenerateAnswer => '重新生成回答';
 
   @override
+  String get explainError => '解释错误';
+
+  @override
+  String get explainErrorDetected => '这看起来像一个错误。';
+
+  @override
+  String explainErrorAsk(String error) {
+    return '用简单的话解释这个错误：是什么引起的、先看哪里、如何修复，如有帮助可给一个简短的例子。不要重复其中的私人值。\n\n$error';
+  }
+
+  @override
   String get settingsSpeechSpeed => '语音速度';
 
   @override

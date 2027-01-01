@@ -8,6 +8,7 @@ import '../../core/knowledge/knowledge_base.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security/site_check.dart';
 import '../../l10n/app_localizations.dart';
+import 'explain_error.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -88,6 +89,17 @@ class _ChatScreenState extends State<ChatScreen> {
     final host = request.host;
     _input.text = host == null ? t.checkDeviceAsk(request.target) : t.checkSiteAsk(host);
     await _send(site: host);
+  }
+
+  // Sends the pasted error wrapped in the explain-error prompt, through
+  // the normal send flow: same provider, and spoken if voice is on.
+  Future<void> _explainError() async {
+    if (_busy) return;
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    final t = AppLocalizations.of(context);
+    _input.text = explainErrorPrompt(t.explainErrorAsk, text);
+    await _send();
   }
 
   Future<void> _send({String? site}) async {
@@ -345,31 +357,60 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
           ),
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-              child: Row(
-                children: [
-                  IconButton.filledTonal(
-                    tooltip: _listening ? t.stopListening : t.listen,
-                    icon: Icon(_listening ? Icons.stop : Icons.mic),
-                    onPressed: _toggleMic,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Offered only when the input looks like a pasted error.
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _input,
+                  builder: (context, value, _) {
+                    if (_busy || !looksLikeError(value.text)) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 8, 0),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(t.explainErrorDetected)),
+                          FilledButton.tonalIcon(
+                            onPressed: _explainError,
+                            icon: const Icon(Icons.bug_report_outlined),
+                            label: Text(t.explainError),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  child: Row(
+                    children: [
+                      IconButton.filledTonal(
+                        tooltip: _listening ? t.stopListening : t.listen,
+                        icon: Icon(_listening ? Icons.stop : Icons.mic),
+                        onPressed: _toggleMic,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _input,
+                          // Room for a pasted stack trace; Enter still sends.
+                          minLines: 1,
+                          maxLines: 5,
+                          textInputAction: TextInputAction.send,
+                          decoration: InputDecoration(hintText: t.chatHint, border: const OutlineInputBorder()),
+                          onSubmitted: (_) => _send(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filled(
+                        tooltip: t.send,
+                        icon: const Icon(Icons.send),
+                        onPressed: _busy ? null : _send,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: _input,
-                      decoration: InputDecoration(hintText: t.chatHint, border: const OutlineInputBorder()),
-                      onSubmitted: (_) => _send(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    tooltip: t.send,
-                    icon: const Icon(Icons.send),
-                    onPressed: _busy ? null : _send,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
