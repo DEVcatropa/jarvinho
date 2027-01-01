@@ -638,11 +638,131 @@ abstract class AppLocalizations {
   /// **'{count} watched repo(s) with a failing build. Tap one to hear why.'**
   String buildFailedCount(int count);
 
+  /// No description provided for @navInterview.
+  ///
+  /// In en, this message translates to:
+  /// **'Interview'**
+  String get navInterview;
+
+  /// No description provided for @interviewIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice a technical interview: pick a topic and a level, answer each question by typing or speaking, and get a correction and a score.'**
+  String get interviewIntro;
+
+  /// No description provided for @interviewTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get interviewTopic;
+
+  /// No description provided for @interviewTopicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type your own topic'**
+  String get interviewTopicHint;
+
+  /// No description provided for @interviewLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get interviewLevel;
+
+  /// No description provided for @interviewLevelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get interviewLevelBeginner;
+
+  /// No description provided for @interviewLevelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get interviewLevelIntermediate;
+
+  /// No description provided for @interviewLevelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get interviewLevelAdvanced;
+
+  /// No description provided for @interviewTopicFlutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Dart and Flutter'**
+  String get interviewTopicFlutter;
+
+  /// No description provided for @interviewTopicAlgorithms.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithms'**
+  String get interviewTopicAlgorithms;
+
+  /// No description provided for @interviewTopicDatabases.
+  ///
+  /// In en, this message translates to:
+  /// **'Databases'**
+  String get interviewTopicDatabases;
+
+  /// No description provided for @interviewTopicSystemDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'System design'**
+  String get interviewTopicSystemDesign;
+
+  /// No description provided for @interviewTopicWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web development'**
+  String get interviewTopicWeb;
+
+  /// No description provided for @interviewTopicMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile development'**
+  String get interviewTopicMobile;
+
+  /// No description provided for @interviewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {count}'**
+  String interviewQuestion(int count);
+
   /// No description provided for @githubPrFilesChanged.
   ///
   /// In en, this message translates to:
   /// **'{files} files changed, +{additions} −{deletions} lines'**
   String githubPrFilesChanged(int files, int additions, int deletions);
+
+  /// No description provided for @interviewAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your answer…'**
+  String get interviewAnswerHint;
+
+  /// No description provided for @interviewSubmitAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send answer'**
+  String get interviewSubmitAnswer;
+
+  /// No description provided for @interviewYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get interviewYourAnswer;
+
+  /// No description provided for @interviewFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get interviewFeedback;
+
+  /// No description provided for @interviewScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {score}/10'**
+  String interviewScore(int score);
 
   /// No description provided for @githubPrNeedsToken.
   ///
@@ -775,6 +895,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All watched builds are passing.'**
   String get buildAllPassing;
+
+  /// No description provided for @interviewNextQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next question'**
+  String get interviewNextQuestion;
+
+  /// No description provided for @interviewEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End and summarize'**
+  String get interviewEnd;
+
+  /// No description provided for @interviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get interviewSummary;
+
+  /// No description provided for @interviewAverageScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Average score: {score}/10'**
+  String interviewAverageScore(String score);
+
+  /// No description provided for @interviewAnsweredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions answered: {count}'**
+  String interviewAnsweredCount(int count);
+
+  /// No description provided for @interviewNewPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'New practice'**
+  String get interviewNewPractice;
 }
 
 class _AppLocalizationsDelegate

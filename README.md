@@ -26,6 +26,8 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask "did my
 - 🎙️ Speech-to-text and text-to-speech using your device's own voices, at no cost, in the app's language
 - 🔌 **Bring your own AI:** Anthropic (Claude, default `claude-sonnet-5-5`), OpenAI, or a local model through [Ollama](https://ollama.com) on your computer. The model is your choice.
 - 🐙 GitHub panel: open PRs and the latest Actions build status of the repos you pick, summarized by the AI in one sentence. Tap a PR and the AI summarizes that pull request — title, files changed and what the diff does — on screen and aloud when voice replies are on
+- 🎤 Interview practice: pick a topic and a level, answer the AI's questions by text or voice, and get a correction and a score for each answer, with a summary at the end
+- 🐙 GitHub panel: open PRs and the latest Actions build status of the repos you pick, summarized by the AI in one sentence
 - 🌍 Six languages built in (English, Português (Brasil), Español, Français, 日本語, 中文). Follows your system language, or pick one in Settings. Other languages can be downloaded as [language packs](l10n_packs/README.md) (plain JSON, strictly validated, never code).
 - 🔎 Security check: the shield button checks a website you own or may test (public headers only, through Mozilla's HTTP Observatory), or asks you about your system, computer or phone, and shows how to fix each weak point.
 - 🛡️ Information security knowledge base: excerpts from OWASP, 26 NIST publications, MITRE ATT&CK, the Brazilian LGPD and an ethical hacking guide, searched on your device, so the AI teaches the steps and names its source. [Sources and licenses](assets/knowledge/README.md)

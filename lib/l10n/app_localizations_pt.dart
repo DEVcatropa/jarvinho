@@ -317,8 +317,73 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get navInterview => 'Entrevista';
+
+  @override
+  String get interviewIntro =>
+      'Treine para uma entrevista técnica: escolha um tema e um nível, responda a cada pergunta digitando ou falando e receba uma correção e uma nota.';
+
+  @override
+  String get interviewTopic => 'Tema';
+
+  @override
+  String get interviewTopicHint => 'Ou digite o seu próprio tema';
+
+  @override
+  String get interviewLevel => 'Nível';
+
+  @override
+  String get interviewLevelBeginner => 'Iniciante';
+
+  @override
+  String get interviewLevelIntermediate => 'Intermediário';
+
+  @override
+  String get interviewLevelAdvanced => 'Avançado';
+
+  @override
+  String get interviewTopicFlutter => 'Dart e Flutter';
+
+  @override
+  String get interviewTopicAlgorithms => 'Algoritmos';
+
+  @override
+  String get interviewTopicDatabases => 'Banco de dados';
+
+  @override
+  String get interviewTopicSystemDesign => 'Design de sistemas';
+
+  @override
+  String get interviewTopicWeb => 'Desenvolvimento web';
+
+  @override
+  String get interviewTopicMobile => 'Desenvolvimento mobile';
+
+  @override
+  String interviewQuestion(int count) {
+    return 'Pergunta $count';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files arquivos alterados, +$additions −$deletions linhas';
+  }
+
+  @override
+  String get interviewAnswerHint => 'Digite a sua resposta…';
+
+  @override
+  String get interviewSubmitAnswer => 'Enviar resposta';
+
+  @override
+  String get interviewYourAnswer => 'Sua resposta';
+
+  @override
+  String get interviewFeedback => 'Correção';
+
+  @override
+  String interviewScore(int score) {
+    return 'Nota: $score/10';
   }
 
   @override
@@ -392,6 +457,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get buildAllPassing => 'Todos os builds acompanhados estão passando.';
+
+  @override
+  String get interviewNextQuestion => 'Próxima pergunta';
+
+  @override
+  String get interviewEnd => 'Encerrar e resumir';
+
+  @override
+  String get interviewSummary => 'Resumo';
+
+  @override
+  String interviewAverageScore(String score) {
+    return 'Nota média: $score/10';
+  }
+
+  @override
+  String interviewAnsweredCount(int count) {
+    return 'Perguntas respondidas: $count';
+  }
+
+  @override
+  String get interviewNewPractice => 'Novo treino';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

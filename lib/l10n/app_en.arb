@@ -185,6 +185,28 @@
       }
     }
   },
+  "navInterview": "Interview",
+  "interviewIntro": "Practice a technical interview: pick a topic and a level, answer each question by typing or speaking, and get a correction and a score.",
+  "interviewTopic": "Topic",
+  "interviewTopicHint": "Or type your own topic",
+  "interviewLevel": "Level",
+  "interviewLevelBeginner": "Beginner",
+  "interviewLevelIntermediate": "Intermediate",
+  "interviewLevelAdvanced": "Advanced",
+  "interviewTopicFlutter": "Dart and Flutter",
+  "interviewTopicAlgorithms": "Algorithms",
+  "interviewTopicDatabases": "Databases",
+  "interviewTopicSystemDesign": "System design",
+  "interviewTopicWeb": "Web development",
+  "interviewTopicMobile": "Mobile development",
+  "interviewQuestion": "Question {count}",
+  "@interviewQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "githubPrFilesChanged": "{files} files changed, +{additions} −{deletions} lines",
   "@githubPrFilesChanged": {
     "placeholders": {
@@ -195,6 +217,18 @@
         "type": "int"
       },
       "deletions": {
+        "type": "int"
+      }
+    }
+  },
+  "interviewAnswerHint": "Type your answer…",
+  "interviewSubmitAnswer": "Send answer",
+  "interviewYourAnswer": "Your answer",
+  "interviewFeedback": "Feedback",
+  "interviewScore": "Score: {score}/10",
+  "@interviewScore": {
+    "placeholders": {
+      "score": {
         "type": "int"
       }
     }
@@ -220,5 +254,25 @@
   "promptDelete": "Delete prompt",
   "promptLibrarySecurityNote": "Security prompts work with the offline security knowledge base built into the app.",
   "buildExplain": "Why did it fail?",
-  "buildAllPassing": "All watched builds are passing."
+  "buildAllPassing": "All watched builds are passing.",
+  "interviewNextQuestion": "Next question",
+  "interviewEnd": "End and summarize",
+  "interviewSummary": "Summary",
+  "interviewAverageScore": "Average score: {score}/10",
+  "@interviewAverageScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "interviewAnsweredCount": "Questions answered: {count}",
+  "@interviewAnsweredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interviewNewPractice": "New practice"
 }

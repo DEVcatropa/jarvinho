@@ -314,8 +314,73 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get navInterview => 'Interview';
+
+  @override
+  String get interviewIntro =>
+      'Practice a technical interview: pick a topic and a level, answer each question by typing or speaking, and get a correction and a score.';
+
+  @override
+  String get interviewTopic => 'Topic';
+
+  @override
+  String get interviewTopicHint => 'Or type your own topic';
+
+  @override
+  String get interviewLevel => 'Level';
+
+  @override
+  String get interviewLevelBeginner => 'Beginner';
+
+  @override
+  String get interviewLevelIntermediate => 'Intermediate';
+
+  @override
+  String get interviewLevelAdvanced => 'Advanced';
+
+  @override
+  String get interviewTopicFlutter => 'Dart and Flutter';
+
+  @override
+  String get interviewTopicAlgorithms => 'Algorithms';
+
+  @override
+  String get interviewTopicDatabases => 'Databases';
+
+  @override
+  String get interviewTopicSystemDesign => 'System design';
+
+  @override
+  String get interviewTopicWeb => 'Web development';
+
+  @override
+  String get interviewTopicMobile => 'Mobile development';
+
+  @override
+  String interviewQuestion(int count) {
+    return 'Question $count';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files files changed, +$additions −$deletions lines';
+  }
+
+  @override
+  String get interviewAnswerHint => 'Type your answer…';
+
+  @override
+  String get interviewSubmitAnswer => 'Send answer';
+
+  @override
+  String get interviewYourAnswer => 'Your answer';
+
+  @override
+  String get interviewFeedback => 'Feedback';
+
+  @override
+  String interviewScore(int score) {
+    return 'Score: $score/10';
   }
 
   @override
@@ -389,4 +454,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildAllPassing => 'All watched builds are passing.';
+
+  @override
+  String get interviewNextQuestion => 'Next question';
+
+  @override
+  String get interviewEnd => 'End and summarize';
+
+  @override
+  String get interviewSummary => 'Summary';
+
+  @override
+  String interviewAverageScore(String score) {
+    return 'Average score: $score/10';
+  }
+
+  @override
+  String interviewAnsweredCount(int count) {
+    return 'Questions answered: $count';
+  }
+
+  @override
+  String get interviewNewPractice => 'New practice';
 }
