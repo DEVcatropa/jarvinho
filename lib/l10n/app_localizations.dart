@@ -182,6 +182,24 @@ abstract class AppLocalizations {
   /// **'Could not copy answer'**
   String get copyAnswerFailed;
 
+  /// No description provided for @clearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get clearHistory;
+
+  /// No description provided for @clearHistoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all saved messages from this device? This cannot be undone.'**
+  String get clearHistoryConfirm;
+
+  /// No description provided for @historyCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared.'**
+  String get historyCleared;
+
   /// No description provided for @settingsSpeechSpeed.
   ///
   /// In en, this message translates to:

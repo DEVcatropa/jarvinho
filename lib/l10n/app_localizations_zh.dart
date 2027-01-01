@@ -49,6 +49,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyAnswerFailed => '无法复制回答';
 
   @override
+  String get clearHistory => '清除历史记录';
+
+  @override
+  String get clearHistoryConfirm => '删除此设备上保存的所有消息？此操作无法撤销。';
+
+  @override
+  String get historyCleared => '历史记录已清除。';
+
+  @override
   String get settingsSpeechSpeed => '语音速度';
 
   @override

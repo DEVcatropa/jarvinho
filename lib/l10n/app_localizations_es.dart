@@ -50,6 +50,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copyAnswerFailed => 'No se pudo copiar la respuesta';
 
   @override
+  String get clearHistory => 'Borrar historial';
+
+  @override
+  String get clearHistoryConfirm =>
+      '¿Borrar todos los mensajes guardados en este dispositivo? No se puede deshacer.';
+
+  @override
+  String get historyCleared => 'Historial borrado.';
+
+  @override
   String get settingsSpeechSpeed => 'Velocidad de la voz';
 
   @override

@@ -55,6 +55,15 @@ class PackLocalizations extends AppLocalizationsEn {
   String get copyAnswerFailed => _s('copyAnswerFailed', super.copyAnswerFailed);
 
   @override
+  String get clearHistory => _s('clearHistory', super.clearHistory);
+
+  @override
+  String get clearHistoryConfirm => _s('clearHistoryConfirm', super.clearHistoryConfirm);
+
+  @override
+  String get historyCleared => _s('historyCleared', super.historyCleared);
+
+  @override
   String get settingsSpeechSpeed => _s('settingsSpeechSpeed', super.settingsSpeechSpeed);
 
   @override

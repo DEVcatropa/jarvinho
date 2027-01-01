@@ -49,6 +49,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyAnswerFailed => '回答をコピーできませんでした';
 
   @override
+  String get clearHistory => '履歴を削除';
+
+  @override
+  String get clearHistoryConfirm => 'このデバイスに保存されたメッセージをすべて削除しますか？元に戻せません。';
+
+  @override
+  String get historyCleared => '履歴を削除しました。';
+
+  @override
   String get settingsSpeechSpeed => '音声の速度';
 
   @override
