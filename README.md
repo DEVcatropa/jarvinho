@@ -14,6 +14,10 @@
 
 Talk to the AI you choose, and check on your projects from anywhere. Ask "did my build pass?" or "what's in the new PR?" and hear the answer.
 
+<p align="center">
+  <img src="docs/screenshots/demo.svg" width="260" alt="Demo: chat, settings, GitHub panel and chat in Japanese">
+</p>
+
 > 🚧 Early stage: v0.1 is out. Contributions are very welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](https://github.com/DEVcatropa/jarvinho/labels/good%20first%20issue).
 
 ## Features (v0.1)
