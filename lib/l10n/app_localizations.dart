@@ -164,6 +164,24 @@ abstract class AppLocalizations {
   /// **'Read replies aloud'**
   String get speakReplies;
 
+  /// No description provided for @copyAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy answer'**
+  String get copyAnswer;
+
+  /// No description provided for @answerCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get answerCopied;
+
+  /// No description provided for @copyAnswerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy answer'**
+  String get copyAnswerFailed;
+
   /// No description provided for @voiceUnavailable.
   ///
   /// In en, this message translates to:

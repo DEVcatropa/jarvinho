@@ -46,6 +46,15 @@ class PackLocalizations extends AppLocalizationsEn {
   String get speakReplies => _s('speakReplies', super.speakReplies);
 
   @override
+  String get copyAnswer => _s('copyAnswer', super.copyAnswer);
+
+  @override
+  String get answerCopied => _s('answerCopied', super.answerCopied);
+
+  @override
+  String get copyAnswerFailed => _s('copyAnswerFailed', super.copyAnswerFailed);
+
+  @override
   String get voiceUnavailable => _s('voiceUnavailable', super.voiceUnavailable);
 
   @override

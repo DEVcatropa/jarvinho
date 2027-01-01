@@ -40,6 +40,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speakReplies => '返答を読み上げる';
 
   @override
+  String get copyAnswer => '回答をコピー';
+
+  @override
+  String get answerCopied => 'コピーしました';
+
+  @override
+  String get copyAnswerFailed => '回答をコピーできませんでした';
+
+  @override
   String get voiceUnavailable => 'このデバイスでは音声入力を利用できません。';
 
   @override

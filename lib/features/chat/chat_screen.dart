@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_controller.dart';
@@ -21,6 +22,7 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _busy = false;
   bool _listening = false;
   bool _speak = true;
+  int _copyRequest = 0;
 
   @override
   void dispose() {
@@ -92,6 +94,22 @@ class _ChatScreenState extends State<ChatScreen> {
       // Errors are shown but never sent back to the AI as if it said them.
       _messages.add(ChatMessage(role, '$found$reply'));
     });
+  }
+
+  Future<void> _copyAnswer(String answer) async {
+    final t = AppLocalizations.of(context);
+    final request = ++_copyRequest;
+    String message;
+    try {
+      await Clipboard.setData(ClipboardData(text: answer));
+      message = t.answerCopied;
+    } on Exception {
+      message = t.copyAnswerFailed;
+    }
+    if (!mounted || request != _copyRequest) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 2)));
   }
 
   Future<void> _toggleMic() async {
@@ -215,7 +233,19 @@ class _ChatScreenState extends State<ChatScreen> {
                                 : scheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: SelectableText(m.text),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SelectableText(m.text),
+                              if (m.role == 'assistant')
+                                IconButton(
+                                  tooltip: t.copyAnswer,
+                                  icon: const Icon(Icons.copy_outlined, size: 18),
+                                  onPressed: () => _copyAnswer(m.text),
+                                ),
+                            ],
+                          ),
                         ),
                       );
                     },

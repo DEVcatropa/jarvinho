@@ -41,6 +41,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speakReplies => 'Read replies aloud';
 
   @override
+  String get copyAnswer => 'Copy answer';
+
+  @override
+  String get answerCopied => 'Copied';
+
+  @override
+  String get copyAnswerFailed => 'Could not copy answer';
+
+  @override
   String get voiceUnavailable => 'Voice input is not available on this device.';
 
   @override

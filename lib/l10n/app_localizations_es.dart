@@ -41,6 +41,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get speakReplies => 'Leer las respuestas en voz alta';
 
   @override
+  String get copyAnswer => 'Copiar respuesta';
+
+  @override
+  String get answerCopied => 'Copiado';
+
+  @override
+  String get copyAnswerFailed => 'No se pudo copiar la respuesta';
+
+  @override
   String get voiceUnavailable =>
       'La entrada de voz no está disponible en este dispositivo.';
 
