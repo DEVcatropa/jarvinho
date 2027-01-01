@@ -71,6 +71,26 @@ void main() {
     expect(s.provider, ProviderKind.demo);
   });
 
+  test('speech speed defaults to normal and round-trips', () async {
+    final store = SettingsStore(await SharedPreferences.getInstance());
+    expect(store.load().speechSpeed, SpeechSpeed.normal);
+    expect(SpeechSpeed.normal.rate, 0.5);
+    expect(SpeechSpeed.slow.rate, lessThan(SpeechSpeed.normal.rate));
+    expect(SpeechSpeed.fast.rate, greaterThan(SpeechSpeed.normal.rate));
+    await store.save(const AppSettings(speechSpeed: SpeechSpeed.fast));
+    // A fresh store over the same preferences, as after a restart.
+    final reopened = SettingsStore(await SharedPreferences.getInstance());
+    expect(reopened.load().speechSpeed, SpeechSpeed.fast);
+    await store.save(store.load().copyWith(speechSpeed: SpeechSpeed.slow));
+    expect(store.load().speechSpeed, SpeechSpeed.slow);
+  });
+
+  test('ignores a tampered speech speed', () async {
+    SharedPreferences.setMockInitialValues({'speechSpeed': 'turbo'});
+    final s = SettingsStore(await SharedPreferences.getInstance()).load();
+    expect(s.speechSpeed, SpeechSpeed.normal);
+  });
+
   test('voice locale matching', () {
     const available = ['en-US', 'pt-PT', 'pt-BR', 'ja-JP', 'zh-CN'];
     expect(pickLocale(available, 'pt_BR'), 'pt-BR');

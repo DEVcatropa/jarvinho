@@ -45,11 +45,12 @@ class VoiceService {
 
   Future<void> stopListening() => _stt.stop();
 
-  Future<void> speak(String text, String lang) async {
+  Future<void> speak(String text, String lang, {double rate = 0.5}) async {
     try {
       final langs = (await _tts.getLanguages as List?)?.map((e) => '$e') ?? const [];
       final id = pickLocale(langs, lang);
       if (id != null) await _tts.setLanguage(id);
+      await _tts.setSpeechRate(rate);
       await _tts.speak(text);
     } catch (_) {
       // Speech is a nice-to-have; ignore platforms without TTS.

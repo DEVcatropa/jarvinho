@@ -9,6 +9,17 @@ import '../net/host_allowlist.dart';
 
 enum ProviderKind { demo, anthropic, openai, gemini, compatible, ollama }
 
+/// How fast Jarvinho speaks. [rate] is the flutter_tts speech rate
+/// (0.0 to 1.0; 0.5 is the platform default).
+enum SpeechSpeed {
+  slow(0.35),
+  normal(0.5),
+  fast(0.65);
+
+  const SpeechSpeed(this.rate);
+  final double rate;
+}
+
 /// Secrets kept only in secure storage. Each one goes only to its own provider.
 enum Secret { anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
 
@@ -21,6 +32,7 @@ class AppSettings {
     this.compatibleUrl = 'https://openrouter.ai/api/v1',
     this.allowLanHttp = false,
     this.localeCode,
+    this.speechSpeed = SpeechSpeed.normal,
     this.repos = const [],
   });
 
@@ -36,6 +48,7 @@ class AppSettings {
 
   /// null = follow the system language.
   final String? localeCode;
+  final SpeechSpeed speechSpeed;
   final List<String> repos;
 
   static String defaultModelFor(ProviderKind p) => switch (p) {
@@ -70,6 +83,7 @@ class AppSettings {
     String? compatibleUrl,
     bool? allowLanHttp,
     String? Function()? localeCode,
+    SpeechSpeed? speechSpeed,
     List<String>? repos,
   }) => AppSettings(
     provider: provider ?? this.provider,
@@ -78,6 +92,7 @@ class AppSettings {
     compatibleUrl: compatibleUrl ?? this.compatibleUrl,
     allowLanHttp: allowLanHttp ?? this.allowLanHttp,
     localeCode: localeCode != null ? localeCode() : this.localeCode,
+    speechSpeed: speechSpeed ?? this.speechSpeed,
     repos: repos ?? this.repos,
   );
 }
@@ -107,6 +122,7 @@ class SettingsStore {
       compatibleUrl: _prefs.getString('compatibleUrl') ?? d.compatibleUrl,
       allowLanHttp: _prefs.getBool('allowLanHttp') ?? false,
       localeCode: _prefs.getString('locale'),
+      speechSpeed: SpeechSpeed.values.asNameMap()[_prefs.getString('speechSpeed')] ?? d.speechSpeed,
       repos: (_prefs.getStringList('repos') ?? []).where(repoPattern.hasMatch).toList(),
     );
   }
@@ -122,6 +138,7 @@ class SettingsStore {
     } else {
       await _prefs.setString('locale', s.localeCode!);
     }
+    await _prefs.setString('speechSpeed', s.speechSpeed.name);
     await _prefs.setStringList('repos', s.repos);
   }
 

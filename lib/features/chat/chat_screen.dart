@@ -83,7 +83,7 @@ class _ChatScreenState extends State<ChatScreen> {
             );
       if (provider != null) {
         role = 'assistant';
-        if (_speak) app.voice.speak(reply, lang);
+        if (_speak) app.voice.speak(reply, lang, rate: app.settings.speechSpeed.rate);
       }
     } on LlmException catch (e) {
       reply = t.errorMessage(e.message);
