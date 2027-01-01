@@ -84,5 +84,11 @@
   "checkSiteAsk": "Teste de segurança do site {host}. Explique cada ponto fraco com palavras simples, do mais grave ao menos grave, e como corrigir.",
   "checkDeviceAsk": "Teste de segurança: {target}. É meu ou tenho autorização. Faça uma pergunta curta por vez, no máximo oito, nunca sobre senhas ou chaves. Depois liste os pontos fracos, do mais grave ao menos grave, e como corrigir cada um.",
   "checkResult": "{host}: nota {grade}, {passed} de {total} verificações passaram.",
-  "checkFailed": "Não consegui verificar este site. Confira se o endereço está certo e se o site está no ar, e tente de novo em um minuto."
+  "checkFailed": "Não consegui verificar este site. Confira se o endereço está certo e se o site está no ar, e tente de novo em um minuto.",
+  "githubSummarizePr": "Resumir este pull request",
+  "githubPrSummaryTitle": "Resumo de {repo} #{number}",
+  "githubPrFilesChanged": "{files} arquivos alterados, +{additions} −{deletions} linhas",
+  "githubPrNeedsToken": "Não consegui ler este pull request. Se o repositório for privado, adicione um token do GitHub nas Configurações.",
+  "githubPrRateLimited": "O GitHub pediu para esperar um pouco. Aguarde um minuto e tente de novo.",
+  "githubPrSummaryFailed": "Não consegui resumir este pull request. Confira sua conexão e tente de novo."
 }

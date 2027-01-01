@@ -285,4 +285,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get checkFailed => '无法检查此网站。请确认地址正确且网站在线，一分钟后重试。';
+
+  @override
+  String get githubSummarizePr => '总结这个拉取请求';
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) {
+    return '$repo #$number 的总结';
+  }
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) {
+    return '$files 个文件已更改，+$additions −$deletions 行';
+  }
+
+  @override
+  String get githubPrNeedsToken => '无法读取这个拉取请求。如果仓库是私有的，请在设置中添加 GitHub 令牌。';
+
+  @override
+  String get githubPrRateLimited => 'GitHub 要求稍等片刻。请等一分钟再试。';
+
+  @override
+  String get githubPrSummaryFailed => '无法总结这个拉取请求。请检查网络连接后重试。';
 }

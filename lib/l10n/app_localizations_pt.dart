@@ -299,6 +299,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get checkFailed =>
       'Não consegui verificar este site. Confira se o endereço está certo e se o site está no ar, e tente de novo em um minuto.';
+
+  @override
+  String get githubSummarizePr => 'Resumir este pull request';
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) {
+    return 'Resumo de $repo #$number';
+  }
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) {
+    return '$files arquivos alterados, +$additions −$deletions linhas';
+  }
+
+  @override
+  String get githubPrNeedsToken =>
+      'Não consegui ler este pull request. Se o repositório for privado, adicione um token do GitHub nas Configurações.';
+
+  @override
+  String get githubPrRateLimited =>
+      'O GitHub pediu para esperar um pouco. Aguarde um minuto e tente de novo.';
+
+  @override
+  String get githubPrSummaryFailed =>
+      'Não consegui resumir este pull request. Confira sua conexão e tente de novo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -288,4 +288,29 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get checkFailed =>
       'このサイトを確認できませんでした。アドレスとサイトの稼働を確かめ、1 分後にもう一度お試しください。';
+
+  @override
+  String get githubSummarizePr => 'このプルリクエストを要約';
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) {
+    return '$repo #$number の要約';
+  }
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) {
+    return '$files ファイル変更、+$additions −$deletions 行';
+  }
+
+  @override
+  String get githubPrNeedsToken =>
+      'このプルリクエストを読めませんでした。非公開リポジトリの場合は、設定で GitHub トークンを追加してください。';
+
+  @override
+  String get githubPrRateLimited =>
+      'GitHub から少し待つよう求められました。1 分待ってからもう一度お試しください。';
+
+  @override
+  String get githubPrSummaryFailed =>
+      'このプルリクエストを要約できませんでした。接続を確認してもう一度お試しください。';
 }

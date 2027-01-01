@@ -87,6 +87,12 @@
     "checkSiteAsk": "Sicherheitsprüfung der Website {host}. Erkläre jede Schwachstelle in einfachen Worten, von der schwersten zur leichtesten, und wie man sie behebt.",
     "checkDeviceAsk": "Sicherheitsprüfung: {target}. Es gehört mir oder ich habe eine Erlaubnis. Stelle mir immer nur eine kurze Frage, höchstens acht, nie zu Passwörtern oder Schlüsseln. Nenne danach die Schwachstellen, von der schwersten zur leichtesten, und wie man jede behebt.",
     "checkResult": "{host}: Note {grade}, {passed} von {total} Prüfungen bestanden.",
-    "checkFailed": "Diese Website konnte nicht geprüft werden. Prüfe die Adresse und ob die Website online ist, und versuche es in einer Minute erneut."
+    "checkFailed": "Diese Website konnte nicht geprüft werden. Prüfe die Adresse und ob die Website online ist, und versuche es in einer Minute erneut.",
+    "githubSummarizePr": "Diesen Pull Request zusammenfassen",
+    "githubPrSummaryTitle": "Zusammenfassung von {repo} #{number}",
+    "githubPrFilesChanged": "{files} Dateien geändert, +{additions} −{deletions} Zeilen",
+    "githubPrNeedsToken": "Dieser Pull Request konnte nicht gelesen werden. Ist das Repository privat, füge in den Einstellungen ein GitHub-Token hinzu.",
+    "githubPrRateLimited": "GitHub bittet um eine kurze Pause. Warte eine Minute und versuche es erneut.",
+    "githubPrSummaryFailed": "Dieser Pull Request konnte nicht zusammengefasst werden. Prüfe deine Verbindung und versuche es erneut."
   }
 }

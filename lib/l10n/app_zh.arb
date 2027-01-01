@@ -84,5 +84,11 @@
   "checkSiteAsk": "网站 {host} 的安全检查。请用简单的话按严重程度从高到低说明每个薄弱点以及修复方法。",
   "checkDeviceAsk": "安全检查：{target}。它属于我或我已获得许可。请每次只问一个简短的问题，最多八个，不要询问密码或密钥。然后按严重程度从高到低列出薄弱点以及各自的修复方法。",
   "checkResult": "{host}：评级 {grade}，{total} 项检查中通过 {passed} 项。",
-  "checkFailed": "无法检查此网站。请确认地址正确且网站在线，一分钟后重试。"
+  "checkFailed": "无法检查此网站。请确认地址正确且网站在线，一分钟后重试。",
+  "githubSummarizePr": "总结这个拉取请求",
+  "githubPrSummaryTitle": "{repo} #{number} 的总结",
+  "githubPrFilesChanged": "{files} 个文件已更改，+{additions} −{deletions} 行",
+  "githubPrNeedsToken": "无法读取这个拉取请求。如果仓库是私有的，请在设置中添加 GitHub 令牌。",
+  "githubPrRateLimited": "GitHub 要求稍等片刻。请等一分钟再试。",
+  "githubPrSummaryFailed": "无法总结这个拉取请求。请检查网络连接后重试。"
 }

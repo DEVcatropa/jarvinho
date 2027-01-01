@@ -84,5 +84,11 @@
   "checkSiteAsk": "Test de sécurité du site {host}. Explique chaque point faible avec des mots simples, du plus grave au moins grave, et comment le corriger.",
   "checkDeviceAsk": "Test de sécurité : {target}. Il est à moi ou j’ai une autorisation. Pose une question courte à la fois, huit au maximum, jamais sur les mots de passe ou les clés. Ensuite, liste les points faibles, du plus grave au moins grave, et comment corriger chacun.",
   "checkResult": "{host} : note {grade}, {passed} vérifications réussies sur {total}.",
-  "checkFailed": "Impossible de vérifier ce site. Vérifiez l’adresse et que le site est en ligne, puis réessayez dans une minute."
+  "checkFailed": "Impossible de vérifier ce site. Vérifiez l’adresse et que le site est en ligne, puis réessayez dans une minute.",
+  "githubSummarizePr": "Résumer cette pull request",
+  "githubPrSummaryTitle": "Résumé de {repo} #{number}",
+  "githubPrFilesChanged": "{files} fichiers modifiés, +{additions} −{deletions} lignes",
+  "githubPrNeedsToken": "Impossible de lire cette pull request. Si le dépôt est privé, ajoutez un jeton GitHub dans les Réglages.",
+  "githubPrRateLimited": "GitHub demande d’attendre un peu. Patientez une minute, puis réessayez.",
+  "githubPrSummaryFailed": "Impossible de résumer cette pull request. Vérifiez votre connexion, puis réessayez."
 }
