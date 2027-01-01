@@ -63,6 +63,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get regenerateAnswer => 'Gerar resposta novamente';
 
   @override
+  String get explainError => 'Explicar erro';
+
+  @override
+  String get explainErrorDetected => 'Isso parece um erro.';
+
+  @override
+  String explainErrorAsk(String error) {
+    return 'Explique este erro com palavras simples: o que causou, onde olhar primeiro e como corrigir, com um exemplo curto se ajudar. Não repita valores privados dele.\n\n$error';
+  }
+
+  @override
   String get settingsSpeechSpeed => 'Velocidade da voz';
 
   @override

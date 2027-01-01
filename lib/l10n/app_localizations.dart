@@ -206,6 +206,24 @@ abstract class AppLocalizations {
   /// **'Regenerate answer'**
   String get regenerateAnswer;
 
+  /// No description provided for @explainError.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain error'**
+  String get explainError;
+
+  /// No description provided for @explainErrorDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'That looks like an error.'**
+  String get explainErrorDetected;
+
+  /// No description provided for @explainErrorAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this error in simple words: what caused it, where to look first, and how to fix it, with a short example if it helps. Do not repeat private values from it.\n\n{error}'**
+  String explainErrorAsk(String error);
+
   /// No description provided for @settingsSpeechSpeed.
   ///
   /// In en, this message translates to:

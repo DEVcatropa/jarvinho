@@ -17,6 +17,16 @@
   "clearHistoryConfirm": "Delete all saved messages from this device? This cannot be undone.",
   "historyCleared": "History cleared.",
   "regenerateAnswer": "Regenerate answer",
+  "explainError": "Explain error",
+  "explainErrorDetected": "That looks like an error.",
+  "explainErrorAsk": "Explain this error in simple words: what caused it, where to look first, and how to fix it, with a short example if it helps. Do not repeat private values from it.\n\n{error}",
+  "@explainErrorAsk": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "settingsSpeechSpeed": "Voice speed",
   "speechSpeedSlow": "Slow",
   "speechSpeedNormal": "Normal",
