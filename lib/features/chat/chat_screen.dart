@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
@@ -19,15 +21,60 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _messages = <ChatMessage>[];
   final _input = TextEditingController();
+  final _scroll = ScrollController();
   bool _busy = false;
   bool _listening = false;
   bool _speak = true;
   int _copyRequest = 0;
+  Future<void> _pendingSave = Future.value();
+
+  @override
+  void initState() {
+    super.initState();
+    _messages.addAll(widget.app.history.load());
+    if (_messages.isNotEmpty) _scrollToBottom();
+  }
 
   @override
   void dispose() {
     _input.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// Saves the conversation on this device, so it is back on next start.
+  void _persist() {
+    _pendingSave = widget.app.history.save(List.of(_messages));
+    unawaited(_pendingSave);
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    });
+  }
+
+  Future<void> _clearHistory() async {
+    final t = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.clearHistory),
+        content: Text(t.clearHistoryConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(t.clearHistory)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(_messages.clear);
+    await _pendingSave; // a save still in flight must not undo the clear
+    await widget.app.history.clear();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(t.historyCleared), duration: const Duration(seconds: 2)));
   }
 
   Future<void> _securityCheck() async {
@@ -55,6 +102,8 @@ class _ChatScreenState extends State<ChatScreen> {
       _input.clear();
       _busy = true;
     });
+    _persist();
+    _scrollToBottom();
     String reply;
     var role = 'error';
     var found = ''; // shown even when the AI fails: it is the real result
@@ -70,6 +119,8 @@ class _ChatScreenState extends State<ChatScreen> {
           _busy = false;
           _messages.add(ChatMessage('error', t.checkFailed));
         });
+        _persist();
+        _scrollToBottom();
         return;
       }
     }
@@ -94,6 +145,8 @@ class _ChatScreenState extends State<ChatScreen> {
       // Errors are shown but never sent back to the AI as if it said them.
       _messages.add(ChatMessage(role, '$found$reply'));
     });
+    _persist();
+    _scrollToBottom();
   }
 
   Future<void> _copyAnswer(String answer) async {
@@ -144,6 +197,11 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
+          IconButton(
+            tooltip: t.clearHistory,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _busy || _messages.isEmpty ? null : _clearHistory,
+          ),
           IconButton(
             tooltip: t.securityCheck,
             icon: const Icon(Icons.shield_outlined),
@@ -208,6 +266,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   )
                 : ListView.builder(
+                    controller: _scroll,
                     padding: const EdgeInsets.all(12),
                     itemCount: _messages.length + (_busy ? 1 : 0),
                     itemBuilder: (context, i) {

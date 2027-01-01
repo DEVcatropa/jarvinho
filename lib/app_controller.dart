@@ -10,6 +10,7 @@ import 'core/llm/llm_provider.dart';
 import 'core/llm/ollama_provider.dart';
 import 'core/llm/openai_provider.dart';
 import 'core/net/host_allowlist.dart';
+import 'core/storage/chat_history_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/voice/voice_service.dart';
 import 'l10n/app_localizations.dart';
@@ -26,13 +27,18 @@ const bundledLanguageNames = {
 
 /// App-wide state: settings, the active language pack and services.
 class AppController extends ChangeNotifier {
-  AppController(this.store, {http.Client? inner}) : settings = store.load() {
+  AppController(this.store, {http.Client? inner})
+    : settings = store.load(),
+      history = ChatHistoryStore(store.prefs) {
     // The only user-typed host allowed is the server of the current provider.
     client = AllowlistClient(() => [?settings.userServerUrl], () => settings.allowLanHttp, inner);
     packs = LanguagePackService(store.prefs, client: client);
   }
 
   final SettingsStore store;
+
+  /// The saved conversation, reloaded by the chat screen on start.
+  final ChatHistoryStore history;
 
   /// Every network request of the app goes through this allowlisted client.
   late final http.Client client;

@@ -50,6 +50,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get copyAnswerFailed => 'Impossible de copier la réponse';
 
   @override
+  String get clearHistory => 'Effacer l\'historique';
+
+  @override
+  String get clearHistoryConfirm =>
+      'Supprimer tous les messages enregistrés sur cet appareil ? Cette action est irréversible.';
+
+  @override
+  String get historyCleared => 'Historique effacé.';
+
+  @override
   String get settingsSpeechSpeed => 'Vitesse de la voix';
 
   @override

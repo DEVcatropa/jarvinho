@@ -50,6 +50,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get copyAnswerFailed => 'Não foi possível copiar a resposta';
 
   @override
+  String get clearHistory => 'Apagar histórico';
+
+  @override
+  String get clearHistoryConfirm =>
+      'Apagar todas as mensagens salvas neste aparelho? Não dá para desfazer.';
+
+  @override
+  String get historyCleared => 'Histórico apagado.';
+
+  @override
   String get settingsSpeechSpeed => 'Velocidade da voz';
 
   @override

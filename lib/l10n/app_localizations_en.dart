@@ -50,6 +50,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyAnswerFailed => 'Could not copy answer';
 
   @override
+  String get clearHistory => 'Clear history';
+
+  @override
+  String get clearHistoryConfirm =>
+      'Delete all saved messages from this device? This cannot be undone.';
+
+  @override
+  String get historyCleared => 'History cleared.';
+
+  @override
   String get settingsSpeechSpeed => 'Voice speed';
 
   @override
