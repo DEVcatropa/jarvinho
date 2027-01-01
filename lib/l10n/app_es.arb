@@ -84,5 +84,11 @@
   "checkSiteAsk": "Prueba de seguridad del sitio {host}. Explica cada punto débil con palabras sencillas, del más grave al menos grave, y cómo corregirlo.",
   "checkDeviceAsk": "Prueba de seguridad: {target}. Es mío o tengo permiso. Haz una pregunta corta a la vez, ocho como máximo, nunca sobre contraseñas o claves. Después enumera los puntos débiles, del más grave al menos grave, y cómo corregir cada uno.",
   "checkResult": "{host}: nota {grade}, {passed} de {total} comprobaciones superadas.",
-  "checkFailed": "No se pudo comprobar este sitio. Revisa la dirección y que el sitio esté en línea, e inténtalo de nuevo en un minuto."
+  "checkFailed": "No se pudo comprobar este sitio. Revisa la dirección y que el sitio esté en línea, e inténtalo de nuevo en un minuto.",
+  "githubSummarizePr": "Resumir este pull request",
+  "githubPrSummaryTitle": "Resumen de {repo} #{number}",
+  "githubPrFilesChanged": "{files} archivos cambiados, +{additions} −{deletions} líneas",
+  "githubPrNeedsToken": "No pude leer este pull request. Si el repositorio es privado, añade un token de GitHub en Ajustes.",
+  "githubPrRateLimited": "GitHub pidió esperar un poco. Espera un minuto e inténtalo de nuevo.",
+  "githubPrSummaryFailed": "No pude resumir este pull request. Revisa tu conexión e inténtalo de nuevo."
 }

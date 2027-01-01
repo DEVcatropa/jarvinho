@@ -163,5 +163,34 @@
       }
     }
   },
-  "checkFailed": "Could not check this site. See if the address is right and the site is online, then try again in a minute."
+  "checkFailed": "Could not check this site. See if the address is right and the site is online, then try again in a minute.",
+  "githubSummarizePr": "Summarize this pull request",
+  "githubPrSummaryTitle": "Summary of {repo} #{number}",
+  "@githubPrSummaryTitle": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "githubPrFilesChanged": "{files} files changed, +{additions} −{deletions} lines",
+  "@githubPrFilesChanged": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "additions": {
+        "type": "int"
+      },
+      "deletions": {
+        "type": "int"
+      }
+    }
+  },
+  "githubPrNeedsToken": "Could not read this pull request. If the repository is private, add a GitHub token in Settings.",
+  "githubPrRateLimited": "GitHub asked us to slow down. Wait a minute and try again.",
+  "githubPrSummaryFailed": "Could not summarize this pull request. Check your connection and try again."
 }

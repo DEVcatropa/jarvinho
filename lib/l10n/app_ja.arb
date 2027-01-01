@@ -84,5 +84,11 @@
   "checkSiteAsk": "ウェブサイト {host} のセキュリティ診断。弱点を重大な順に、やさしい言葉で説明し、直し方も教えてください。",
   "checkDeviceAsk": "セキュリティ診断：{target}。自分のもの、または許可を得ています。短い質問を一つずつ、最大八つまでしてください。パスワードやキーは聞かないでください。その後、弱点を重大な順に挙げ、それぞれの直し方を教えてください。",
   "checkResult": "{host}：評価 {grade}、{total} 項目中 {passed} 項目に合格。",
-  "checkFailed": "このサイトを確認できませんでした。アドレスとサイトの稼働を確かめ、1 分後にもう一度お試しください。"
+  "checkFailed": "このサイトを確認できませんでした。アドレスとサイトの稼働を確かめ、1 分後にもう一度お試しください。",
+  "githubSummarizePr": "このプルリクエストを要約",
+  "githubPrSummaryTitle": "{repo} #{number} の要約",
+  "githubPrFilesChanged": "{files} ファイル変更、+{additions} −{deletions} 行",
+  "githubPrNeedsToken": "このプルリクエストを読めませんでした。非公開リポジトリの場合は、設定で GitHub トークンを追加してください。",
+  "githubPrRateLimited": "GitHub から少し待つよう求められました。1 分待ってからもう一度お試しください。",
+  "githubPrSummaryFailed": "このプルリクエストを要約できませんでした。接続を確認してもう一度お試しください。"
 }

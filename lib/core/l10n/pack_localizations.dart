@@ -273,4 +273,27 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get checkFailed => _s('checkFailed', super.checkFailed);
+
+  @override
+  String get githubSummarizePr => _s('githubSummarizePr', super.githubSummarizePr);
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) =>
+      _s('githubPrSummaryTitle', super.githubPrSummaryTitle(repo, number), {'repo': repo, 'number': number});
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) => _s(
+    'githubPrFilesChanged',
+    super.githubPrFilesChanged(files, additions, deletions),
+    {'files': files, 'additions': additions, 'deletions': deletions},
+  );
+
+  @override
+  String get githubPrNeedsToken => _s('githubPrNeedsToken', super.githubPrNeedsToken);
+
+  @override
+  String get githubPrRateLimited => _s('githubPrRateLimited', super.githubPrRateLimited);
+
+  @override
+  String get githubPrSummaryFailed => _s('githubPrSummaryFailed', super.githubPrSummaryFailed);
 }

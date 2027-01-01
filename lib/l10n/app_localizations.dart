@@ -613,6 +613,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not check this site. See if the address is right and the site is online, then try again in a minute.'**
   String get checkFailed;
+
+  /// No description provided for @githubSummarizePr.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize this pull request'**
+  String get githubSummarizePr;
+
+  /// No description provided for @githubPrSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of {repo} #{number}'**
+  String githubPrSummaryTitle(String repo, int number);
+
+  /// No description provided for @githubPrFilesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{files} files changed, +{additions} −{deletions} lines'**
+  String githubPrFilesChanged(int files, int additions, int deletions);
+
+  /// No description provided for @githubPrNeedsToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this pull request. If the repository is private, add a GitHub token in Settings.'**
+  String get githubPrNeedsToken;
+
+  /// No description provided for @githubPrRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub asked us to slow down. Wait a minute and try again.'**
+  String get githubPrRateLimited;
+
+  /// No description provided for @githubPrSummaryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not summarize this pull request. Check your connection and try again.'**
+  String get githubPrSummaryFailed;
 }
 
 class _AppLocalizationsDelegate

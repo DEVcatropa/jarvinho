@@ -296,4 +296,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkFailed =>
       'Could not check this site. See if the address is right and the site is online, then try again in a minute.';
+
+  @override
+  String get githubSummarizePr => 'Summarize this pull request';
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) {
+    return 'Summary of $repo #$number';
+  }
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) {
+    return '$files files changed, +$additions −$deletions lines';
+  }
+
+  @override
+  String get githubPrNeedsToken =>
+      'Could not read this pull request. If the repository is private, add a GitHub token in Settings.';
+
+  @override
+  String get githubPrRateLimited =>
+      'GitHub asked us to slow down. Wait a minute and try again.';
+
+  @override
+  String get githubPrSummaryFailed =>
+      'Could not summarize this pull request. Check your connection and try again.';
 }

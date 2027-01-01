@@ -300,4 +300,29 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get checkFailed =>
       'Impossible de vérifier ce site. Vérifiez l’adresse et que le site est en ligne, puis réessayez dans une minute.';
+
+  @override
+  String get githubSummarizePr => 'Résumer cette pull request';
+
+  @override
+  String githubPrSummaryTitle(String repo, int number) {
+    return 'Résumé de $repo #$number';
+  }
+
+  @override
+  String githubPrFilesChanged(int files, int additions, int deletions) {
+    return '$files fichiers modifiés, +$additions −$deletions lignes';
+  }
+
+  @override
+  String get githubPrNeedsToken =>
+      'Impossible de lire cette pull request. Si le dépôt est privé, ajoutez un jeton GitHub dans les Réglages.';
+
+  @override
+  String get githubPrRateLimited =>
+      'GitHub demande d’attendre un peu. Patientez une minute, puis réessayez.';
+
+  @override
+  String get githubPrSummaryFailed =>
+      'Impossible de résumer cette pull request. Vérifiez votre connexion, puis réessayez.';
 }
