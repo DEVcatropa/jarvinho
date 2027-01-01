@@ -66,6 +66,10 @@ class PackLocalizations extends AppLocalizationsEn {
   @override
   String get regenerateAnswer => _s('regenerateAnswer', super.regenerateAnswer);
   @override
+  String get cameraCode => _s('cameraCode', super.cameraCode);
+  @override
+  String get cameraCodeAsk => _s('cameraCodeAsk', super.cameraCodeAsk);
+  @override
   String get promptLibrary => _s('promptLibrary', super.promptLibrary);
   @override
   String get promptLibraryDev => _s('promptLibraryDev', super.promptLibraryDev);

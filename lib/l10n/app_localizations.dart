@@ -931,6 +931,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New practice'**
   String get interviewNewPractice;
+
+  /// No description provided for @cameraCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan code with camera'**
+  String get cameraCode;
+
+  /// No description provided for @cameraCodeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements.'**
+  String get cameraCodeAsk;
 }
 
 class _AppLocalizationsDelegate

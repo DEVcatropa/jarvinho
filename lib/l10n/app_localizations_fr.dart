@@ -480,4 +480,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get interviewNewPractice => 'Nouvel entraînement';
+
+  @override
+  String get cameraCode => 'Scanner le code';
+
+  @override
+  String get cameraCodeAsk =>
+      'Lis le code sur cette photo, transcris-le, explique ce qu’il fait et signale les bugs ou améliorations.';
 }

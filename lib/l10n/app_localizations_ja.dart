@@ -465,4 +465,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get interviewNewPractice => '新しい練習';
+
+  @override
+  String get cameraCode => 'コードを撮影';
+
+  @override
+  String get cameraCodeAsk => 'この写真のコードを読み取り、書き起こして、何をするか説明し、バグや改善点を指摘してください。';
 }

@@ -476,4 +476,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interviewNewPractice => 'New practice';
+
+  @override
+  String get cameraCode => 'Scan code with camera';
+
+  @override
+  String get cameraCodeAsk =>
+      'Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements.';
 }

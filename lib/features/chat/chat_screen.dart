@@ -1,4 +1,7 @@
 import 'dart:async' show unawaited;
+import 'dart:convert' show base64Encode;
+
+import 'package:image_picker/image_picker.dart';
 
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
@@ -87,6 +90,16 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (text == null || !mounted) return;
     setState(() => _input.text = text);
+  }
+
+  Future<void> _scanCode() async {
+    final t = AppLocalizations.of(context);
+    final photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1600, imageQuality: 85);
+    if (photo == null || !mounted) return;
+    final bytes = await photo.readAsBytes();
+    setState(() { _messages.add(ChatMessage('user', t.cameraCodeAsk, imageBase64: base64Encode(bytes))); _busy = true; });
+    _persist(); _scrollToBottom();
+    await _complete(t.cameraCodeAsk);
   }
 
   Future<void> _securityCheck() async {
@@ -293,6 +306,11 @@ class _ChatScreenState extends State<ChatScreen> {
             tooltip: t.promptLibrary,
             icon: const Icon(Icons.library_books_outlined),
             onPressed: _busy ? null : _openPrompts,
+          ),
+          IconButton(
+            tooltip: t.cameraCode,
+            icon: const Icon(Icons.photo_camera_outlined),
+            onPressed: _busy ? null : _scanCode,
           ),
           IconButton(
             tooltip: t.securityCheck,

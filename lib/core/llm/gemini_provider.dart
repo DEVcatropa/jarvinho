@@ -35,7 +35,10 @@ class GeminiProvider implements LlmProvider {
         if (system != null) 'systemInstruction': {'parts': [{'text': system}]},
         'contents': [
           for (final m in messages)
-            {'role': m.role == 'assistant' ? 'model' : 'user', 'parts': [{'text': m.text}]},
+            {'role': m.role == 'assistant' ? 'model' : 'user', 'parts': [
+                {'text': m.text},
+                if (m.imageBase64 != null) {'inlineData': {'mimeType': 'image/jpeg', 'data': m.imageBase64}},
+              ]},
         ],
       },
     );
