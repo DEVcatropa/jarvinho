@@ -90,5 +90,12 @@
   "githubPrFilesChanged": "{files} fichiers modifiés, +{additions} −{deletions} lignes",
   "githubPrNeedsToken": "Impossible de lire cette pull request. Si le dépôt est privé, ajoutez un jeton GitHub dans les Réglages.",
   "githubPrRateLimited": "GitHub demande d’attendre un peu. Patientez une minute, puis réessayez.",
-  "githubPrSummaryFailed": "Impossible de résumer cette pull request. Vérifiez votre connexion, puis réessayez."
+  "githubPrSummaryFailed": "Impossible de résumer cette pull request. Vérifiez votre connexion, puis réessayez.",
+  "compareModels": "Comparer les modèles",
+  "compareHint": "Chaque IA ne reçoit que cette question, sans l'historique du chat.",
+  "compareQuestion": "Question",
+  "compareAsk": "Demander à toutes",
+  "compareUseAnswer": "Utiliser cette réponse",
+  "compareOnlyOne": "Une seule IA est configurée. Ajoutez-en une autre dans Réglages pour comparer les réponses.",
+  "compareFailed": "Cette IA n'a pas répondu."
 }

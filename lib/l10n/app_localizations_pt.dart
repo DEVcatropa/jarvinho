@@ -324,6 +324,29 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get githubPrSummaryFailed =>
       'Não consegui resumir este pull request. Confira sua conexão e tente de novo.';
+
+  @override
+  String get compareModels => 'Comparar modelos';
+
+  @override
+  String get compareHint =>
+      'Cada IA recebe só esta pergunta, sem o histórico da conversa.';
+
+  @override
+  String get compareQuestion => 'Pergunta';
+
+  @override
+  String get compareAsk => 'Perguntar a todas';
+
+  @override
+  String get compareUseAnswer => 'Usar esta resposta';
+
+  @override
+  String get compareOnlyOne =>
+      'Só uma IA está configurada. Adicione outra em Configurações para comparar as respostas.';
+
+  @override
+  String get compareFailed => 'Esta IA não respondeu.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

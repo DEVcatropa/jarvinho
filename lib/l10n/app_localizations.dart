@@ -649,6 +649,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not summarize this pull request. Check your connection and try again.'**
   String get githubPrSummaryFailed;
+
+  /// No description provided for @compareModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get compareModels;
+
+  /// No description provided for @compareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each AI gets only this question, without the chat history.'**
+  String get compareHint;
+
+  /// No description provided for @compareQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get compareQuestion;
+
+  /// No description provided for @compareAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask all'**
+  String get compareAsk;
+
+  /// No description provided for @compareUseAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this answer'**
+  String get compareUseAnswer;
+
+  /// No description provided for @compareOnlyOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one AI is set up. Add another in Settings to compare answers.'**
+  String get compareOnlyOne;
+
+  /// No description provided for @compareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This AI did not answer.'**
+  String get compareFailed;
 }
 
 class _AppLocalizationsDelegate

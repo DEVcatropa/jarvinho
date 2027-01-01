@@ -325,4 +325,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get githubPrSummaryFailed =>
       'Impossible de résumer cette pull request. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get compareModels => 'Comparer les modèles';
+
+  @override
+  String get compareHint =>
+      'Chaque IA ne reçoit que cette question, sans l\'historique du chat.';
+
+  @override
+  String get compareQuestion => 'Question';
+
+  @override
+  String get compareAsk => 'Demander à toutes';
+
+  @override
+  String get compareUseAnswer => 'Utiliser cette réponse';
+
+  @override
+  String get compareOnlyOne =>
+      'Une seule IA est configurée. Ajoutez-en une autre dans Réglages pour comparer les réponses.';
+
+  @override
+  String get compareFailed => 'Cette IA n\'a pas répondu.';
 }

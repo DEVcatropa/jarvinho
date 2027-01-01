@@ -296,4 +296,24 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get githubPrSummaryFailed => _s('githubPrSummaryFailed', super.githubPrSummaryFailed);
+  @override
+  String get compareModels => _s('compareModels', super.compareModels);
+
+  @override
+  String get compareHint => _s('compareHint', super.compareHint);
+
+  @override
+  String get compareQuestion => _s('compareQuestion', super.compareQuestion);
+
+  @override
+  String get compareAsk => _s('compareAsk', super.compareAsk);
+
+  @override
+  String get compareUseAnswer => _s('compareUseAnswer', super.compareUseAnswer);
+
+  @override
+  String get compareOnlyOne => _s('compareOnlyOne', super.compareOnlyOne);
+
+  @override
+  String get compareFailed => _s('compareFailed', super.compareFailed);
 }

@@ -93,6 +93,13 @@
     "githubPrFilesChanged": "{files} फ़ाइलें बदलीं, +{additions} −{deletions} पंक्तियाँ",
     "githubPrNeedsToken": "यह पुल रिक्वेस्ट पढ़ी नहीं जा सकी। यदि रिपॉज़िटरी निजी है, तो सेटिंग्स में GitHub टोकन जोड़ें।",
     "githubPrRateLimited": "GitHub ने थोड़ी देर रुकने को कहा है। एक मिनट प्रतीक्षा करके फिर कोशिश करें।",
-    "githubPrSummaryFailed": "इस पुल रिक्वेस्ट का सारांश नहीं बन सका। अपना कनेक्शन जाँचकर फिर कोशिश करें।"
+    "githubPrSummaryFailed": "इस पुल रिक्वेस्ट का सारांश नहीं बन सका। अपना कनेक्शन जाँचकर फिर कोशिश करें।",
+    "compareModels": "मॉडल की तुलना करें",
+    "compareHint": "हर AI को केवल यही प्रश्न मिलता है, चैट इतिहास के बिना।",
+    "compareQuestion": "प्रश्न",
+    "compareAsk": "सभी से पूछें",
+    "compareUseAnswer": "यह उत्तर उपयोग करें",
+    "compareOnlyOne": "केवल एक AI सेट है। उत्तरों की तुलना के लिए सेटिंग्स में एक और जोड़ें।",
+    "compareFailed": "इस AI ने उत्तर नहीं दिया।"
   }
 }

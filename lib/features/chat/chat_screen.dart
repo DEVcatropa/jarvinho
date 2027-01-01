@@ -9,6 +9,7 @@ import '../../core/llm/llm_provider.dart';
 import '../../core/security/site_check.dart';
 import '../../l10n/app_localizations.dart';
 import 'explain_error.dart';
+import '../compare/compare_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -184,6 +185,42 @@ class _ChatScreenState extends State<ChatScreen> {
     await _complete(question.text);
   }
 
+  /// Opens the comparison, starting from the typed text or the last
+  /// question asked here. A picked answer joins this chat as a new turn,
+  /// with its question when that is not already the last message.
+  Future<void> _compare() async {
+    if (_busy) return;
+    final typed = _input.text.trim();
+    final lastQuestion = _messages.lastWhere(
+      (m) => m.role == 'user',
+      orElse: () => const ChatMessage('', ''),
+    );
+    final picked = await Navigator.push<({String question, String answer})>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            CompareScreen(app: widget.app, initialQuestion: typed.isNotEmpty ? typed : lastQuestion.text),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    if (_input.text.trim() == picked.question) _input.clear();
+    setState(() {
+      if (_messages.isEmpty || _messages.last.role != 'user' || _messages.last.text != picked.question) {
+        _messages.add(ChatMessage('user', picked.question));
+      }
+      _messages.add(ChatMessage('assistant', picked.answer));
+    });
+    _persist();
+    _scrollToBottom();
+    if (_speak) {
+      widget.app.voice.speak(
+        picked.answer,
+        widget.app.languageTag(context),
+        rate: widget.app.settings.speechSpeed.rate,
+      );
+    }
+  }
+
   Future<void> _copyAnswer(String answer) async {
     final t = AppLocalizations.of(context);
     final request = ++_copyRequest;
@@ -232,6 +269,11 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
+          IconButton(
+            tooltip: t.compareModels,
+            icon: const Icon(Icons.compare_arrows),
+            onPressed: _busy ? null : _compare,
+          ),
           IconButton(
             tooltip: t.clearHistory,
             icon: const Icon(Icons.delete_outline),
