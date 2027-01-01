@@ -65,6 +65,26 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get regenerateAnswer => _s('regenerateAnswer', super.regenerateAnswer);
+  @override
+  String get promptLibrary => _s('promptLibrary', super.promptLibrary);
+  @override
+  String get promptLibraryDev => _s('promptLibraryDev', super.promptLibraryDev);
+  @override
+  String get promptLibrarySecurity => _s('promptLibrarySecurity', super.promptLibrarySecurity);
+  @override
+  String get promptLibraryMine => _s('promptLibraryMine', super.promptLibraryMine);
+  @override
+  String get promptAdd => _s('promptAdd', super.promptAdd);
+  @override
+  String get promptName => _s('promptName', super.promptName);
+  @override
+  String get promptText => _s('promptText', super.promptText);
+  @override
+  String get promptSave => _s('promptSave', super.promptSave);
+  @override
+  String get promptDelete => _s('promptDelete', super.promptDelete);
+  @override
+  String get promptLibrarySecurityNote => _s('promptLibrarySecurityNote', super.promptLibrarySecurityNote);
 
   @override
   String get explainError => _s('explainError', super.explainError);

@@ -13,6 +13,7 @@ import 'core/net/host_allowlist.dart';
 import 'core/storage/chat_history_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/voice/voice_service.dart';
+import 'features/prompts/prompt_library.dart';
 import 'l10n/app_localizations.dart';
 
 /// Native names of the bundled languages, used to tell the AI which language to answer in.
@@ -33,7 +34,8 @@ typedef ConfiguredProvider = ({ProviderKind kind, String model, LlmProvider prov
 class AppController extends ChangeNotifier {
   AppController(this.store, {http.Client? inner})
     : settings = store.load(),
-      history = ChatHistoryStore(store.prefs) {
+      history = ChatHistoryStore(store.prefs),
+      prompts = PromptLibraryStore(store.prefs) {
     // The only user-typed host allowed is the server of the current provider.
     client = AllowlistClient(() => [?settings.userServerUrl], () => settings.allowLanHttp, inner);
     packs = LanguagePackService(store.prefs, client: client);
@@ -43,6 +45,7 @@ class AppController extends ChangeNotifier {
 
   /// The saved conversation, reloaded by the chat screen on start.
   final ChatHistoryStore history;
+  final PromptLibraryStore prompts;
 
   /// Every network request of the app goes through this allowlisted client.
   late final http.Client client;

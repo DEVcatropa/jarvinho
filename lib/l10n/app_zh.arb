@@ -97,5 +97,15 @@
   "compareAsk": "向全部提问",
   "compareUseAnswer": "使用这个回答",
   "compareOnlyOne": "目前只设置了一个 AI。在设置中再添加一个，即可比较回答。",
-  "compareFailed": "这个 AI 没有回答。"
+  "compareFailed": "这个 AI 没有回答。",
+  "promptLibrary": "提示词库",
+  "promptLibraryDev": "开发",
+  "promptLibrarySecurity": "安全",
+  "promptLibraryMine": "我的提示词",
+  "promptAdd": "添加提示词",
+  "promptName": "名称",
+  "promptText": "提示词文本",
+  "promptSave": "保存",
+  "promptDelete": "删除提示词",
+  "promptLibrarySecurityNote": "安全提示词与应用内置的离线安全知识库配合使用。"
 }

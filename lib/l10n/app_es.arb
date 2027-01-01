@@ -97,5 +97,15 @@
   "compareAsk": "Preguntar a todas",
   "compareUseAnswer": "Usar esta respuesta",
   "compareOnlyOne": "Solo hay una IA configurada. Añade otra en Ajustes para comparar respuestas.",
-  "compareFailed": "Esta IA no respondió."
+  "compareFailed": "Esta IA no respondió.",
+  "promptLibrary": "Biblioteca de prompts",
+  "promptLibraryDev": "Desarrollo",
+  "promptLibrarySecurity": "Seguridad",
+  "promptLibraryMine": "Mis prompts",
+  "promptAdd": "Añadir prompt",
+  "promptName": "Nombre",
+  "promptText": "Texto del prompt",
+  "promptSave": "Guardar",
+  "promptDelete": "Eliminar prompt",
+  "promptLibrarySecurityNote": "Los prompts de seguridad funcionan con la base de conocimiento de seguridad sin conexión de la app."
 }

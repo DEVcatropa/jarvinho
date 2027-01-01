@@ -97,5 +97,15 @@
   "compareAsk": "すべてに聞く",
   "compareUseAnswer": "この回答を使う",
   "compareOnlyOne": "設定済みのAIは1つだけです。回答を比べるには、設定でもう1つ追加してください。",
-  "compareFailed": "このAIは回答しませんでした。"
+  "compareFailed": "このAIは回答しませんでした。",
+  "promptLibrary": "プロンプトライブラリ",
+  "promptLibraryDev": "開発",
+  "promptLibrarySecurity": "セキュリティ",
+  "promptLibraryMine": "マイプロンプト",
+  "promptAdd": "プロンプトを追加",
+  "promptName": "名前",
+  "promptText": "プロンプト本文",
+  "promptSave": "保存",
+  "promptDelete": "プロンプトを削除",
+  "promptLibrarySecurityNote": "セキュリティプロンプトはアプリ内蔵のオフライン知識ベースと連携します。"
 }

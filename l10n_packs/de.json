@@ -100,6 +100,16 @@
     "compareAsk": "Alle fragen",
     "compareUseAnswer": "Diese Antwort verwenden",
     "compareOnlyOne": "Nur eine KI ist eingerichtet. Füge in den Einstellungen eine weitere hinzu, um Antworten zu vergleichen.",
-    "compareFailed": "Diese KI hat nicht geantwortet."
+    "compareFailed": "Diese KI hat nicht geantwortet.",
+    "promptLibrary": "Prompt-Bibliothek",
+    "promptLibraryDev": "Entwicklung",
+    "promptLibrarySecurity": "Sicherheit",
+    "promptLibraryMine": "Meine Prompts",
+    "promptAdd": "Prompt hinzufügen",
+    "promptName": "Name",
+    "promptText": "Prompt-Text",
+    "promptSave": "Speichern",
+    "promptDelete": "Prompt löschen",
+    "promptLibrarySecurityNote": "Sicherheits-Prompts arbeiten mit der Offline-Wissensbasis der App."
   }
 }
