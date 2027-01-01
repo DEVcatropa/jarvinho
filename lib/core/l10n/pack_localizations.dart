@@ -345,4 +345,81 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get compareFailed => _s('compareFailed', super.compareFailed);
+  @override
+  String get navInterview => _s('navInterview', super.navInterview);
+
+  @override
+  String get interviewIntro => _s('interviewIntro', super.interviewIntro);
+
+  @override
+  String get interviewTopic => _s('interviewTopic', super.interviewTopic);
+
+  @override
+  String get interviewTopicHint => _s('interviewTopicHint', super.interviewTopicHint);
+
+  @override
+  String get interviewLevel => _s('interviewLevel', super.interviewLevel);
+
+  @override
+  String get interviewLevelBeginner => _s('interviewLevelBeginner', super.interviewLevelBeginner);
+
+  @override
+  String get interviewLevelIntermediate => _s('interviewLevelIntermediate', super.interviewLevelIntermediate);
+
+  @override
+  String get interviewLevelAdvanced => _s('interviewLevelAdvanced', super.interviewLevelAdvanced);
+
+  @override
+  String get interviewTopicFlutter => _s('interviewTopicFlutter', super.interviewTopicFlutter);
+
+  @override
+  String get interviewTopicAlgorithms => _s('interviewTopicAlgorithms', super.interviewTopicAlgorithms);
+
+  @override
+  String get interviewTopicDatabases => _s('interviewTopicDatabases', super.interviewTopicDatabases);
+
+  @override
+  String get interviewTopicSystemDesign => _s('interviewTopicSystemDesign', super.interviewTopicSystemDesign);
+
+  @override
+  String get interviewTopicWeb => _s('interviewTopicWeb', super.interviewTopicWeb);
+
+  @override
+  String get interviewTopicMobile => _s('interviewTopicMobile', super.interviewTopicMobile);
+
+  @override
+  String interviewQuestion(int count) => _s('interviewQuestion', super.interviewQuestion(count), {'count': count});
+
+  @override
+  String get interviewAnswerHint => _s('interviewAnswerHint', super.interviewAnswerHint);
+
+  @override
+  String get interviewSubmitAnswer => _s('interviewSubmitAnswer', super.interviewSubmitAnswer);
+
+  @override
+  String get interviewYourAnswer => _s('interviewYourAnswer', super.interviewYourAnswer);
+
+  @override
+  String get interviewFeedback => _s('interviewFeedback', super.interviewFeedback);
+
+  @override
+  String interviewScore(int score) => _s('interviewScore', super.interviewScore(score), {'score': score});
+
+  @override
+  String get interviewNextQuestion => _s('interviewNextQuestion', super.interviewNextQuestion);
+
+  @override
+  String get interviewEnd => _s('interviewEnd', super.interviewEnd);
+
+  @override
+  String get interviewSummary => _s('interviewSummary', super.interviewSummary);
+
+  @override
+  String interviewAverageScore(String score) => _s('interviewAverageScore', super.interviewAverageScore(score), {'score': score});
+
+  @override
+  String interviewAnsweredCount(int count) => _s('interviewAnsweredCount', super.interviewAnsweredCount(count), {'count': count});
+
+  @override
+  String get interviewNewPractice => _s('interviewNewPractice', super.interviewNewPractice);
 }

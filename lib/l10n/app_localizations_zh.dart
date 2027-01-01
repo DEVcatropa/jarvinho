@@ -303,8 +303,72 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get navInterview => '面试';
+
+  @override
+  String get interviewIntro => '练习技术面试：选择主题和难度，用打字或语音回答每个问题，并获得纠正和评分。';
+
+  @override
+  String get interviewTopic => '主题';
+
+  @override
+  String get interviewTopicHint => '或输入你自己的主题';
+
+  @override
+  String get interviewLevel => '难度';
+
+  @override
+  String get interviewLevelBeginner => '初级';
+
+  @override
+  String get interviewLevelIntermediate => '中级';
+
+  @override
+  String get interviewLevelAdvanced => '高级';
+
+  @override
+  String get interviewTopicFlutter => 'Dart 和 Flutter';
+
+  @override
+  String get interviewTopicAlgorithms => '算法';
+
+  @override
+  String get interviewTopicDatabases => '数据库';
+
+  @override
+  String get interviewTopicSystemDesign => '系统设计';
+
+  @override
+  String get interviewTopicWeb => 'Web 开发';
+
+  @override
+  String get interviewTopicMobile => '移动开发';
+
+  @override
+  String interviewQuestion(int count) {
+    return '问题 $count';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files 个文件已更改，+$additions −$deletions 行';
+  }
+
+  @override
+  String get interviewAnswerHint => '输入你的回答…';
+
+  @override
+  String get interviewSubmitAnswer => '发送回答';
+
+  @override
+  String get interviewYourAnswer => '你的回答';
+
+  @override
+  String get interviewFeedback => '反馈';
+
+  @override
+  String interviewScore(int score) {
+    return '评分：$score/10';
   }
 
   @override
@@ -372,4 +436,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get buildAllPassing => '所有构建都通过了。';
+
+  @override
+  String get interviewNextQuestion => '下一个问题';
+
+  @override
+  String get interviewEnd => '结束并总结';
+
+  @override
+  String get interviewSummary => '总结';
+
+  @override
+  String interviewAverageScore(String score) {
+    return '平均评分：$score/10';
+  }
+
+  @override
+  String interviewAnsweredCount(int count) {
+    return '已回答问题：$count';
+  }
+
+  @override
+  String get interviewNewPractice => '新的练习';
 }

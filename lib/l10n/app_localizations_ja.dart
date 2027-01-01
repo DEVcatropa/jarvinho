@@ -306,8 +306,73 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get navInterview => '面接';
+
+  @override
+  String get interviewIntro =>
+      '技術面接の練習です。テーマとレベルを選び、各質問に文字入力か音声で答えると、添削とスコアが返ります。';
+
+  @override
+  String get interviewTopic => 'テーマ';
+
+  @override
+  String get interviewTopicHint => 'または自分のテーマを入力';
+
+  @override
+  String get interviewLevel => 'レベル';
+
+  @override
+  String get interviewLevelBeginner => '初級';
+
+  @override
+  String get interviewLevelIntermediate => '中級';
+
+  @override
+  String get interviewLevelAdvanced => '上級';
+
+  @override
+  String get interviewTopicFlutter => 'Dart と Flutter';
+
+  @override
+  String get interviewTopicAlgorithms => 'アルゴリズム';
+
+  @override
+  String get interviewTopicDatabases => 'データベース';
+
+  @override
+  String get interviewTopicSystemDesign => 'システム設計';
+
+  @override
+  String get interviewTopicWeb => 'Web開発';
+
+  @override
+  String get interviewTopicMobile => 'モバイル開発';
+
+  @override
+  String interviewQuestion(int count) {
+    return '質問 $count';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files ファイル変更、+$additions −$deletions 行';
+  }
+
+  @override
+  String get interviewAnswerHint => '回答を入力…';
+
+  @override
+  String get interviewSubmitAnswer => '回答を送信';
+
+  @override
+  String get interviewYourAnswer => 'あなたの回答';
+
+  @override
+  String get interviewFeedback => 'フィードバック';
+
+  @override
+  String interviewScore(int score) {
+    return 'スコア: $score/10';
   }
 
   @override
@@ -378,4 +443,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buildAllPassing => 'すべてのビルドが成功しています。';
+
+  @override
+  String get interviewNextQuestion => '次の質問';
+
+  @override
+  String get interviewEnd => '終了してまとめる';
+
+  @override
+  String get interviewSummary => 'まとめ';
+
+  @override
+  String interviewAverageScore(String score) {
+    return '平均スコア: $score/10';
+  }
+
+  @override
+  String interviewAnsweredCount(int count) {
+    return '回答した質問: $count';
+  }
+
+  @override
+  String get interviewNewPractice => '新しい練習';
 }
