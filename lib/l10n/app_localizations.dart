@@ -182,6 +182,30 @@ abstract class AppLocalizations {
   /// **'Could not copy answer'**
   String get copyAnswerFailed;
 
+  /// No description provided for @settingsSpeechSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice speed'**
+  String get settingsSpeechSpeed;
+
+  /// No description provided for @speechSpeedSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get speechSpeedSlow;
+
+  /// No description provided for @speechSpeedNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get speechSpeedNormal;
+
+  /// No description provided for @speechSpeedFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get speechSpeedFast;
+
   /// No description provided for @voiceUnavailable.
   ///
   /// In en, this message translates to:

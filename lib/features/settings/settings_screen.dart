@@ -16,6 +16,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late ProviderKind _provider = widget.app.settings.provider;
   late bool _allowLanHttp = widget.app.settings.allowLanHttp;
+  late SpeechSpeed _speechSpeed = widget.app.settings.speechSpeed;
   late final _model = TextEditingController(text: widget.app.settings.model);
   late final _ollama = TextEditingController(text: widget.app.settings.ollamaUrl);
   late final _compatible = TextEditingController(text: widget.app.settings.compatibleUrl);
@@ -72,6 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ollamaUrl: _ollama.text.trim(),
       compatibleUrl: _compatible.text.trim(),
       allowLanHttp: _allowLanHttp,
+      speechSpeed: _speechSpeed,
       repos: repos,
     );
     final error = bad.isNotEmpty
@@ -268,6 +270,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             decoration: InputDecoration(labelText: t.settingsLanguage),
             items: [for (final e in languages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
             onChanged: (code) => app.setLocale(code, withPack: code == app.pack?.locale ? app.pack : null),
+          ),
+          const SizedBox(height: 16),
+          Text(t.settingsSpeechSpeed, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (speed, label) in [
+                (SpeechSpeed.slow, t.speechSpeedSlow),
+                (SpeechSpeed.normal, t.speechSpeedNormal),
+                (SpeechSpeed.fast, t.speechSpeedFast),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: _speechSpeed == speed,
+                  onSelected: (_) {
+                    setState(() => _speechSpeed = speed);
+                    // Save right away, like the language picker, so the choice
+                    // survives leaving Settings without tapping Save.
+                    widget.app.saveSettings(widget.app.settings.copyWith(speechSpeed: speed));
+                  },
+                ),
+            ],
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

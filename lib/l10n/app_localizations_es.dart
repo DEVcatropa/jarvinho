@@ -50,6 +50,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get copyAnswerFailed => 'No se pudo copiar la respuesta';
 
   @override
+  String get settingsSpeechSpeed => 'Velocidad de la voz';
+
+  @override
+  String get speechSpeedSlow => 'Lenta';
+
+  @override
+  String get speechSpeedNormal => 'Normal';
+
+  @override
+  String get speechSpeedFast => 'Rápida';
+
+  @override
   String get voiceUnavailable =>
       'La entrada de voz no está disponible en este dispositivo.';
 

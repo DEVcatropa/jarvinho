@@ -49,6 +49,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyAnswerFailed => '无法复制回答';
 
   @override
+  String get settingsSpeechSpeed => '语音速度';
+
+  @override
+  String get speechSpeedSlow => '慢';
+
+  @override
+  String get speechSpeedNormal => '正常';
+
+  @override
+  String get speechSpeedFast => '快';
+
+  @override
   String get voiceUnavailable => '此设备不支持语音输入。';
 
   @override

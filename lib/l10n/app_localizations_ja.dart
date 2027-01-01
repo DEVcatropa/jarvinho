@@ -49,6 +49,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get copyAnswerFailed => '回答をコピーできませんでした';
 
   @override
+  String get settingsSpeechSpeed => '音声の速度';
+
+  @override
+  String get speechSpeedSlow => '遅い';
+
+  @override
+  String get speechSpeedNormal => '普通';
+
+  @override
+  String get speechSpeedFast => '速い';
+
+  @override
   String get voiceUnavailable => 'このデバイスでは音声入力を利用できません。';
 
   @override

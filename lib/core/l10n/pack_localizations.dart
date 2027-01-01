@@ -55,6 +55,18 @@ class PackLocalizations extends AppLocalizationsEn {
   String get copyAnswerFailed => _s('copyAnswerFailed', super.copyAnswerFailed);
 
   @override
+  String get settingsSpeechSpeed => _s('settingsSpeechSpeed', super.settingsSpeechSpeed);
+
+  @override
+  String get speechSpeedSlow => _s('speechSpeedSlow', super.speechSpeedSlow);
+
+  @override
+  String get speechSpeedNormal => _s('speechSpeedNormal', super.speechSpeedNormal);
+
+  @override
+  String get speechSpeedFast => _s('speechSpeedFast', super.speechSpeedFast);
+
+  @override
   String get voiceUnavailable => _s('voiceUnavailable', super.voiceUnavailable);
 
   @override
