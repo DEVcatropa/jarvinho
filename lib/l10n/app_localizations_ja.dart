@@ -58,6 +58,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyCleared => '履歴を削除しました。';
 
   @override
+  String get regenerateAnswer => '回答を再生成';
+
+  @override
   String get settingsSpeechSpeed => '音声の速度';
 
   @override

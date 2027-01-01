@@ -19,6 +19,7 @@
     "clearHistory": "Verlauf löschen",
     "clearHistoryConfirm": "Alle auf diesem Gerät gespeicherten Nachrichten löschen? Das kann nicht rückgängig gemacht werden.",
     "historyCleared": "Verlauf gelöscht.",
+    "regenerateAnswer": "Antwort neu generieren",
     "settingsSpeechSpeed": "Sprechgeschwindigkeit",
     "speechSpeedSlow": "Langsam",
     "speechSpeedNormal": "Normal",

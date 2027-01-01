@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'History cleared.'**
   String get historyCleared;
 
+  /// No description provided for @regenerateAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate answer'**
+  String get regenerateAnswer;
+
   /// No description provided for @settingsSpeechSpeed.
   ///
   /// In en, this message translates to:
