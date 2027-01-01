@@ -328,4 +328,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get compareFailed => '这个 AI 没有回答。';
+
+  @override
+  String get promptLibrary => '提示词库';
+
+  @override
+  String get promptLibraryDev => '开发';
+
+  @override
+  String get promptLibrarySecurity => '安全';
+
+  @override
+  String get promptLibraryMine => '我的提示词';
+
+  @override
+  String get promptAdd => '添加提示词';
+
+  @override
+  String get promptName => '名称';
+
+  @override
+  String get promptText => '提示词文本';
+
+  @override
+  String get promptSave => '保存';
+
+  @override
+  String get promptDelete => '删除提示词';
+
+  @override
+  String get promptLibrarySecurityNote => '安全提示词与应用内置的离线安全知识库配合使用。';
 }

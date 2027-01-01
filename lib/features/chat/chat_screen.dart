@@ -10,6 +10,7 @@ import '../../core/security/site_check.dart';
 import '../../l10n/app_localizations.dart';
 import 'explain_error.dart';
 import '../compare/compare_screen.dart';
+import '../prompts/prompt_library_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -77,6 +78,15 @@ class _ChatScreenState extends State<ChatScreen> {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(t.historyCleared), duration: const Duration(seconds: 2)));
+  }
+
+  Future<void> _openPrompts() async {
+    final text = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => PromptLibraryScreen(app: widget.app)),
+    );
+    if (text == null || !mounted) return;
+    setState(() => _input.text = text);
   }
 
   Future<void> _securityCheck() async {
@@ -278,6 +288,11 @@ class _ChatScreenState extends State<ChatScreen> {
             tooltip: t.clearHistory,
             icon: const Icon(Icons.delete_outline),
             onPressed: _busy || _messages.isEmpty ? null : _clearHistory,
+          ),
+          IconButton(
+            tooltip: t.promptLibrary,
+            icon: const Icon(Icons.library_books_outlined),
+            onPressed: _busy ? null : _openPrompts,
           ),
           IconButton(
             tooltip: t.securityCheck,

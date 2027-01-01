@@ -100,6 +100,16 @@
     "compareAsk": "सभी से पूछें",
     "compareUseAnswer": "यह उत्तर उपयोग करें",
     "compareOnlyOne": "केवल एक AI सेट है। उत्तरों की तुलना के लिए सेटिंग्स में एक और जोड़ें।",
-    "compareFailed": "इस AI ने उत्तर नहीं दिया।"
+    "compareFailed": "इस AI ने उत्तर नहीं दिया।",
+    "promptLibrary": "प्रॉम्प्ट लाइब्रेरी",
+    "promptLibraryDev": "डेवलपमेंट",
+    "promptLibrarySecurity": "सुरक्षा",
+    "promptLibraryMine": "मेरे प्रॉम्प्ट",
+    "promptAdd": "प्रॉम्प्ट जोड़ें",
+    "promptName": "नाम",
+    "promptText": "प्रॉम्प्ट टेक्स्ट",
+    "promptSave": "सहेजें",
+    "promptDelete": "प्रॉम्प्ट हटाएं",
+    "promptLibrarySecurityNote": "सुरक्षा प्रॉम्प्ट ऐप के ऑफलाइन ज्ञान आधार के साथ काम करते हैं।"
   }
 }

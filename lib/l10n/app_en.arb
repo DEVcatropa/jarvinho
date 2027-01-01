@@ -199,5 +199,15 @@
   "compareAsk": "Ask all",
   "compareUseAnswer": "Use this answer",
   "compareOnlyOne": "Only one AI is set up. Add another in Settings to compare answers.",
-  "compareFailed": "This AI did not answer."
+  "compareFailed": "This AI did not answer.",
+  "promptLibrary": "Prompt library",
+  "promptLibraryDev": "Development",
+  "promptLibrarySecurity": "Security",
+  "promptLibraryMine": "My prompts",
+  "promptAdd": "Add prompt",
+  "promptName": "Name",
+  "promptText": "Prompt text",
+  "promptSave": "Save",
+  "promptDelete": "Delete prompt",
+  "promptLibrarySecurityNote": "Security prompts work with the offline security knowledge base built into the app."
 }

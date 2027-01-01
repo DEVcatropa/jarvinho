@@ -346,4 +346,35 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get compareFailed => 'Esta IA no respondió.';
+
+  @override
+  String get promptLibrary => 'Biblioteca de prompts';
+
+  @override
+  String get promptLibraryDev => 'Desarrollo';
+
+  @override
+  String get promptLibrarySecurity => 'Seguridad';
+
+  @override
+  String get promptLibraryMine => 'Mis prompts';
+
+  @override
+  String get promptAdd => 'Añadir prompt';
+
+  @override
+  String get promptName => 'Nombre';
+
+  @override
+  String get promptText => 'Texto del prompt';
+
+  @override
+  String get promptSave => 'Guardar';
+
+  @override
+  String get promptDelete => 'Eliminar prompt';
+
+  @override
+  String get promptLibrarySecurityNote =>
+      'Los prompts de seguridad funcionan con la base de conocimiento de seguridad sin conexión de la app.';
 }

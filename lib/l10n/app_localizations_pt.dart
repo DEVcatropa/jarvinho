@@ -347,6 +347,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get compareFailed => 'Esta IA não respondeu.';
+
+  @override
+  String get promptLibrary => 'Biblioteca de prompts';
+
+  @override
+  String get promptLibraryDev => 'Desenvolvimento';
+
+  @override
+  String get promptLibrarySecurity => 'Segurança';
+
+  @override
+  String get promptLibraryMine => 'Meus prompts';
+
+  @override
+  String get promptAdd => 'Adicionar prompt';
+
+  @override
+  String get promptName => 'Nome';
+
+  @override
+  String get promptText => 'Texto do prompt';
+
+  @override
+  String get promptSave => 'Salvar';
+
+  @override
+  String get promptDelete => 'Excluir prompt';
+
+  @override
+  String get promptLibrarySecurityNote =>
+      'Os prompts de segurança funcionam com a base de conhecimento de segurança offline do app.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -344,4 +344,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compareFailed => 'This AI did not answer.';
+
+  @override
+  String get promptLibrary => 'Prompt library';
+
+  @override
+  String get promptLibraryDev => 'Development';
+
+  @override
+  String get promptLibrarySecurity => 'Security';
+
+  @override
+  String get promptLibraryMine => 'My prompts';
+
+  @override
+  String get promptAdd => 'Add prompt';
+
+  @override
+  String get promptName => 'Name';
+
+  @override
+  String get promptText => 'Prompt text';
+
+  @override
+  String get promptSave => 'Save';
+
+  @override
+  String get promptDelete => 'Delete prompt';
+
+  @override
+  String get promptLibrarySecurityNote =>
+      'Security prompts work with the offline security knowledge base built into the app.';
 }

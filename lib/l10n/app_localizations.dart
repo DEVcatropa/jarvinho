@@ -691,6 +691,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This AI did not answer.'**
   String get compareFailed;
+
+  /// No description provided for @promptLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt library'**
+  String get promptLibrary;
+
+  /// No description provided for @promptLibraryDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get promptLibraryDev;
+
+  /// No description provided for @promptLibrarySecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get promptLibrarySecurity;
+
+  /// No description provided for @promptLibraryMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My prompts'**
+  String get promptLibraryMine;
+
+  /// No description provided for @promptAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prompt'**
+  String get promptAdd;
+
+  /// No description provided for @promptName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get promptName;
+
+  /// No description provided for @promptText.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt text'**
+  String get promptText;
+
+  /// No description provided for @promptSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get promptSave;
+
+  /// No description provided for @promptDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete prompt'**
+  String get promptDelete;
+
+  /// No description provided for @promptLibrarySecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Security prompts work with the offline security knowledge base built into the app.'**
+  String get promptLibrarySecurityNote;
 }
 
 class _AppLocalizationsDelegate

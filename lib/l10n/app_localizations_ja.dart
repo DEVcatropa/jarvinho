@@ -334,4 +334,34 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get compareFailed => 'このAIは回答しませんでした。';
+
+  @override
+  String get promptLibrary => 'プロンプトライブラリ';
+
+  @override
+  String get promptLibraryDev => '開発';
+
+  @override
+  String get promptLibrarySecurity => 'セキュリティ';
+
+  @override
+  String get promptLibraryMine => 'マイプロンプト';
+
+  @override
+  String get promptAdd => 'プロンプトを追加';
+
+  @override
+  String get promptName => '名前';
+
+  @override
+  String get promptText => 'プロンプト本文';
+
+  @override
+  String get promptSave => '保存';
+
+  @override
+  String get promptDelete => 'プロンプトを削除';
+
+  @override
+  String get promptLibrarySecurityNote => 'セキュリティプロンプトはアプリ内蔵のオフライン知識ベースと連携します。';
 }
