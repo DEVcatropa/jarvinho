@@ -107,5 +107,16 @@
   "promptText": "Texto do prompt",
   "promptSave": "Salvar",
   "promptDelete": "Excluir prompt",
-  "promptLibrarySecurityNote": "Os prompts de segurança funcionam com a base de conhecimento de segurança offline do app."
+  "promptLibrarySecurityNote": "Os prompts de segurança funcionam com a base de conhecimento de segurança offline do app.",
+  "buildFailedTitle": "Build falhou",
+  "buildFailedCount": "{count} repositório(s) acompanhado(s) com build falhando. Toque em um para ouvir o motivo.",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "buildExplain": "Por que falhou?",
+  "buildAllPassing": "Todos os builds acompanhados estão passando."
 }

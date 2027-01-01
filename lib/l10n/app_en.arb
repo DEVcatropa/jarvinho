@@ -176,6 +176,15 @@
       }
     }
   },
+  "buildFailedTitle": "Build failed",
+  "buildFailedCount": "{count} watched repo(s) with a failing build. Tap one to hear why.",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "githubPrFilesChanged": "{files} files changed, +{additions} −{deletions} lines",
   "@githubPrFilesChanged": {
     "placeholders": {
@@ -209,5 +218,7 @@
   "promptText": "Prompt text",
   "promptSave": "Save",
   "promptDelete": "Delete prompt",
-  "promptLibrarySecurityNote": "Security prompts work with the offline security knowledge base built into the app."
+  "promptLibrarySecurityNote": "Security prompts work with the offline security knowledge base built into the app.",
+  "buildExplain": "Why did it fail?",
+  "buildAllPassing": "All watched builds are passing."
 }

@@ -309,6 +309,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get buildFailedTitle => 'Build falhou';
+
+  @override
+  String buildFailedCount(int count) {
+    return '$count repositório(s) acompanhado(s) com build falhando. Toque em um para ouvir o motivo.';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files arquivos alterados, +$additions −$deletions linhas';
   }
@@ -378,6 +386,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get promptLibrarySecurityNote =>
       'Os prompts de segurança funcionam com a base de conhecimento de segurança offline do app.';
+
+  @override
+  String get buildExplain => 'Por que falhou?';
+
+  @override
+  String get buildAllPassing => 'Todos os builds acompanhados estão passando.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -298,6 +298,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get buildFailedTitle => 'ビルド失敗';
+
+  @override
+  String buildFailedCount(int count) {
+    return '失敗中のビルドが$count件あります。タップすると理由を聞けます。';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files ファイル変更、+$additions −$deletions 行';
   }
@@ -364,4 +372,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get promptLibrarySecurityNote => 'セキュリティプロンプトはアプリ内蔵のオフライン知識ベースと連携します。';
+
+  @override
+  String get buildExplain => 'なぜ失敗した？';
+
+  @override
+  String get buildAllPassing => 'すべてのビルドが成功しています。';
 }

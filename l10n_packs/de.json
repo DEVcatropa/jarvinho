@@ -110,6 +110,10 @@
     "promptText": "Prompt-Text",
     "promptSave": "Speichern",
     "promptDelete": "Prompt löschen",
-    "promptLibrarySecurityNote": "Sicherheits-Prompts arbeiten mit der Offline-Wissensbasis der App."
+    "promptLibrarySecurityNote": "Sicherheits-Prompts arbeiten mit der Offline-Wissensbasis der App.",
+    "buildFailedTitle": "Build fehlgeschlagen",
+    "buildFailedCount": "{count} Repo(s) mit fehlgeschlagenem Build. Tippen, um den Grund zu hören.",
+    "buildExplain": "Warum fehlgeschlagen?",
+    "buildAllPassing": "Alle Builds laufen."
   }
 }

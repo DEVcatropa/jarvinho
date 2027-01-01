@@ -626,6 +626,18 @@ abstract class AppLocalizations {
   /// **'Summary of {repo} #{number}'**
   String githubPrSummaryTitle(String repo, int number);
 
+  /// No description provided for @buildFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Build failed'**
+  String get buildFailedTitle;
+
+  /// No description provided for @buildFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} watched repo(s) with a failing build. Tap one to hear why.'**
+  String buildFailedCount(int count);
+
   /// No description provided for @githubPrFilesChanged.
   ///
   /// In en, this message translates to:
@@ -751,6 +763,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Security prompts work with the offline security knowledge base built into the app.'**
   String get promptLibrarySecurityNote;
+
+  /// No description provided for @buildExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did it fail?'**
+  String get buildExplain;
+
+  /// No description provided for @buildAllPassing.
+  ///
+  /// In en, this message translates to:
+  /// **'All watched builds are passing.'**
+  String get buildAllPassing;
 }
 
 class _AppLocalizationsDelegate

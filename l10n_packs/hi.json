@@ -110,6 +110,10 @@
     "promptText": "प्रॉम्प्ट टेक्स्ट",
     "promptSave": "सहेजें",
     "promptDelete": "प्रॉम्प्ट हटाएं",
-    "promptLibrarySecurityNote": "सुरक्षा प्रॉम्प्ट ऐप के ऑफलाइन ज्ञान आधार के साथ काम करते हैं।"
+    "promptLibrarySecurityNote": "सुरक्षा प्रॉम्प्ट ऐप के ऑफलाइन ज्ञान आधार के साथ काम करते हैं।",
+    "buildFailedTitle": "बिल्ड विफल",
+    "buildFailedCount": "{count} रिपो में बिल्ड विफल है। कारण सुनने के लिए टैप करें।",
+    "buildExplain": "क्यों विफल हुआ?",
+    "buildAllPassing": "सभी बिल्ड पास हो रहे हैं।"
   }
 }

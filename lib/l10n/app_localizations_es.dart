@@ -308,6 +308,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get buildFailedTitle => 'Build falló';
+
+  @override
+  String buildFailedCount(int count) {
+    return '$count repo(s) con build fallando. Toca uno para oír el motivo.';
+  }
+
+  @override
   String githubPrFilesChanged(int files, int additions, int deletions) {
     return '$files archivos cambiados, +$additions −$deletions líneas';
   }
@@ -377,4 +385,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get promptLibrarySecurityNote =>
       'Los prompts de seguridad funcionan con la base de conocimiento de seguridad sin conexión de la app.';
+
+  @override
+  String get buildExplain => '¿Por qué falló?';
+
+  @override
+  String get buildAllPassing => 'Todos los builds están pasando.';
 }
