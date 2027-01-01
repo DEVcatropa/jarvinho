@@ -274,5 +274,7 @@
       }
     }
   },
-  "interviewNewPractice": "New practice"
+  "interviewNewPractice": "New practice",
+  "cameraCode": "Scan code with camera",
+  "cameraCodeAsk": "Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements."
 }

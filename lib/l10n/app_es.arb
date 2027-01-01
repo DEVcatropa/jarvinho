@@ -144,5 +144,7 @@
   "interviewSummary": "Resumen",
   "interviewAverageScore": "Nota media: {score}/10",
   "interviewAnsweredCount": "Preguntas respondidas: {count}",
-  "interviewNewPractice": "Nueva práctica"
+  "interviewNewPractice": "Nueva práctica",
+  "cameraCode": "Escanear código",
+  "cameraCodeAsk": "Lee el código de esta foto, transcríbelo, explica qué hace y señala errores o mejoras."
 }

@@ -140,6 +140,8 @@
     "interviewSummary": "सारांश",
     "interviewAverageScore": "औसत स्कोर: {score}/10",
     "interviewAnsweredCount": "उत्तर दिए गए प्रश्न: {count}",
-    "interviewNewPractice": "नया अभ्यास"
+    "interviewNewPractice": "नया अभ्यास",
+    "cameraCode": "कोड स्कैन करें",
+    "cameraCodeAsk": "इस फ़ोटो का कोड पढ़ें, लिखें, समझाएं और बग या सुधार बताएं।"
   }
 }

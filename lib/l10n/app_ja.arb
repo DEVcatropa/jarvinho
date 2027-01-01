@@ -144,5 +144,7 @@
   "interviewSummary": "まとめ",
   "interviewAverageScore": "平均スコア: {score}/10",
   "interviewAnsweredCount": "回答した質問: {count}",
-  "interviewNewPractice": "新しい練習"
+  "interviewNewPractice": "新しい練習",
+  "cameraCode": "コードを撮影",
+  "cameraCodeAsk": "この写真のコードを読み取り、書き起こして、何をするか説明し、バグや改善点を指摘してください。"
 }

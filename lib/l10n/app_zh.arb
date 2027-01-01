@@ -144,5 +144,7 @@
   "interviewSummary": "总结",
   "interviewAverageScore": "平均评分：{score}/10",
   "interviewAnsweredCount": "已回答问题：{count}",
-  "interviewNewPractice": "新的练习"
+  "interviewNewPractice": "新的练习",
+  "cameraCode": "拍摄代码",
+  "cameraCodeAsk": "读取这张照片中的代码，转录并解释其作用，指出错误或改进之处。"
 }

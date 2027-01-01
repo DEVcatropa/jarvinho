@@ -4,9 +4,10 @@ import 'package:http/http.dart' as http;
 
 /// One message in a conversation. [role] is `user` or `assistant`.
 class ChatMessage {
-  const ChatMessage(this.role, this.text);
+  const ChatMessage(this.role, this.text, {this.imageBase64});
   final String role;
   final String text;
+  final String? imageBase64;
 }
 
 /// Every AI backend implements this. Add a new AI by adding a file here.

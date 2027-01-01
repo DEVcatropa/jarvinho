@@ -458,4 +458,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get interviewNewPractice => '新的练习';
+
+  @override
+  String get cameraCode => '拍摄代码';
+
+  @override
+  String get cameraCodeAsk => '读取这张照片中的代码，转录并解释其作用，指出错误或改进之处。';
 }

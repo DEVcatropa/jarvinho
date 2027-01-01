@@ -32,7 +32,16 @@ class OpenAiProvider implements LlmProvider {
         'model': model,
         'messages': [
           if (system != null) {'role': 'system', 'content': system},
-          for (final m in messages) {'role': m.role, 'content': m.text},
+          for (final m in messages)
+            {
+              'role': m.role,
+              'content': m.imageBase64 == null
+                  ? m.text
+                  : [
+                      {'type': 'text', 'text': m.text},
+                      {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,${m.imageBase64}'}},
+                    ],
+            },
         ],
       },
     );

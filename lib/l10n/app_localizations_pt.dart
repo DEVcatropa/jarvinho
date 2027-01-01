@@ -479,6 +479,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get interviewNewPractice => 'Novo treino';
+
+  @override
+  String get cameraCode => 'Fotografar código';
+
+  @override
+  String get cameraCodeAsk =>
+      'Leia o código desta foto, transcreva, explique o que faz e aponte bugs ou melhorias.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
