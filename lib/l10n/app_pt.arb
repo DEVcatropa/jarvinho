@@ -90,5 +90,12 @@
   "githubPrFilesChanged": "{files} arquivos alterados, +{additions} −{deletions} linhas",
   "githubPrNeedsToken": "Não consegui ler este pull request. Se o repositório for privado, adicione um token do GitHub nas Configurações.",
   "githubPrRateLimited": "O GitHub pediu para esperar um pouco. Aguarde um minuto e tente de novo.",
-  "githubPrSummaryFailed": "Não consegui resumir este pull request. Confira sua conexão e tente de novo."
+  "githubPrSummaryFailed": "Não consegui resumir este pull request. Confira sua conexão e tente de novo.",
+  "compareModels": "Comparar modelos",
+  "compareHint": "Cada IA recebe só esta pergunta, sem o histórico da conversa.",
+  "compareQuestion": "Pergunta",
+  "compareAsk": "Perguntar a todas",
+  "compareUseAnswer": "Usar esta resposta",
+  "compareOnlyOne": "Só uma IA está configurada. Adicione outra em Configurações para comparar as respostas.",
+  "compareFailed": "Esta IA não respondeu."
 }

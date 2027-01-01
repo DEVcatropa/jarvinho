@@ -307,4 +307,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get githubPrSummaryFailed => '无法总结这个拉取请求。请检查网络连接后重试。';
+
+  @override
+  String get compareModels => '比较模型';
+
+  @override
+  String get compareHint => '每个 AI 只会收到这个问题，不带聊天记录。';
+
+  @override
+  String get compareQuestion => '问题';
+
+  @override
+  String get compareAsk => '向全部提问';
+
+  @override
+  String get compareUseAnswer => '使用这个回答';
+
+  @override
+  String get compareOnlyOne => '目前只设置了一个 AI。在设置中再添加一个，即可比较回答。';
+
+  @override
+  String get compareFailed => '这个 AI 没有回答。';
 }

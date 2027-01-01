@@ -321,4 +321,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get githubPrSummaryFailed =>
       'Could not summarize this pull request. Check your connection and try again.';
+
+  @override
+  String get compareModels => 'Compare models';
+
+  @override
+  String get compareHint =>
+      'Each AI gets only this question, without the chat history.';
+
+  @override
+  String get compareQuestion => 'Question';
+
+  @override
+  String get compareAsk => 'Ask all';
+
+  @override
+  String get compareUseAnswer => 'Use this answer';
+
+  @override
+  String get compareOnlyOne =>
+      'Only one AI is set up. Add another in Settings to compare answers.';
+
+  @override
+  String get compareFailed => 'This AI did not answer.';
 }

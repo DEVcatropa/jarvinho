@@ -90,5 +90,12 @@
   "githubPrFilesChanged": "{files} 个文件已更改，+{additions} −{deletions} 行",
   "githubPrNeedsToken": "无法读取这个拉取请求。如果仓库是私有的，请在设置中添加 GitHub 令牌。",
   "githubPrRateLimited": "GitHub 要求稍等片刻。请等一分钟再试。",
-  "githubPrSummaryFailed": "无法总结这个拉取请求。请检查网络连接后重试。"
+  "githubPrSummaryFailed": "无法总结这个拉取请求。请检查网络连接后重试。",
+  "compareModels": "比较模型",
+  "compareHint": "每个 AI 只会收到这个问题，不带聊天记录。",
+  "compareQuestion": "问题",
+  "compareAsk": "向全部提问",
+  "compareUseAnswer": "使用这个回答",
+  "compareOnlyOne": "目前只设置了一个 AI。在设置中再添加一个，即可比较回答。",
+  "compareFailed": "这个 AI 没有回答。"
 }

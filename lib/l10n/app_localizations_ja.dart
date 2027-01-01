@@ -313,4 +313,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get githubPrSummaryFailed =>
       'このプルリクエストを要約できませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get compareModels => 'モデルを比較';
+
+  @override
+  String get compareHint => '各AIにはチャット履歴なしで、この質問だけが送られます。';
+
+  @override
+  String get compareQuestion => '質問';
+
+  @override
+  String get compareAsk => 'すべてに聞く';
+
+  @override
+  String get compareUseAnswer => 'この回答を使う';
+
+  @override
+  String get compareOnlyOne => '設定済みのAIは1つだけです。回答を比べるには、設定でもう1つ追加してください。';
+
+  @override
+  String get compareFailed => 'このAIは回答しませんでした。';
 }

@@ -90,5 +90,12 @@
   "githubPrFilesChanged": "{files} ファイル変更、+{additions} −{deletions} 行",
   "githubPrNeedsToken": "このプルリクエストを読めませんでした。非公開リポジトリの場合は、設定で GitHub トークンを追加してください。",
   "githubPrRateLimited": "GitHub から少し待つよう求められました。1 分待ってからもう一度お試しください。",
-  "githubPrSummaryFailed": "このプルリクエストを要約できませんでした。接続を確認してもう一度お試しください。"
+  "githubPrSummaryFailed": "このプルリクエストを要約できませんでした。接続を確認してもう一度お試しください。",
+  "compareModels": "モデルを比較",
+  "compareHint": "各AIにはチャット履歴なしで、この質問だけが送られます。",
+  "compareQuestion": "質問",
+  "compareAsk": "すべてに聞く",
+  "compareUseAnswer": "この回答を使う",
+  "compareOnlyOne": "設定済みのAIは1つだけです。回答を比べるには、設定でもう1つ追加してください。",
+  "compareFailed": "このAIは回答しませんでした。"
 }

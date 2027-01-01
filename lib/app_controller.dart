@@ -25,6 +25,10 @@ const bundledLanguageNames = {
   'zh': '中文',
 };
 
+/// One AI the user has set up, ready to ask: its kind, the model it will
+/// use and the provider itself.
+typedef ConfiguredProvider = ({ProviderKind kind, String model, LlmProvider provider});
+
 /// App-wide state: settings, the active language pack and services.
 class AppController extends ChangeNotifier {
   AppController(this.store, {http.Client? inner})
@@ -89,26 +93,62 @@ class AppController extends ChangeNotifier {
 
   /// Builds the configured provider, or null if its key or address is missing.
   /// [demoReply] is the localized canned answer of demo mode.
-  Future<LlmProvider?> provider({required String demoReply}) async {
+  Future<LlmProvider?> provider({required String demoReply}) async =>
+      (await _configured(settings.provider, demoReply: demoReply))?.provider;
+
+  /// Every AI the user has set up, for asking them all the same question.
+  /// The hosted AIs count when their key is saved; demo, a compatible
+  /// server and Ollama count only when chosen, because only then is the
+  /// address (or the stand-in answer) known to be the user's own, and the
+  /// built-in example address must never be contacted on its own. A chosen
+  /// AI keeps the model picked in Settings; the others use their default,
+  /// since Settings holds one model name, for the chosen AI.
+  Future<List<ConfiguredProvider>> configuredProviders({required String demoReply}) async {
+    final configured = <ConfiguredProvider>[];
+    for (final kind in ProviderKind.values) {
+      final entry = await _configured(kind, demoReply: demoReply);
+      if (entry != null) configured.add(entry);
+    }
+    return configured;
+  }
+
+  Future<ConfiguredProvider?> _configured(ProviderKind kind, {required String demoReply}) async {
     final s = settings;
-    if (!userServerAllowed(s)) return null;
-    switch (s.provider) {
+    final chosen = kind == s.provider;
+    if (!chosen &&
+        (kind == ProviderKind.demo || kind == ProviderKind.compatible || kind == ProviderKind.ollama)) {
+      return null;
+    }
+    // A user-typed address is checked only for the AI that uses it, so one
+    // bad address cannot keep the other AIs from answering.
+    if ((kind == ProviderKind.compatible || kind == ProviderKind.ollama) && !userServerAllowed(s)) {
+      return null;
+    }
+    final model = chosen && s.model.trim().isNotEmpty ? s.model.trim() : AppSettings.defaultModelFor(kind);
+    switch (kind) {
       case ProviderKind.demo:
-        return DemoProvider(demoReply);
+        return (kind: kind, model: model, provider: DemoProvider(demoReply));
       case ProviderKind.anthropic:
         final key = await store.readSecret(Secret.anthropicKey);
-        return key == null ? null : AnthropicProvider(apiKey: key, model: s.model, client: client);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: AnthropicProvider(apiKey: key, model: model, client: client));
       case ProviderKind.openai:
         final key = await store.readSecret(Secret.openaiKey);
-        return key == null ? null : OpenAiProvider(apiKey: key, model: s.model, client: client);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: OpenAiProvider(apiKey: key, model: model, client: client));
       case ProviderKind.gemini:
         final key = await store.readSecret(Secret.geminiKey);
-        return key == null ? null : GeminiProvider(apiKey: key, model: s.model, client: client);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: GeminiProvider(apiKey: key, model: model, client: client));
       case ProviderKind.compatible:
         final key = await store.readSecret(Secret.compatibleKey) ?? '';
-        return OpenAiProvider(apiKey: key, model: s.model, baseUrl: s.compatibleUrl, client: client);
+        return (
+          kind: kind,
+          model: model,
+          provider: OpenAiProvider(apiKey: key, model: model, baseUrl: s.compatibleUrl, client: client),
+        );
       case ProviderKind.ollama:
-        return OllamaProvider(baseUrl: s.ollamaUrl, model: s.model, client: client);
+        return (kind: kind, model: model, provider: OllamaProvider(baseUrl: s.ollamaUrl, model: model, client: client));
     }
   }
 
