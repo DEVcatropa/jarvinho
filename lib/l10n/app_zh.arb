@@ -16,6 +16,7 @@
   "clearHistory": "清除历史记录",
   "clearHistoryConfirm": "删除此设备上保存的所有消息？此操作无法撤销。",
   "historyCleared": "历史记录已清除。",
+  "regenerateAnswer": "重新生成回答",
   "settingsSpeechSpeed": "语音速度",
   "speechSpeedSlow": "慢",
   "speechSpeedNormal": "正常",

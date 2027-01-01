@@ -16,6 +16,7 @@
   "clearHistory": "Borrar historial",
   "clearHistoryConfirm": "¿Borrar todos los mensajes guardados en este dispositivo? No se puede deshacer.",
   "historyCleared": "Historial borrado.",
+  "regenerateAnswer": "Regenerar respuesta",
   "settingsSpeechSpeed": "Velocidad de la voz",
   "speechSpeedSlow": "Lenta",
   "speechSpeedNormal": "Normal",

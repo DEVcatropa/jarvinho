@@ -64,6 +64,9 @@ class PackLocalizations extends AppLocalizationsEn {
   String get historyCleared => _s('historyCleared', super.historyCleared);
 
   @override
+  String get regenerateAnswer => _s('regenerateAnswer', super.regenerateAnswer);
+
+  @override
   String get settingsSpeechSpeed => _s('settingsSpeechSpeed', super.settingsSpeechSpeed);
 
   @override

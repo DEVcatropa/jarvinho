@@ -16,6 +16,7 @@
   "clearHistory": "Clear history",
   "clearHistoryConfirm": "Delete all saved messages from this device? This cannot be undone.",
   "historyCleared": "History cleared.",
+  "regenerateAnswer": "Regenerate answer",
   "settingsSpeechSpeed": "Voice speed",
   "speechSpeedSlow": "Slow",
   "speechSpeedNormal": "Normal",

@@ -95,8 +95,6 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty || _busy) return;
     final t = AppLocalizations.of(context);
     final app = widget.app;
-    final system = app.systemPrompt(context);
-    final lang = app.languageTag(context);
     setState(() {
       _messages.add(ChatMessage('user', text));
       _input.clear();
@@ -104,8 +102,6 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     _persist();
     _scrollToBottom();
-    String reply;
-    var role = 'error';
     var found = ''; // shown even when the AI fails: it is the real result
     var facts = '';
     if (site != null) {
@@ -124,6 +120,18 @@ class _ChatScreenState extends State<ChatScreen> {
         return;
       }
     }
+    await _complete(text, found: found, facts: facts);
+  }
+
+  // Asks the provider for a reply to the last user message and appends it.
+  // Callers set _busy and put that user message last in _messages first.
+  Future<void> _complete(String text, {String found = '', String facts = ''}) async {
+    final t = AppLocalizations.of(context);
+    final app = widget.app;
+    final system = app.systemPrompt(context);
+    final lang = app.languageTag(context);
+    String reply;
+    var role = 'error';
     try {
       final provider = await app.provider(demoReply: t.demoReply);
       reply = provider == null
@@ -147,6 +155,21 @@ class _ChatScreenState extends State<ChatScreen> {
     });
     _persist();
     _scrollToBottom();
+  }
+
+  // Re-asks the last user question, replacing its answer in place. Only
+  // offered on the newest assistant message, so no later history is lost.
+  // A regenerated security-check answer loses the check facts prefix,
+  // which is not stored with the message.
+  Future<void> _regenerate() async {
+    if (_busy || _messages.isEmpty || _messages.last.role != 'assistant') return;
+    final question = _messages.lastWhere((m) => m.role == 'user', orElse: () => const ChatMessage('', ''));
+    if (question.text.isEmpty) return;
+    setState(() {
+      _messages.removeLast();
+      _busy = true;
+    });
+    await _complete(question.text);
   }
 
   Future<void> _copyAnswer(String answer) async {
@@ -298,10 +321,21 @@ class _ChatScreenState extends State<ChatScreen> {
                             children: [
                               SelectableText(m.text),
                               if (m.role == 'assistant')
-                                IconButton(
-                                  tooltip: t.copyAnswer,
-                                  icon: const Icon(Icons.copy_outlined, size: 18),
-                                  onPressed: () => _copyAnswer(m.text),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: t.copyAnswer,
+                                      icon: const Icon(Icons.copy_outlined, size: 18),
+                                      onPressed: () => _copyAnswer(m.text),
+                                    ),
+                                    if (i == _messages.length - 1)
+                                      IconButton(
+                                        tooltip: t.regenerateAnswer,
+                                        icon: const Icon(Icons.refresh, size: 18),
+                                        onPressed: _busy ? null : _regenerate,
+                                      ),
+                                  ],
                                 ),
                             ],
                           ),

@@ -58,6 +58,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyCleared => '历史记录已清除。';
 
   @override
+  String get regenerateAnswer => '重新生成回答';
+
+  @override
   String get settingsSpeechSpeed => '语音速度';
 
   @override

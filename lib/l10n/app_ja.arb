@@ -16,6 +16,7 @@
   "clearHistory": "履歴を削除",
   "clearHistoryConfirm": "このデバイスに保存されたメッセージをすべて削除しますか？元に戻せません。",
   "historyCleared": "履歴を削除しました。",
+  "regenerateAnswer": "回答を再生成",
   "settingsSpeechSpeed": "音声の速度",
   "speechSpeedSlow": "遅い",
   "speechSpeedNormal": "普通",

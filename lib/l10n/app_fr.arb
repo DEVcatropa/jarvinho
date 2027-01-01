@@ -16,6 +16,7 @@
   "clearHistory": "Effacer l'historique",
   "clearHistoryConfirm": "Supprimer tous les messages enregistrés sur cet appareil ? Cette action est irréversible.",
   "historyCleared": "Historique effacé.",
+  "regenerateAnswer": "Régénérer la réponse",
   "settingsSpeechSpeed": "Vitesse de la voix",
   "speechSpeedSlow": "Lente",
   "speechSpeedNormal": "Normale",

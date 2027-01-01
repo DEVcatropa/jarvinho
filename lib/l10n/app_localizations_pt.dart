@@ -60,6 +60,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get historyCleared => 'Histórico apagado.';
 
   @override
+  String get regenerateAnswer => 'Gerar resposta novamente';
+
+  @override
   String get settingsSpeechSpeed => 'Velocidade da voz';
 
   @override
