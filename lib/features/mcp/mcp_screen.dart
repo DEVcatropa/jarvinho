@@ -1,9 +1,9 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../app_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'mcp_client.dart';
+import 'mcp_store.dart';
 import 'firecrawl_research.dart';
 import '../memory/memory_store.dart';
 import '../../core/llm/llm_provider.dart';
@@ -21,7 +21,7 @@ class _State extends State<McpScreen> {
   final _name = TextEditingController(), _url = TextEditingController(), _token = TextEditingController();
   final _tryInput = TextEditingController();
   final _domains = TextEditingController();
-  List<Map<String, String>> _servers = [];
+  List<McpServer> _servers = [];
   McpPreset? _preset;
   String? _status; bool _busy = false;
   @override void initState() {
@@ -36,11 +36,7 @@ class _State extends State<McpScreen> {
     _name.text = p.name;
     if (p.url.isNotEmpty) _url.text = p.url;
   }
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getStringList('mcpServers') ?? [];
-    setState(() => _servers = [for (final r in raw) (jsonDecode(r) as Map).cast<String, String>()]);
-  }
+  Future<void> _load() async => setState(() => _servers = widget.app.mcp.servers());
   Future<void> _addAndTest() async {
     final t = AppLocalizations.of(context);
     setState(() { _busy = true; _status = null; });
@@ -51,15 +47,18 @@ class _State extends State<McpScreen> {
     }
     try {
       final tools = await McpClient(_url.text.trim(), token: _token.text.trim(),
-          client: const [firecrawlMcpUrl, malwarebytesMcpUrl, privacyHawkMcpUrl].contains(_url.text.trim()) ? widget.app.client : null)
-          .testAndListTools();
-      final server = {'name': _name.text.trim().isEmpty ? 'MCP' : _name.text.trim(),
-        'url': _url.text.trim(), 'tools': tools.join(', ')};
-      _servers = [..._servers, server];
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList('mcpServers', [for (final s in _servers) jsonEncode(s)]);
+          // Allowlisted client only for known preset hosts; user servers
+          // use a plain client (host allowlist would block them).
+          client: const [firecrawlMcpUrl, malwarebytesMcpUrl, privacyHawkMcpUrl].contains(_url.text.trim()) ? widget.app.client : null,
+          allowLanHttp: widget.app.settings.allowLanHttp).listTools();
+      final server = McpServer(id: _url.text.trim(),
+          name: _name.text.trim().isEmpty ? 'MCP' : _name.text.trim(),
+          url: _url.text.trim(), tools: tools);
+      _servers = [..._servers.where((e) => e.id != server.id), server];
+      await widget.app.mcp.save(_servers);
+      await widget.app.mcp.saveToken(server.id, _token.text.trim());
       if (!mounted) return;
-      setState(() => _status = '${t.mcpOk} ${tools.join(', ')}');
+      setState(() => _status = '${t.mcpOk} ${tools.map((e) => e.name).join(', ')}');
       widget.app.voice.speak(t.mcpOk, widget.app.languageTag(context),
           rate: widget.app.settings.speechSpeed.rate);
     } catch (e) {
@@ -181,9 +180,20 @@ class _State extends State<McpScreen> {
         if (_status != null) Padding(padding: const EdgeInsets.only(top: 12),
             child: SelectableText(_status!)),
         const Divider(height: 32),
-        for (final s in _servers) ListTile(
-          leading: const Icon(Icons.extension_outlined), title: Text(s['name'] ?? ''),
-          subtitle: Text('${s['url']}\n${s['tools'] ?? ''}')),
+        for (final s in _servers) ...[
+          ListTile(leading: const Icon(Icons.extension_outlined), title: Text(s.name),
+              subtitle: Text(s.url)),
+          for (final tool in s.tools)
+            SwitchListTile(title: Text(tool.name), subtitle: Text(tool.description),
+                value: s.enabledTools.contains(tool.name),
+                onChanged: (v) async {
+                  final updated = s.copyWith(enabledTools: {
+                    ...s.enabledTools, if (v) tool.name}..removeWhere((e) => !v && e == tool.name));
+                  _servers = [for (final e in _servers) e.id == s.id ? updated : e];
+                  await widget.app.mcp.save(_servers);
+                  if (mounted) setState(() {});
+                }),
+        ],
       ]));
   }
 }

@@ -14,6 +14,9 @@ import 'core/net/host_allowlist.dart';
 import 'core/storage/chat_history_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/voice/voice_service.dart';
+import 'features/mcp/mcp_client.dart';
+import 'features/mcp/mcp_store.dart';
+import 'features/mcp/tool_loop.dart';
 import 'features/prompts/prompt_library.dart';
 import 'l10n/app_localizations.dart';
 
@@ -36,9 +39,12 @@ class AppController extends ChangeNotifier {
   AppController(this.store, {http.Client? inner})
     : settings = store.load(),
       history = ChatHistoryStore(store.prefs),
-      prompts = PromptLibraryStore(store.prefs) {
+      prompts = PromptLibraryStore(store.prefs),
+      mcp = McpStore(store.prefs) {
     // The only user-typed host allowed is the server of the current provider.
-    client = AllowlistClient(() => [?settings.userServerUrl], () => settings.allowLanHttp, inner);
+    client = AllowlistClient(
+        () => [?settings.userServerUrl, for (final s in mcp.servers()) s.url],
+        () => settings.allowLanHttp, inner);
     packs = LanguagePackService(store.prefs, client: client);
   }
 
@@ -47,6 +53,7 @@ class AppController extends ChangeNotifier {
   /// The saved conversation, reloaded by the chat screen on start.
   final ChatHistoryStore history;
   final PromptLibraryStore prompts;
+  final McpStore mcp;
 
   /// Every network request of the app goes through this allowlisted client.
   late final http.Client client;
@@ -177,6 +184,23 @@ class AppController extends ChangeNotifier {
     ];
     final team = hosted.isNotEmpty ? hosted : configured;
     return {for (final c in team) c.kind.name: c.provider};
+  }
+
+  /// Tools the model may call: only tools the user enabled per server,
+  /// tokens from secure storage, requests through the allowlist client.
+  Future<List<ToolBinding>> toolBindings() async {
+    final bindings = <ToolBinding>[];
+    for (final server in mcp.servers()) {
+      if (server.enabledTools.isEmpty) continue;
+      final token = await mcp.tokenFor(server.id);
+      final mcpClient = McpClient(server.url, token: token, client: client,
+          allowLanHttp: settings.allowLanHttp);
+      for (final tool in server.tools) {
+        bindings.add(ToolBinding(server: server, tool: tool,
+            call: (args) => mcpClient.callTool(tool.name, args)));
+      }
+    }
+    return bindings;
   }
 
   String systemPrompt(BuildContext context) =>
