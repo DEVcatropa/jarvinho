@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../evaluation/self_evaluation.dart';
 import 'orchestrator.dart';
 
 /// Robot team: coordinator plans, specialist executes, verifier checks.
@@ -35,7 +36,12 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       final providers = await widget.app.providersByKind(demoReply: t.demoReply);
       if (providers.isEmpty) throw LlmException(t.noProviderConfigured);
       final orchestrator = AgentOrchestrator(providers, LearningStats(widget.app.store.prefs));
+      final sw = Stopwatch()..start();
       final result = await orchestrator.run(task, language: langName);
+      await SelfEvaluation(widget.app.store.prefs).record(EvaluationRecord(
+        feature: 'orchestrator', verified: result.verified,
+        attempts: result.attempts, latencyMs: sw.elapsedMilliseconds,
+        atMs: DateTime.now().millisecondsSinceEpoch));
       if (!mounted) return;
       setState(() => _result = result);
       widget.app.voice.speak(
