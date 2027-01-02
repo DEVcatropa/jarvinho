@@ -1,5 +1,11 @@
+import '../../core/security.dart';
 import 'sentinel.dart';
 import 'threat_intel.dart';
+
+/// The single shared [Operation] enum lives in core/security.dart
+/// (also used by the task runner and MCP tool loop); re-exported here
+/// so Security-agent callers keep one import.
+export '../../core/security.dart' show Operation;
 
 /// Wiring between the backlog's **Security** agent and Sentinel.
 ///
@@ -8,8 +14,9 @@ import 'threat_intel.dart';
 /// (docs/BACKLOG_40.md, "Arquitetura dos 5 agentes": Security audits
 /// code, dependencies and permissions, read-only, no exploitation).
 /// This module stays independent: it depends only on the Sentinel core
-/// (`sentinel.dart`, `threat_intel.dart`) and on nothing in MCP, chat
-/// or the UI, so the engine can be tested and reused on its own.
+/// (`sentinel.dart`, `threat_intel.dart`), the shared core [Operation]
+/// enum, and on nothing in MCP, chat or the UI, so the engine can be
+/// tested and reused on its own.
 ///
 /// Permissions are per operation (backlog item 2): read, write,
 /// delete, execute and network are separate grants — holding one never
@@ -21,8 +28,6 @@ import 'threat_intel.dart';
 /// supply an authorization; grants only come from the user through
 /// app code constructing [OperationPermissions].
 
-/// One separately-grantable operation class (backlog item 2).
-enum Operation { read, write, delete, execute, network }
 
 /// Immutable per-operation grant set. Granting is an explicit,
 /// user-side act: [grant] returns a new set and is only reachable
