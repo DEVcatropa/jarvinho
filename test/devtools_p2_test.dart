@@ -92,7 +92,7 @@ void main() {
         diffOutput:
             'diff --git a/lib/config.dart b/lib/config.dart\n'
             '+++ b/lib/config.dart\n'
-            '+const k = "sk-1234567890abcdef";\n',
+            '+const k = "sk-${'1' * 20}";\n',
       );
       expect(
         insight.risks.map((r) => r.detail).join(' '),
@@ -100,7 +100,7 @@ void main() {
       );
       expect(
         insight.files.single.addedLines.join(' '),
-        isNot(contains('sk-1234567890abcdef')),
+        isNot(contains('sk-${'1' * 20}')),
       );
     });
 
@@ -413,13 +413,13 @@ packages:
 
     test('probable cause from failure output, secrets redacted', () {
       final analysis = analyzeFailure(
-        '$failureOutput token=sk-1234567890abcdef\n',
+        '$failureOutput token=sk-${'1' * 20}\n',
       );
       expect(analysis.frames.first, 'lib/features/calc/calc.dart:10');
       expect(analysis.probableCauses.join(' '), contains('Assertion'));
       expect(
         analysis.probableCauses.join(' '),
-        isNot(contains('sk-1234567890abcdef')),
+        isNot(contains('sk-${'1' * 20}')),
       );
     });
 
