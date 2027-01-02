@@ -716,4 +716,31 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get mcpFailed => _s('mcpFailed', super.mcpFailed);
+
+  @override
+  String get selfTestTitle => _s('selfTestTitle', super.selfTestTitle);
+
+  @override
+  String get selfTestIntro => _s('selfTestIntro', super.selfTestIntro);
+
+  @override
+  String get selfTestDomain => _s('selfTestDomain', super.selfTestDomain);
+
+  @override
+  String get selfTestOwn => _s('selfTestOwn', super.selfTestOwn);
+
+  @override
+  String get selfTestRun => _s('selfTestRun', super.selfTestRun);
+
+  @override
+  String get selfTestGate => _s('selfTestGate', super.selfTestGate);
+
+  @override
+  String get selfTestHeadersOk => _s('selfTestHeadersOk', super.selfTestHeadersOk);
+
+  @override
+  String get selfTestChecklist => _s('selfTestChecklist', super.selfTestChecklist);
+
+  @override
+  String get selfTestFailed => _s('selfTestFailed', super.selfTestFailed);
 }

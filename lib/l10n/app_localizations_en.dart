@@ -809,4 +809,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpFailed => 'Could not connect.';
+
+  @override
+  String get selfTestTitle => 'Test my own system';
+
+  @override
+  String get selfTestIntro =>
+      'Safe checks only, for a system you own or may test: public security headers, cookies and redirects, plus an OWASP checklist. No attacks, no payloads, nothing against third parties.';
+
+  @override
+  String get selfTestDomain => 'Your domain (example.com)';
+
+  @override
+  String get selfTestOwn =>
+      'This system is mine, or I have written permission to test it';
+
+  @override
+  String get selfTestRun => 'Run safe checks';
+
+  @override
+  String get selfTestGate => 'Type your domain and confirm ownership first.';
+
+  @override
+  String get selfTestHeadersOk =>
+      'Public headers look good. That does not prove the system is safe.';
+
+  @override
+  String get selfTestChecklist =>
+      'OWASP checklist to review with your team: access control, authentication+MFA, injection defenses (parameterized queries), XSS output encoding, secure cookies (HttpOnly/Secure/SameSite), CORS restricted, TLS/HSTS, rate limiting, dependencies updated, logs/audit, backups tested. Fix each ✗ above first.';
+
+  @override
+  String get selfTestFailed => 'Check failed.';
 }

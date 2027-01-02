@@ -236,6 +236,15 @@
     "mcpName": "नाम",
     "mcpAddTest": "जोड़ें और परीक्षण करें",
     "mcpOk": "जुड़ गया! टूल:",
-    "mcpFailed": "कनेक्ट नहीं हुआ।"
+    "mcpFailed": "कनेक्ट नहीं हुआ।",
+    "selfTestTitle": "मेरा सिस्टम टेस्ट करें",
+    "selfTestIntro": "केवल अपने सिस्टम की सुरक्षित जाँच।",
+    "selfTestDomain": "आपका डोमेन",
+    "selfTestOwn": "मेरा सिस्टम है या अनुमति है",
+    "selfTestRun": "जाँच चलाएँ",
+    "selfTestGate": "डोमेन और पुष्टि चाहिए।",
+    "selfTestHeadersOk": "सार्वजनिक हेडर ठीक हैं।",
+    "selfTestChecklist": "OWASP चेकलिस्ट।",
+    "selfTestFailed": "जाँच विफल।"
   }
 }

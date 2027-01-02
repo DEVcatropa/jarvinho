@@ -789,4 +789,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mcpFailed => '接続できませんでした。';
+
+  @override
+  String get selfTestTitle => '自分のシステムをテスト';
+
+  @override
+  String get selfTestIntro => '自分のシステムの安全な確認のみ。';
+
+  @override
+  String get selfTestDomain => 'ドメイン';
+
+  @override
+  String get selfTestOwn => '自分のシステムか許可があります';
+
+  @override
+  String get selfTestRun => 'チェック実行';
+
+  @override
+  String get selfTestGate => 'ドメインと確認が必要です。';
+
+  @override
+  String get selfTestHeadersOk => '公開ヘッダーは良好。';
+
+  @override
+  String get selfTestChecklist => 'OWASPチェックリスト。';
+
+  @override
+  String get selfTestFailed => 'チェック失敗。';
 }

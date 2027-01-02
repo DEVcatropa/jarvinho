@@ -812,4 +812,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpFailed => 'Connexion impossible.';
+
+  @override
+  String get selfTestTitle => 'Tester mon système';
+
+  @override
+  String get selfTestIntro => 'Contrôles sûrs de votre système uniquement.';
+
+  @override
+  String get selfTestDomain => 'Votre domaine';
+
+  @override
+  String get selfTestOwn => 'C\'est mon système ou j\'ai une permission';
+
+  @override
+  String get selfTestRun => 'Lancer les contrôles';
+
+  @override
+  String get selfTestGate => 'Domaine et confirmation requis.';
+
+  @override
+  String get selfTestHeadersOk => 'En-têtes publics corrects.';
+
+  @override
+  String get selfTestChecklist => 'Checklist OWASP à revoir.';
+
+  @override
+  String get selfTestFailed => 'Échec du contrôle.';
 }

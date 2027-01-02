@@ -810,4 +810,31 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mcpFailed => 'No pude conectar.';
+
+  @override
+  String get selfTestTitle => 'Probar mi sistema';
+
+  @override
+  String get selfTestIntro => 'Solo comprobaciones seguras de tu sistema.';
+
+  @override
+  String get selfTestDomain => 'Tu dominio';
+
+  @override
+  String get selfTestOwn => 'Es mi sistema o tengo permiso';
+
+  @override
+  String get selfTestRun => 'Ejecutar comprobaciones';
+
+  @override
+  String get selfTestGate => 'Escribe tu dominio y confirma.';
+
+  @override
+  String get selfTestHeadersOk => 'Cabeceras públicas bien.';
+
+  @override
+  String get selfTestChecklist => 'Lista OWASP para revisar.';
+
+  @override
+  String get selfTestFailed => 'Comprobación falló.';
 }

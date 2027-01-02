@@ -1507,6 +1507,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect.'**
   String get mcpFailed;
+
+  /// No description provided for @selfTestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test my own system'**
+  String get selfTestTitle;
+
+  /// No description provided for @selfTestIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe checks only, for a system you own or may test: public security headers, cookies and redirects, plus an OWASP checklist. No attacks, no payloads, nothing against third parties.'**
+  String get selfTestIntro;
+
+  /// No description provided for @selfTestDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your domain (example.com)'**
+  String get selfTestDomain;
+
+  /// No description provided for @selfTestOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'This system is mine, or I have written permission to test it'**
+  String get selfTestOwn;
+
+  /// No description provided for @selfTestRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run safe checks'**
+  String get selfTestRun;
+
+  /// No description provided for @selfTestGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your domain and confirm ownership first.'**
+  String get selfTestGate;
+
+  /// No description provided for @selfTestHeadersOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Public headers look good. That does not prove the system is safe.'**
+  String get selfTestHeadersOk;
+
+  /// No description provided for @selfTestChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'OWASP checklist to review with your team: access control, authentication+MFA, injection defenses (parameterized queries), XSS output encoding, secure cookies (HttpOnly/Secure/SameSite), CORS restricted, TLS/HSTS, rate limiting, dependencies updated, logs/audit, backups tested. Fix each ✗ above first.'**
+  String get selfTestChecklist;
+
+  /// No description provided for @selfTestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed.'**
+  String get selfTestFailed;
 }
 
 class _AppLocalizationsDelegate

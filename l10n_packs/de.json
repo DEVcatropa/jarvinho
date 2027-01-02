@@ -236,6 +236,15 @@
     "mcpName": "Name",
     "mcpAddTest": "Hinzufügen und testen",
     "mcpOk": "Verbunden! Tools:",
-    "mcpFailed": "Verbindung fehlgeschlagen."
+    "mcpFailed": "Verbindung fehlgeschlagen.",
+    "selfTestTitle": "Eigenes System testen",
+    "selfTestIntro": "Nur sichere Checks des eigenen Systems.",
+    "selfTestDomain": "Ihre Domain",
+    "selfTestOwn": "Mein System oder Erlaubnis vorhanden",
+    "selfTestRun": "Checks starten",
+    "selfTestGate": "Domain und Bestätigung nötig.",
+    "selfTestHeadersOk": "Öffentliche Header gut.",
+    "selfTestChecklist": "OWASP-Checkliste.",
+    "selfTestFailed": "Check fehlgeschlagen."
   }
 }

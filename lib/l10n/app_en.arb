@@ -422,5 +422,14 @@
   "mcpName": "Name",
   "mcpAddTest": "Add and test automatically",
   "mcpOk": "Connected! Tools found:",
-  "mcpFailed": "Could not connect."
+  "mcpFailed": "Could not connect.",
+  "selfTestTitle": "Test my own system",
+  "selfTestIntro": "Safe checks only, for a system you own or may test: public security headers, cookies and redirects, plus an OWASP checklist. No attacks, no payloads, nothing against third parties.",
+  "selfTestDomain": "Your domain (example.com)",
+  "selfTestOwn": "This system is mine, or I have written permission to test it",
+  "selfTestRun": "Run safe checks",
+  "selfTestGate": "Type your domain and confirm ownership first.",
+  "selfTestHeadersOk": "Public headers look good. That does not prove the system is safe.",
+  "selfTestChecklist": "OWASP checklist to review with your team: access control, authentication+MFA, injection defenses (parameterized queries), XSS output encoding, secure cookies (HttpOnly/Secure/SameSite), CORS restricted, TLS/HSTS, rate limiting, dependencies updated, logs/audit, backups tested. Fix each ✗ above first.",
+  "selfTestFailed": "Check failed."
 }

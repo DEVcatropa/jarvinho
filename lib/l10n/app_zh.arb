@@ -240,5 +240,14 @@
   "mcpName": "名称",
   "mcpAddTest": "添加并测试",
   "mcpOk": "已连接！工具：",
-  "mcpFailed": "无法连接。"
+  "mcpFailed": "无法连接。",
+  "selfTestTitle": "测试我的系统",
+  "selfTestIntro": "仅安全检查你自己的系统。",
+  "selfTestDomain": "你的域名",
+  "selfTestOwn": "这是我的系统或我有许可",
+  "selfTestRun": "运行检查",
+  "selfTestGate": "请填写域名并确认。",
+  "selfTestHeadersOk": "公开标头良好。",
+  "selfTestChecklist": "OWASP 清单。",
+  "selfTestFailed": "检查失败。"
 }
