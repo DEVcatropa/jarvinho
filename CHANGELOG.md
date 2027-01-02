@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+Backlog P2 devtools, consolidated (#26, #29-#35; supersedes the
+overlapping #86/#87 branches):
+
+- Hierarchical planning (#26): task DAG with parent goals and
+  dependencies, topological execution, dependents of a failed step
+  blocked (never executed), cycle/duplicate/unknown ids refused; the
+  supervised task runner plan accepts `[id=x depends=y]` suffixes.
+  Dynamic-specialist routing (#28) is intentionally not duplicated
+  here; it stays with the cognition work.
+- Smart Git (#29): deterministic diff analysis for GitHub PRs
+  (summary, risks, suggested commit, conflict markers, mergeable
+  verdict, overlapping-hunk detection, fed into the PR summary
+  prompt) plus local read-only analysis of allowlisted
+  `git status --porcelain` / `git diff` output. Suggestions only:
+  nothing stages, commits or merges.
+- Automatic rollback (#30): pre-patch snapshots with selective
+  restore — only files still holding exactly what the patch wrote
+  are reverted; a user's pre-existing or later change is never
+  touched. Deleting a file the patch itself created requires
+  `Operation.delete` (or explicit consent naming the deletion):
+  default-deny, so write + execute alone never delete.
+- Dependency analysis (#31): pubspec constraint parsing and
+  fixed-version reachability added to the Sentinel-based report;
+  a fix outside the current constraint is called out with the
+  widen-the-constraint action instead of a blind upgrade.
+- Targeted tests (#32): selection by direct and transitive imports,
+  name mirror and feature area, with reasons; full-suite fallback
+  for core/config/unknown changes; final gate always the complete
+  suite (`tool/select_tests.dart`).
+- Bug-fix flow (#33): reproduce with a regression test, probable
+  cause, structured patch applied only after exact-diff approval,
+  regression + targeted verification, selective rollback on
+  failure; refuses to start without a regression test command and
+  without write + execute authorization.
+- Architecture analysis (#34): local metrics (size, branching
+  complexity, fan-in/fan-out coupling, duplicated blocks, import
+  cycles, core->feature layering) and refactor candidates
+  (`tool/architecture_report.dart`, `docs/ARCHITECTURE.md`).
+- Docs/API sync (#35): check flags new/changed public API without a
+  doc comment and removed public API without a changelog mention
+  (`tool/check_api_docs.dart`), plus a reviewable documentation
+  draft for flagged declarations. The CI workflow wiring still
+  needs a human push (the integration cannot write workflows).
+- Dev tools screen: read-only smart-Git, targeted-test,
+  dependency, architecture and documentation analyses over a
+  workspace folder, behind explicit taps; nothing is committed,
+  upgraded or edited from it.
+
 Backlog batch C (#31, #39, #41, #42, #43):
 
 - Dependency analysis (#31), reusing Sentinel instead of duplicating it:

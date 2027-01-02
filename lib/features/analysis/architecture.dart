@@ -64,6 +64,7 @@ class ArchitectureReport {
     required this.files,
     required this.candidates,
     required this.duplicatedBlocks,
+    this.cycles = const [],
   });
 
   /// Per-file metrics, largest code size first.
@@ -76,6 +77,10 @@ class ArchitectureReport {
   /// as `pathA <-> pathB (N shared blocks)` lines.
   final List<String> duplicatedBlocks;
 
+  /// Import cycles, each a path chain ending where it started
+  /// (ported from the devtools branch).
+  final List<List<String>> cycles;
+
   /// Total code lines analyzed.
   int get totalCodeLines => files.fold(0, (a, f) => a + f.codeLines);
 
@@ -85,7 +90,8 @@ class ArchitectureReport {
       ..writeln(
         '${files.length} files, $totalCodeLines code lines, '
         '${candidates.length} refactor candidate(s), '
-        '${duplicatedBlocks.length} duplicated block pair(s).\n',
+        '${duplicatedBlocks.length} duplicated block pair(s), '
+        '${cycles.length} import cycle(s).\n',
       )
       ..writeln('| File | Code lines | Complexity | Fan-in | Fan-out |')
       ..writeln('|---|---:|---:|---:|---:|');
@@ -105,6 +111,12 @@ class ArchitectureReport {
       b.writeln('\n## Duplication\n');
       for (final d in duplicatedBlocks) {
         b.writeln('- $d');
+      }
+    }
+    if (cycles.isNotEmpty) {
+      b.writeln('\n## Import cycles\n');
+      for (final c in cycles) {
+        b.writeln('- ${c.join(' -> ')}');
       }
     }
     return b.toString();
@@ -275,9 +287,76 @@ ArchitectureReport analyzeArchitecture(
   for (final e in pairCounts.entries) {
     candidates.add(RefactorCandidate(e.key, 'duplicated code blocks', e.value));
   }
+
+  // Layering (ported from the devtools branch): core must not depend
+  // on features. Cross-feature imports are this codebase's norm and
+  // are not flagged here.
+  for (final e in imports.entries) {
+    if (!e.key.startsWith('lib/core/')) continue;
+    for (final target in e.value) {
+      if (target.startsWith('lib/features/')) {
+        candidates.add(
+          RefactorCandidate(
+            e.key,
+            'layering: core imports feature file $target; core must '
+            'stay feature-independent',
+            2,
+          ),
+        );
+      }
+    }
+  }
+
+  final cycles = _findCycles({
+    for (final e in imports.entries)
+      e.key: e.value.where(sources.containsKey).toList()..sort(),
+  });
+  for (final cycle in cycles) {
+    candidates.add(
+      RefactorCandidate(
+        cycle.join(' -> '),
+        'import cycle of ${cycle.length - 1} files: break it by '
+        'moving the shared piece down a layer',
+        3,
+      ),
+    );
+  }
   return ArchitectureReport(
     files: files,
     candidates: candidates,
     duplicatedBlocks: duplicated,
+    cycles: cycles,
   );
+}
+
+/// Import cycles via DFS (bounded, deduplicated by member set).
+List<List<String>> _findCycles(Map<String, List<String>> imports) {
+  final cycles = <List<String>>[];
+  final seenKeys = <String>{};
+  final state = <String, int>{}; // 1 = in stack, 2 = done
+  final stack = <String>[];
+
+  void visit(String node) {
+    state[node] = 1;
+    stack.add(node);
+    for (final next in imports[node] ?? const <String>[]) {
+      if (cycles.length >= 20) return;
+      if (state[next] == 1) {
+        final start = stack.indexOf(next);
+        final cycle = [...stack.sublist(start), next];
+        final key = (cycle.toSet().toList()..sort()).join('|');
+        if (seenKeys.add(key)) cycles.add(cycle);
+      } else if (state[next] == null) {
+        visit(next);
+      }
+    }
+    stack.removeLast();
+    state[node] = 2;
+  }
+
+  for (final node in imports.keys) {
+    if (state[node] == null) visit(node);
+    if (cycles.length >= 20) break;
+  }
+  return cycles;
 }
