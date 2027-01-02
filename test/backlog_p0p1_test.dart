@@ -364,8 +364,10 @@ void main() {
         maxCalls: 3,
       );
       final results = await Future.wait([
-        orch.run('task one', language: 'English'),
-        orch.run('task two', language: 'English'),
+        // Code tasks route standard (#28): specialist + verifier,
+        // 2 calls each, inside the per-run budget of 3.
+        orch.run('implemente código um', language: 'English'),
+        orch.run('implemente código dois', language: 'English'),
       ]);
       expect(results.every((r) => r.verified), isTrue);
       expect(provider.i, 0); // unused, isolation is in the budget

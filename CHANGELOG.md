@@ -61,6 +61,39 @@ Backlog P2 batch A (#23, #24, #25, #27, #36, #37, #38, #40):
   (completed without intervention, failures, claimed-complete-without-
   evidence, calibration) over self-evaluation records.
 
+Backlog P2 batch B (#26, #28, #29, #30, #32, #33, #34, #35):
+
+- Hierarchical planning: task DAG with parent goals and dependencies,
+  topological execution, dependents of a failed step blocked (never
+  executed), cycle/duplicate/unknown ids refused; the supervised task
+  runner plan accepts `[id=x depends=y]` suffixes.
+- Dynamic specialists: complexity routing with auditable signals —
+  simple tasks use one specialist call (honestly unverified), standard
+  tasks add the verifier, complex tasks get coordinator + specialist +
+  verifier with fix rounds.
+- Smart Git: deterministic diff analysis (summary, risks, suggested
+  commit), conflict markers, GitHub mergeable verdict and overlapping-
+  hunk detection between diffs, fed into the PR summary prompt.
+- Automatic rollback: pre-patch snapshots with selective restore —
+  only files still holding exactly what the patch wrote are reverted;
+  a user's pre-existing or later change is never touched. Runs
+  automatically when a test step fails after applied patches.
+- Targeted tests: selection by imports/name mirror/feature area with
+  reasons, full-suite fallback for core/config/unknown changes, final
+  gate always the complete suite (`tool/select_tests.dart`).
+- Bug-fix flow: reproduce with a regression test, probable cause,
+  structured patch applied only after exact-diff approval, regression
+  + targeted verification, selective rollback on failure; refuses to
+  start without a regression test command.
+- Architecture analysis: local metrics (size, branching complexity,
+  fan-in/fan-out coupling, duplicated blocks) and refactor candidates
+  (`tool/architecture_report.dart`, `docs/ARCHITECTURE.md`).
+- Docs/API sync: `tool/check_api_docs.dart` flags new/changed public
+  API without a doc comment and removed public API without a changelog
+  mention. Wiring it into `.github/workflows/ci.yml` is still pending:
+  the GitHub App integration cannot edit workflow files (403), so that
+  step needs the repository owner (diff documented in the PR).
+
 Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
 
 - Replay protection: persisted, hashed idempotency-key registry; the same
