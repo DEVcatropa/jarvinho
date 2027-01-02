@@ -532,8 +532,16 @@ void main() {
             claimedComplete: true,
             confidence: 0.8,
           );
-      final first = await runAutonomyBenchmark(standardAutonomyCases, runner);
-      final second = await runAutonomyBenchmark(standardAutonomyCases, runner);
+      final first = await runAutonomyBenchmark(
+        standardAutonomyCases,
+        runner,
+        maxAttempts: 100,
+      );
+      final second = await runAutonomyBenchmark(
+        standardAutonomyCases,
+        runner,
+        maxAttempts: 100,
+      );
       expect(first.score.toJson(), second.score.toJson());
       expect(first.score.total, standardAutonomyCases.length);
       expect(first.score.claimedWithoutEvidence, 1);

@@ -4,6 +4,8 @@ import '../../app_controller.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../evaluation/self_evaluation.dart';
+import '../tasks/task_phase_banner.dart';
+import '../tasks/task_ui_state.dart';
 import 'orchestrator.dart';
 
 /// Robot team: coordinator plans, specialist executes, verifier checks.
@@ -20,8 +22,44 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
   final _budget = TextEditingController();
   String? _budgetAlert;
   bool _busy = false;
+  final _uiState = TaskUiStateMachine();
   OrchestratedResult? _result;
   String? _error;
+
+  bool get _pt => Localizations.localeOf(context).languageCode == 'pt';
+  String _s(String en, String pt) => _pt ? pt : en;
+
+  /// Pre-call authorization (#41): shown BEFORE an over-budget call
+  /// starts, with the projection. Unknown pricing is said out loud.
+  Future<bool> _authorizeOverBudget(CostProjection projection) async {
+    if (!mounted) return false;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(
+          _s('Cost budget would be exceeded', 'Orçamento seria excedido'),
+        ),
+        content: SingleChildScrollView(
+          child: Text(
+            '${projection.describe()}\n\n'
+            '${_s('Start this call anyway?', 'Iniciar esta chamada mesmo assim?')}',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(_s('Stop', 'Parar')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(_s('Continue', 'Continuar')),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
 
   Future<void> _run() async {
     final t = AppLocalizations.of(context);
@@ -32,6 +70,8 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       _error = null;
       _result = null;
       _budgetAlert = null;
+      _uiState.reset();
+      _uiState.transition(TaskUiPhase.planning);
     });
     final langName = widget.app.languageName(context);
     final langTag = widget.app.languageTag(context);
@@ -52,9 +92,26 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
         onBudgetAlert: (alert) {
           if (mounted) setState(() => _budgetAlert = alert);
         },
+        authorizeOverBudget: _authorizeOverBudget,
       );
       final sw = Stopwatch()..start();
-      final result = await orchestrator.run(task, language: langName);
+      final result = await orchestrator.run(
+        task,
+        language: langName,
+        onPhase: (phase) {
+          if (mounted) {
+            setState(() {
+              // completed needs evidence; the verifier verdict is it.
+              _uiState.transition(
+                phase,
+                evidence: phase == TaskUiPhase.completed
+                    ? 'verifier approved'
+                    : null,
+              );
+            });
+          }
+        },
+      );
       await SelfEvaluation(widget.app.store.prefs).record(
         EvaluationRecord(
           feature: 'orchestrator',
@@ -74,7 +131,12 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
         rate: widget.app.settings.speechSpeed.rate,
       );
     } on LlmException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) {
+        setState(() {
+          _error = e.message;
+          _uiState.transition(TaskUiPhase.failed);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -123,11 +185,13 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
             label: Text(t.orchestratorRun),
             onPressed: _busy ? null : _run,
           ),
-          if (_busy)
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: LinearProgressIndicator(),
+          if (_busy || _uiState.phase.isTerminal) ...[
+            const SizedBox(height: 12),
+            TaskPhaseBanner(
+              phase: _uiState.phase,
+              detail: r?.costReport.describe(),
             ),
+          ],
           if (_budgetAlert != null)
             _card('Budget', Icons.warning_amber, _budgetAlert!),
           if (_error != null)

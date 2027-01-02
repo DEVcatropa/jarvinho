@@ -4,6 +4,7 @@ import '../../app_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'process_executor.dart';
 import 'task_recovery.dart';
+import 'task_phase_banner.dart';
 import 'task_runner.dart';
 import 'task_ui_state.dart';
 
@@ -176,27 +177,16 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                _uiState.phase == TaskUiPhase.completed
-                    ? Icons.check_circle_outline
-                    : _uiState.phase.isActive
-                    ? Icons.hourglass_top
-                    : Icons.info_outline,
-              ),
-              title: Text(_uiState.phase.label(pt: _pt)),
-              subtitle: Text(
-                [
-                  if (_cancelRequested && _busy)
-                    _s(
-                      'Cancellation requested — waiting for the runner to stop.',
-                      'Cancelamento solicitado — aguardando o executor parar.',
-                    ),
-                  if (_uiState.evidence != null) _uiState.evidence!,
-                ].join('\n'),
-              ),
-            ),
+          TaskPhaseBanner(
+            phase: _uiState.phase,
+            detail: [
+              if (_cancelRequested && _busy)
+                _s(
+                  'Cancellation requested — waiting for the runner to stop.',
+                  'Cancelamento solicitado — aguardando o executor parar.',
+                ),
+              if (_uiState.evidence != null) _uiState.evidence!,
+            ].join('\n'),
           ),
           if (_resumable != null) ...[
             const SizedBox(height: 12),

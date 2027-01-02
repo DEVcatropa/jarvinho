@@ -6,6 +6,7 @@ import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../mcp/firecrawl_research.dart' show ResearchSource, formatSources;
 import '../tasks/task_runner.dart' show VerificationState;
+import '../tasks/task_ui_state.dart' show TaskUiPhase;
 import 'claim_check.dart';
 import 'failure_memory.dart';
 
@@ -112,6 +113,17 @@ const skillProfiles = <String, Map<TaskSkill, double>>{
     TaskSkill.explain: .6,
     TaskSkill.test: .55,
     TaskSkill.general: .6,
+  },
+  // DeepSeek is a first-class hosted provider (guided setup puts it
+  // first); without a profile it scored the 0.5 unknown default and was
+  // never picked as specialist however cheap/capable (backlog #42).
+  'deepseek': {
+    TaskSkill.code: .85,
+    TaskSkill.review: .8,
+    TaskSkill.security: .8,
+    TaskSkill.explain: .85,
+    TaskSkill.test: .8,
+    TaskSkill.general: .85,
   },
   'compatible': {
     TaskSkill.code: .7,
@@ -336,6 +348,67 @@ class CallRecord {
 
 enum BudgetStatus { noBudget, ok, warning, exceeded }
 
+/// Pre-call cost projection (backlog #41): what the NEXT call is
+/// estimated to add, computed BEFORE spending. The reply is assumed
+/// about as long as the prompt — an assumption, labelled as such
+/// wherever shown. [projectedCost] is null when the provider's
+/// pricing is not configured: unknown, never invented.
+class CostProjection {
+  const CostProjection({
+    required this.provider,
+    required this.role,
+    required this.promptTokens,
+    required this.projectedTokens,
+    required this.projectedCost,
+    required this.usedTokens,
+    required this.usedCost,
+    required this.budgetTokens,
+    required this.budgetCost,
+    required this.currency,
+  });
+  final String provider;
+  final String role;
+  final int promptTokens;
+
+  /// Prompt + assumed reply of similar length.
+  final int projectedTokens;
+  final double? projectedCost;
+  final int usedTokens;
+
+  /// Null when any earlier call's pricing was unknown.
+  final double? usedCost;
+  final int? budgetTokens;
+  final double? budgetCost;
+  final String currency;
+
+  bool get costUnknown => projectedCost == null || usedCost == null;
+
+  /// True when starting this call would cross a configured budget —
+  /// or when a cost budget is configured but the cost cannot be
+  /// known (unknown pricing must not silently pass a money cap).
+  bool get wouldExceed {
+    if (budgetTokens != null &&
+        budgetTokens! > 0 &&
+        usedTokens + projectedTokens > budgetTokens!) {
+      return true;
+    }
+    if (budgetCost != null && budgetCost! > 0) {
+      if (costUnknown) return true;
+      if (usedCost! + projectedCost! > budgetCost!) return true;
+    }
+    return false;
+  }
+
+  String describe() =>
+      'Next call ($role via $provider): ~$projectedTokens estimated '
+      'tokens (prompt ~$promptTokens + assumed similar reply), '
+      'projected cost: ${projectedCost == null ? 'unknown (pricing not configured)' : '${projectedCost!.toStringAsFixed(4)} $currency'}. '
+      'Used so far: $usedTokens estimated tokens'
+      '${usedCost == null ? ', cost unknown' : ', cost ${usedCost!.toStringAsFixed(4)} $currency'}'
+      '${budgetTokens == null ? '' : '; token budget: $budgetTokens'}'
+      '${budgetCost == null ? '' : '; cost budget: ${budgetCost!.toStringAsFixed(4)} $currency'}.';
+}
+
 /// Backlog #41: per-task cost report — calls, estimated tokens,
 /// latency and cost (when pricing is known), plus budget alert state.
 class TaskCostReport {
@@ -545,6 +618,7 @@ class AgentOrchestrator {
     this.budgetCost,
     this.budgetAlertThreshold = 0.8,
     this.onBudgetAlert,
+    this.authorizeOverBudget,
     this.costWeight = 1.0,
     FailureMemory? failureMemory,
   }) : providers = Map.unmodifiable(providers),
@@ -579,6 +653,12 @@ class AgentOrchestrator {
   final double? budgetCost;
   final double budgetAlertThreshold;
   final void Function(String alert)? onBudgetAlert;
+
+  /// Asked BEFORE a call whose projection would cross the configured
+  /// budget (#41). Return true to spend anyway. Null = never spend
+  /// past the budget: the call is refused before it starts. Each
+  /// over-budget call asks separately; one approval is not a blanket.
+  final Future<bool> Function(CostProjection projection)? authorizeOverBudget;
 
   /// How strongly measured cost counts against skill/quality in routing
   /// and fallback order (#42). 0 = quality only.
@@ -690,6 +770,8 @@ class AgentOrchestrator {
     required List<CallRecord> ledger,
     required Set<BudgetStatus> alerted,
     Set<String> exclude = const {},
+    void Function(TaskUiPhase phase)? onPhase,
+    TaskUiPhase phase = TaskUiPhase.executing,
   }) async {
     // Provider failover (#42): preferred first, then the rest ranked by
     // measured cost + quality + availability — not insertion order and
@@ -706,13 +788,43 @@ class AgentOrchestrator {
     ];
     Object? last;
     for (final name in order) {
-      // Cost budget (#41): once exceeded, start no further paid call.
+      // Pre-call projection (#41): check the budget BEFORE spending,
+      // not after. A call that would cross it needs explicit
+      // authorization; without one it never starts.
       final before = _report(ledger);
-      if (before.budgetStatus == BudgetStatus.exceeded) {
+      final promptTokens = estimateTokens(prompt);
+      final projectedTokens = promptTokens * 2;
+      final projection = CostProjection(
+        provider: name,
+        role: role,
+        promptTokens: promptTokens,
+        projectedTokens: projectedTokens,
+        projectedCost: pricing[name] == null
+            ? null
+            : projectedTokens * pricing[name]!.pricePer1kTokens / 1000,
+        usedTokens: before.totalEstimatedTokens,
+        usedCost: before.totalEstimatedCost,
+        budgetTokens: budgetTokens,
+        budgetCost: budgetCost,
+        currency: before.currency,
+      );
+      if (projection.wouldExceed) {
+        final alert = 'Budget would be exceeded: ${projection.describe()}';
         if (alerted.add(BudgetStatus.exceeded)) {
-          onBudgetAlert?.call(before.budgetAlert!);
+          onBudgetAlert?.call(alert);
         }
-        throw LlmException(before.budgetAlert!);
+        final authorize = authorizeOverBudget;
+        if (authorize == null) throw LlmException(alert);
+        onPhase?.call(TaskUiPhase.awaitingAuthorization);
+        final approved = await authorize(projection);
+        onPhase?.call(phase);
+        if (!approved) {
+          throw LlmException(
+            'Over-budget call not authorized. ${projection.describe()}',
+          );
+        }
+        // Approved for THIS call only; the next over-budget call
+        // asks again (alerted stays set so the alert fires once).
       }
       // Budget belongs to this execution only (isolation, backlog #18):
       // concurrent runs never consume each other's calls.
@@ -787,6 +899,28 @@ class AgentOrchestrator {
     required String language,
     ExecutionContext? context,
     List<ResearchSource> sources = const [],
+    void Function(TaskUiPhase phase)? onPhase,
+  }) async {
+    try {
+      return await _run(
+        task,
+        language: language,
+        context: context,
+        sources: sources,
+        onPhase: onPhase,
+      );
+    } catch (_) {
+      onPhase?.call(TaskUiPhase.failed);
+      rethrow;
+    }
+  }
+
+  Future<OrchestratedResult> _run(
+    String task, {
+    required String language,
+    ExecutionContext? context,
+    List<ResearchSource> sources = const [],
+    void Function(TaskUiPhase phase)? onPhase,
   }) async {
     final budget = CallBudget(
       context == null
@@ -809,6 +943,7 @@ class AgentOrchestrator {
         ? ''
         : '\nSources (cite factual claims as [n], invent nothing):\n'
               '${formatSources(sources)}';
+    onPhase?.call(TaskUiPhase.planning);
     var plan = (await _ask(
       coordinator,
       skill,
@@ -817,7 +952,10 @@ class AgentOrchestrator {
       role: 'coordinator',
       ledger: ledger,
       alerted: alerted,
+      onPhase: onPhase,
+      phase: TaskUiPhase.planning,
     )).text;
+    onPhase?.call(TaskUiPhase.executing);
     var specialistReply = await _ask(
       specialist,
       skill,
@@ -826,6 +964,7 @@ class AgentOrchestrator {
       role: 'specialist',
       ledger: ledger,
       alerted: alerted,
+      onPhase: onPhase,
     );
     var answer = specialistReply.text;
     // Provider that actually executed last (failover-aware, #38).
@@ -856,6 +995,7 @@ class AgentOrchestrator {
 
     while (attempt < maxAttempts) {
       attempt++;
+      onPhase?.call(TaskUiPhase.verifying);
       // Self-critique (#23) and claim/source check (#24) run locally
       // first: a contradictory or (when sources exist) unsupported
       // answer is rejected even if a verifier model would wave it
@@ -904,6 +1044,8 @@ class AgentOrchestrator {
           ledger: ledger,
           alerted: alerted,
           exclude: {executor},
+          onPhase: onPhase,
+          phase: TaskUiPhase.verifying,
         );
         verification = reply.text;
         verifierUsed = reply.provider;
@@ -918,6 +1060,7 @@ class AgentOrchestrator {
       // always terminates and reports instead of cycling.
       if (replansUsed < maxReplans) {
         replansUsed++;
+        onPhase?.call(TaskUiPhase.planning);
         plan = (await _ask(
           coordinator,
           skill,
@@ -929,9 +1072,12 @@ class AgentOrchestrator {
           role: 'coordinator',
           ledger: ledger,
           alerted: alerted,
+          onPhase: onPhase,
+          phase: TaskUiPhase.planning,
         )).text;
       }
       final failedAnswer = answer;
+      onPhase?.call(TaskUiPhase.correcting);
       specialistReply = await _ask(
         specialist,
         skill,
@@ -945,6 +1091,8 @@ class AgentOrchestrator {
         role: 'fixer',
         ledger: ledger,
         alerted: alerted,
+        onPhase: onPhase,
+        phase: TaskUiPhase.correcting,
       );
       answer = specialistReply.text;
       executor = specialistReply.provider;
@@ -994,6 +1142,9 @@ class AgentOrchestrator {
       totalClaims: claims.length,
       sourceCount: sources.length,
       attempts: attempt,
+    );
+    onPhase?.call(
+      verdict.ok ? TaskUiPhase.completed : TaskUiPhase.completedUnverified,
     );
     return OrchestratedResult(
       skill,
