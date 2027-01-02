@@ -18,6 +18,8 @@ class OrchestratorScreen extends StatefulWidget {
 
 class _OrchestratorScreenState extends State<OrchestratorScreen> {
   final _task = TextEditingController();
+  final _budget = TextEditingController();
+  String? _budgetAlert;
   bool _busy = false;
   OrchestratedResult? _result;
   String? _error;
@@ -30,6 +32,7 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       _busy = true;
       _error = null;
       _result = null;
+      _budgetAlert = null;
     });
     final langName = widget.app.languageName(context);
     final langTag = widget.app.languageTag(context);
@@ -38,11 +41,20 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
         demoReply: t.demoReply,
       );
       if (providers.isEmpty) throw LlmException(t.noProviderConfigured);
+      // Optional per-task token budget (#41): alert at 80%, stop
+      // starting new calls once exceeded. Empty = report only.
+      final budgetTokens = int.tryParse(_budget.text.trim());
       final orchestrator = AgentOrchestrator(
         providers,
         LearningStats(widget.app.store.prefs),
         dynamicTeam: true,
         failureMemory: FailureMemory(MemoryStore(widget.app.store.prefs)),
+        budgetTokens: (budgetTokens != null && budgetTokens > 0)
+            ? budgetTokens
+            : null,
+        onBudgetAlert: (alert) {
+          if (mounted) setState(() => _budgetAlert = alert);
+        },
       );
       final sw = Stopwatch()..start();
       final result = await orchestrator.run(task, language: langName);
@@ -99,6 +111,15 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
             maxLines: 5,
           ),
           const SizedBox(height: 12),
+          TextField(
+            controller: _budget,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Optional token budget for this task (alert at 80%)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
           FilledButton.icon(
             icon: const Icon(Icons.smart_toy_outlined),
             label: Text(t.orchestratorRun),
@@ -109,6 +130,8 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
               padding: EdgeInsets.all(12),
               child: LinearProgressIndicator(),
             ),
+          if (_budgetAlert != null)
+            _card('Budget', Icons.warning_amber, _budgetAlert!),
           if (_error != null)
             _card(t.orchestrator, Icons.error_outline, _error!),
           if (r != null) ...[
@@ -132,6 +155,11 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
                 for (final c in r.unverifiedClaims) '⚠ $c',
                 if (r.requiresApproval) '⚠ ${r.operation.name}',
               ].join('\n'),
+            ),
+            _card(
+              'Cost report',
+              Icons.receipt_long_outlined,
+              r.costReport.describe(),
             ),
           ],
         ],

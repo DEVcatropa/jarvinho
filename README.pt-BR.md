@@ -20,9 +20,24 @@ ou "explica esse código em palavras simples" — e ouça a resposta.
 **Traga sua própria IA:** o Jarvinho não tem servidor nem conta; suas
 chaves de API ficam só no seu aparelho.
 
+Ao abrir, um menu inicial mostra tudo o que ele faz, um toque cada:
+conversa, código em palavras simples, GitHub, comparar modelos,
+biblioteca de prompts, entrevista, fotografar código, equipe de
+robôs, Laboratório de Defesa, guia para iniciantes, configurar uma
+IA, conectores MCP, **Task execution** e **Sentinel**. Versão atual:
+**v0.6.0** (Sentinel + execução real verificada); as proteções
+P0/P1 do backlog abaixo já estão na `main` para a próxima versão.
+Um [robô de documentação](docs/DOCS_ROBOT.md) atualiza esta página
+e os prints conforme os recursos entram.
+
 <p align="center">
-  <img src="docs/screenshots/demo.svg" width="260" alt="Demonstração: conversa, configurações, painel do GitHub e conversa em japonês">
+  <img src="docs/screenshots/home-menu.svg" width="340" alt="Print do menu inicial: todos os recursos a um toque, incluindo Task execution e Sentinel">
+  <img src="docs/screenshots/demo.svg" width="220" alt="Demonstração: conversa, configurações, painel do GitHub e conversa em japonês">
 </p>
+
+<sub>Print do menu renderizado a partir dos rótulos/ordem atuais do
+app (`python3 tool/generate_previews.py`); a demonstração alterna
+capturas reais.</sub>
 
 > 🚧 Em estágio inicial, em desenvolvimento ativo. Contribuições são
 > muito bem-vindas — veja [Contribuir](#contribuir) e as
@@ -59,7 +74,6 @@ local pelo **[Ollama](https://ollama.com)** funcionam sem chave
 nenhuma. Guia completo em linguagem simples:
 [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
-- 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, qualquer
 - 🔌 **DeepSeek** (sugerido primeiro no assistente de configuração:
   barato, com créditos grátis ao criar a conta — continua sendo sua
   própria chave, colada uma vez), **Anthropic (Claude)**, **OpenAI**,
@@ -92,6 +106,39 @@ nenhuma. Guia completo em linguagem simples:
   segurança, mais os seus prompts salvos.
 - 🎤 **Treino de entrevista:** escolha tema e nível, responda por texto
   ou voz, receba correção e nota a cada resposta e um resumo no fim.
+- 🧑‍💻 **Muitas linguagens de programação:** detecta e explica código
+  moderno e bancário/empresarial — Python, Java, JavaScript/TypeScript,
+  COBOL (incl. CICS), C/C++/C#, Go, Rust, PHP, Ruby, Kotlin, Swift,
+  Dart, SQL, PL/I, RPG/ILE, ABAP, JCL, DB2 e mais — com tradução/
+  modernização em palavras simples e glossário bancário.
+- 🧠 **Memória local:** o Jarvinho lembra preferências, projetos e
+  notas técnicas só no aparelho, busca o que é relevante e substitui
+  fatos contraditos em vez de acumular.
+- 🌐 **Tradutor em tempo real** (voz/texto, modo conversa) e
+  **calculadora segura** (voz/texto, explicação passo a passo em
+  palavras simples, sem `eval`).
+- 🔄 **Checagem gratuita de atualização:** o Jarvinho consulta as
+  Releases do GitHub e oferece a versão nova; o SHA-256 do APK é
+  conferido contra o `.sha256` publicado antes de qualquer instalação
+  ([docs/SAFE_UPDATES.md](docs/SAFE_UPDATES.md)).
+
+### Conectores MCP
+
+- 🔌 **Loop de ferramentas MCP na conversa:** o modelo pode chamar
+  ferramentas de servidores MCP que **você** ativar — permissão por
+  ferramenta, resultados tratados como dados não confiáveis que nunca
+  autorizam uma ação, limites de tamanho/tempo.
+- 🔎 **Preset Firecrawl:** pesquisa na internet dentro do Jarvinho com
+  fontes/links numerados; resultados úteis salvos na memória local;
+  limites de domínio e de chamadas por dia, sua chave só como token
+  Bearer, nunca em URL.
+- 🛡️ **Presets de segurança:** checagem de golpes/phishing do
+  Malwarebytes (direta, sem chave), remoção de dados do PrivacyHawk
+  (precisa do seu token OAuth do PrivacyHawk — ainda sem janela de
+  login OAuth no app) e modelos de ponte para Daybreak e Codex
+  Security (rodam como servidores stdio locais, então precisam da sua
+  ponte HTTP; stdio não roda no celular).
+  Detalhes: [docs/SECURITY_MCP.md](docs/SECURITY_MCP.md).
 
 ### Para iniciantes
 
@@ -131,6 +178,37 @@ nenhuma. Guia completo em linguagem simples:
   para a internet, OAuth2/OIDC com MFA, aceite de uso e auditoria, só
   dados sintéticos.
 
+- 🛡️ **Sentinel (guardião da cadeia de suprimentos):** inventaria as
+  dependências dos lockfiles comuns, exporta SBOM (CycloneDX/SPDX),
+  consulta OSV, CISA KEV e ENISA EUVD, sinaliza pacotes maliciosos/
+  typosquatting/abandonados e prioriza pelo risco real — explorado
+  conhecido e código realmente em uso primeiro ("18 conhecidos, 3
+  afetam código em uso, 1 explorado conhecido"). Propõe correções
+  comprovadas com evidência e plano de rechecagem, mas **nunca aplica
+  nada sem sua autorização explícita**. O conhecimento vem só de
+  fontes oficiais verificadas, registradas com fonte/data/versão;
+  conteúdo externo é dado e nunca muda instruções nem permissões.
+  [docs/SENTINEL.md](docs/SENTINEL.md) ·
+  [docs/SENTINEL_KNOWLEDGE.md](docs/SENTINEL_KNOWLEDGE.md)
+- ✅ **Task execution (execução verificada e supervisionada):** planeja,
+  lê arquivos reais dentro de um workspace confinado e só muda código
+  por patch estruturado que você aprova a partir de um diff real —
+  revalidado por conteúdo exato antes de escrever e conferido por
+  hash depois. Cancelar/timeout mata o processo de verdade. Toda
+  execução termina em estado explícito (aprovado / rejeitado / não
+  executado / timeout / inconclusivo) baseado em evidência, nunca na
+  palavra do modelo.
+- 🔐 **Permissões negadas por padrão** por operação
+  (ler/escrever/apagar/executar/rede — uma concessão nunca implica
+  outra), confinamento contra symlink/path traversal, lista de
+  variáveis de ambiente permitidas para segredos do host nunca
+  vazarem para comandos, **proteção contra replay** (a mesma operação
+  sensível pedida duas vezes é recusada, mesmo após reiniciar),
+  **auditoria de permissões** com revogar/restaurar em um toque,
+  **recuperação** de tarefa interrompida que nunca reexecuta passos
+  verificados nem restaura permissões, isolamento por tarefa e um
+  [modelo de ameaças](docs/THREAT_MODEL.md) escrito.
+
 ### Idiomas e privacidade
 
 - 🌍 Seis idiomas embutidos (English, Português (Brasil), Español,
@@ -167,15 +245,11 @@ nenhuma. Guia completo em linguagem simples:
 
 ## Primeiros passos
 
-Fale ou toque **"quero configurar uma IA"**: o assistente guiado
-detecta um modelo local do Ollama, oferece o modo demo na hora, ou
-abre a página de chaves do provedor para você colar sua chave do
-Claude/OpenAI/Gemini uma vez — o Jarvinho testa, salva no seu
-aparelho e seleciona o modelo. Para o Ollama, informe o endereço do
-seu computador, por exemplo `http://192.168.0.10:11434`. (Na versão
-web, o Ollama precisa permitir a origem da página pelo
-`OLLAMA_ORIGINS`.) Detalhes: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
-Abra o assistente de configuração (ou **Configurações**): o DeepSeek
+Fale ou toque **"quero configurar uma IA"** (ou abra
+**Configurações**): o assistente guiado detecta um modelo local do
+Ollama, oferece o modo demo na hora, ou abre a página de chaves do
+provedor para você colar sua chave uma vez — o Jarvinho testa, salva
+no seu aparelho e seleciona o modelo. O DeepSeek
 é sugerido primeiro porque é barato e dá créditos grátis ao criar a
 conta, então você começa sem caçar chave — crie a sua em
 [platform.deepseek.com](https://platform.deepseek.com/api_keys) e cole
@@ -234,8 +308,17 @@ problemas de segurança de forma privada, como descrito no
 - [x] Comandos de voz ligados a todos os recursos
 - [x] Guia para iniciantes, código em palavras simples, guia do Windows
 - [x] Aba Laboratório de Defesa e arquitetura defensiva de laboratório
+- [x] Conectores MCP + loop de ferramentas, pesquisa Firecrawl, presets de segurança
+- [x] Linguagens (modernas + bancárias), memória local, tradutor, calculadora
+- [x] Sentinel guardião da cadeia de suprimentos + Knowledge Engine (v0.6.0)
+- [x] Execução verificada de tarefas, permissões negadas por padrão (v0.6.0)
+- [x] Backlog P0/P1: proteção contra replay, auditoria de permissões,
+  recuperação, isolamento, updates seguros, modelo de ameaças (na
+  `main`, próxima versão)
+- [ ] Backlog P2/P3: autonomia/planejamento, desempenho, custo, UX
 - [ ] Notificações de build que falhou
-- [ ] "Modo PC": rodar comandos permitidos (testes, logs) no seu computador
+- [ ] Companion no PC: rodar comandos permitidos no seu computador sob
+  permissões do desktop (o Android continua sendo controle/aprovação)
 - [ ] Plugins da comunidade (Jira, Vercel, Sentry…)
 
 ## Licença

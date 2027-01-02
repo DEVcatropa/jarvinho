@@ -213,7 +213,7 @@ Reverter alteração quando verificação falhar, respeitando mudanças preexist
   prévia do usuário não é tocado.
 - **Implementação:** snapshot pré-patch + restauração seletiva.
 
-### 31. Análise de dependências (31)
+### 31. Análise de dependências (31) **[implementado: relatório sobre o Sentinel — vulnerável/incompatível/desatualizada/abandonada/typosquat, risco + ação sugerida; `pub outdated --json`; não verificado = unknown, nunca "seguro"]**
 Bibliotecas vulneráveis, incompatíveis ou abandonadas.
 - **Aceitação:** relatório lista dependência, risco e ação sugerida.
 - **Implementação:** `pub outdated` + base de advisories.
@@ -253,7 +253,7 @@ Agente diferente revisa o executor.
 - **Aceitação:** verificador ≠ executor quando há 2+ provedores; auto-verificação sinalizada.
 - **Implementação:** Evaluator agent. **[parcial: #64, #68]**
 
-### 39. Contexto de conversa longa
+### 39. Contexto de conversa longa **[implementado: compactação determinística local, decisões/preferências fixadas verbatim e persistidas além do teto do histórico, cauda recente verbatim, resumo extrativo com contagem de omitidos; mesmo contexto em troca de modelo]**
 Não perder informação importante; troca de modelo preserva contexto.
 - **Aceitação:** conversa longa resumida sem perder decisões/preferências.
 - **Implementação:** sumarização + memória (itens 12–13). **[parcial: #27 histórico]**
@@ -265,17 +265,17 @@ Medir tarefas concluídas sem intervenção, falhas e "concluiu sem evidência".
 
 ## P3 — Desempenho, custos e experiência
 
-### 41. Gestão de custos
+### 41. Gestão de custos **[implementado: relatório por tarefa (chamadas/tokens estimados/latência/custo quando preço configurado, senão unknown), orçamento opcional com alerta em 80% e parada ao exceder]**
 Tokens, chamadas, latência e custo real por tarefa.
 - **Aceitação:** relatório por tarefa; alerta de orçamento.
 - **Implementação:** contadores no orquestrador. **[parcial: #64]**
 
-### 42. Fallback inteligente
+### 42. Fallback inteligente **[implementado: ranking por habilidade + qualidade/sucesso aprendidos − custo medido relativo − latência − falha recente; fallback segue o ranking, não a ordem de inserção]**
 Outro modelo por capacidade/custo/disponibilidade, não só por exceção.
 - **Aceitação:** roteamento considera custo e qualidade medida.
 - **Implementação:** scoring do aprendizado. **[parcial: #64]**
 
-### 43. Experiência do usuário: estados honestos
+### 43. Experiência do usuário: estados honestos **[implementado: máquina de estados na UI de tarefas — planejando/aguardando autorização/executando/verificando visíveis; concluído só de verificando, com evidência e conclusão aprovada]**
 Mostrando planejando/aguardando autorização/executando/verificando,
 sem fingir conclusão.
 - **Aceitação:** cada estado visível; "concluído" só com evidência.
