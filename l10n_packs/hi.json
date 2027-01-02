@@ -149,6 +149,14 @@
     "orchestratorRun": "ऑर्केस्ट्रेट",
     "roleCoordinator": "समन्वयक",
     "roleSpecialist": "विशेषज्ञ",
-    "roleVerifier": "सत्यापक"
+    "roleVerifier": "सत्यापक",
+    "voiceCommandExplainErrorSoon": "आवाज़ से त्रुटि समझाना अभी उपलब्ध नहीं है।",
+    "voiceCommandCompareModelsSoon": "आवाज़ से मॉडल की तुलना करना अभी उपलब्ध नहीं है।",
+    "voiceCommandPromptLibrarySoon": "प्रॉम्प्ट लाइब्रेरी अभी उपलब्ध नहीं है।",
+    "voiceCommandUsePromptSoon": "प्रॉम्प्ट \"{prompt}\" अभी इस्तेमाल नहीं किया जा सकता।",
+    "voiceCommandInterviewSoon": "आवाज़ से इंटरव्यू शुरू करना अभी उपलब्ध नहीं है।",
+    "voiceCommandPullRequest": "GitHub खुल रहा है: pull request #{number}।",
+    "voiceCommandBuilds": "बिल्ड देखने के लिए GitHub खुल रहा है।",
+    "voiceCommandNothingToRegenerate": "फिर से बनाने के लिए अभी कोई जवाब नहीं है।"
   }
 }

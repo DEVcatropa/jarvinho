@@ -309,6 +309,32 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get voiceCommandExplainErrorSoon =>
+      'Explicar erros por voz ainda não está disponível.';
+
+  @override
+  String get voiceCommandCompareModelsSoon =>
+      'Comparar modelos por voz ainda não está disponível.';
+
+  @override
+  String get voiceCommandPromptLibrarySoon =>
+      'A biblioteca de prompts ainda não está disponível.';
+
+  @override
+  String voiceCommandUsePromptSoon(String prompt) {
+    return 'Ainda não dá para usar o prompt \"$prompt\".';
+  }
+
+  @override
+  String get voiceCommandInterviewSoon =>
+      'Iniciar uma entrevista por voz ainda não está disponível.';
+
+  @override
+  String voiceCommandPullRequest(int number) {
+    return 'Abrindo o GitHub: pull request #$number.';
+  }
+
+  @override
   String get buildFailedTitle => 'Build falhou';
 
   @override
@@ -508,6 +534,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get roleVerifier => 'Verificador';
+
+  @override
+  String get voiceCommandBuilds => 'Abrindo o GitHub para verificar os builds.';
+
+  @override
+  String get voiceCommandNothingToRegenerate =>
+      'Ainda não há resposta para gerar novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

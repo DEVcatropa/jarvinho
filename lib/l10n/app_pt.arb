@@ -153,5 +153,13 @@
   "orchestratorRun": "Orquestrar",
   "roleCoordinator": "Coordenador",
   "roleSpecialist": "Especialista",
-  "roleVerifier": "Verificador"
+  "roleVerifier": "Verificador",
+  "voiceCommandExplainErrorSoon": "Explicar erros por voz ainda não está disponível.",
+  "voiceCommandCompareModelsSoon": "Comparar modelos por voz ainda não está disponível.",
+  "voiceCommandPromptLibrarySoon": "A biblioteca de prompts ainda não está disponível.",
+  "voiceCommandUsePromptSoon": "Ainda não dá para usar o prompt \"{prompt}\".",
+  "voiceCommandInterviewSoon": "Iniciar uma entrevista por voz ainda não está disponível.",
+  "voiceCommandPullRequest": "Abrindo o GitHub: pull request #{number}.",
+  "voiceCommandBuilds": "Abrindo o GitHub para verificar os builds.",
+  "voiceCommandNothingToRegenerate": "Ainda não há resposta para gerar novamente."
 }

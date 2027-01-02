@@ -298,6 +298,28 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get voiceCommandExplainErrorSoon => '音声でエラーを説明する機能はまだ利用できません。';
+
+  @override
+  String get voiceCommandCompareModelsSoon => '音声でモデルを比較する機能はまだ利用できません。';
+
+  @override
+  String get voiceCommandPromptLibrarySoon => 'プロンプトライブラリはまだ利用できません。';
+
+  @override
+  String voiceCommandUsePromptSoon(String prompt) {
+    return 'プロンプト「$prompt」はまだ使えません。';
+  }
+
+  @override
+  String get voiceCommandInterviewSoon => '音声で面接を始める機能はまだ利用できません。';
+
+  @override
+  String voiceCommandPullRequest(int number) {
+    return 'GitHubを開きます: pull request #$number。';
+  }
+
+  @override
   String get buildFailedTitle => 'ビルド失敗';
 
   @override
@@ -492,4 +514,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get roleVerifier => '検証者';
+
+  @override
+  String get voiceCommandBuilds => 'ビルドを確認するためGitHubを開きます。';
+
+  @override
+  String get voiceCommandNothingToRegenerate => '再生成できる回答がまだありません。';
 }

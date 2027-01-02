@@ -308,6 +308,32 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get voiceCommandExplainErrorSoon =>
+      'Explicar errores por voz aún no está disponible.';
+
+  @override
+  String get voiceCommandCompareModelsSoon =>
+      'Comparar modelos por voz aún no está disponible.';
+
+  @override
+  String get voiceCommandPromptLibrarySoon =>
+      'La biblioteca de prompts aún no está disponible.';
+
+  @override
+  String voiceCommandUsePromptSoon(String prompt) {
+    return 'El prompt \"$prompt\" aún no se puede usar.';
+  }
+
+  @override
+  String get voiceCommandInterviewSoon =>
+      'Iniciar una entrevista por voz aún no está disponible.';
+
+  @override
+  String voiceCommandPullRequest(int number) {
+    return 'Abriendo GitHub: pull request #$number.';
+  }
+
+  @override
   String get buildFailedTitle => 'Build falló';
 
   @override
@@ -507,4 +533,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get roleVerifier => 'Verificador';
+
+  @override
+  String get voiceCommandBuilds => 'Abriendo GitHub para revisar los builds.';
+
+  @override
+  String get voiceCommandNothingToRegenerate =>
+      'Aún no hay una respuesta para regenerar.';
 }
