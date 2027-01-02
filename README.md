@@ -24,6 +24,7 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask "did my
 
 - 💬 Chat with an AI by text or voice
 - 🎙️ Speech-to-text and text-to-speech using your device's own voices, at no cost, in the app's language
+- 🗣️ Voice commands in Portuguese or English: say "abre as configurações", "verifica os builds", "resume o PR 28" or "para de falar" and Jarvinho does it instead of sending it as a message. Anything longer is dictated as usual.
 - 🔌 **Bring your own AI:** Anthropic (Claude, default `claude-sonnet-5-5`), OpenAI, or a local model through [Ollama](https://ollama.com) on your computer. The model is your choice.
 - 🐙 GitHub panel: open PRs and the latest Actions build status of the repos you pick, summarized by the AI in one sentence. Tap a PR and the AI summarizes that pull request — title, files changed and what the diff does — on screen and aloud when voice replies are on
 - 🎤 Interview practice: pick a topic and a level, answer the AI's questions by text or voice, and get a correction and a score for each answer, with a summary at the end

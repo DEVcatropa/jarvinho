@@ -626,6 +626,42 @@ abstract class AppLocalizations {
   /// **'Summary of {repo} #{number}'**
   String githubPrSummaryTitle(String repo, int number);
 
+  /// No description provided for @voiceCommandExplainErrorSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Explaining errors by voice is not available yet.'**
+  String get voiceCommandExplainErrorSoon;
+
+  /// No description provided for @voiceCommandCompareModelsSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing models by voice is not available yet.'**
+  String get voiceCommandCompareModelsSoon;
+
+  /// No description provided for @voiceCommandPromptLibrarySoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompt library is not available yet.'**
+  String get voiceCommandPromptLibrarySoon;
+
+  /// No description provided for @voiceCommandUsePromptSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The prompt \"{prompt}\" cannot be used yet.'**
+  String voiceCommandUsePromptSoon(String prompt);
+
+  /// No description provided for @voiceCommandInterviewSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting an interview by voice is not available yet.'**
+  String get voiceCommandInterviewSoon;
+
+  /// No description provided for @voiceCommandPullRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening GitHub: pull request #{number}.'**
+  String voiceCommandPullRequest(int number);
+
   /// No description provided for @buildFailedTitle.
   ///
   /// In en, this message translates to:
@@ -985,6 +1021,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verifier'**
   String get roleVerifier;
+
+  /// No description provided for @voiceCommandBuilds.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening GitHub to check the builds.'**
+  String get voiceCommandBuilds;
+
+  /// No description provided for @voiceCommandNothingToRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no answer to regenerate yet.'**
+  String get voiceCommandNothingToRegenerate;
 }
 
 class _AppLocalizationsDelegate

@@ -295,6 +295,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get voiceCommandExplainErrorSoon => '语音解释错误功能尚不可用。';
+
+  @override
+  String get voiceCommandCompareModelsSoon => '语音比较模型功能尚不可用。';
+
+  @override
+  String get voiceCommandPromptLibrarySoon => '提示词库尚不可用。';
+
+  @override
+  String voiceCommandUsePromptSoon(String prompt) {
+    return '提示词“$prompt”尚不能使用。';
+  }
+
+  @override
+  String get voiceCommandInterviewSoon => '语音开始面试功能尚不可用。';
+
+  @override
+  String voiceCommandPullRequest(int number) {
+    return '正在打开 GitHub：pull request #$number。';
+  }
+
+  @override
   String get buildFailedTitle => '构建失败';
 
   @override
@@ -485,4 +507,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get roleVerifier => '验证者';
+
+  @override
+  String get voiceCommandBuilds => '正在打开 GitHub 查看构建。';
+
+  @override
+  String get voiceCommandNothingToRegenerate => '还没有可以重新生成的回答。';
 }

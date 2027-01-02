@@ -447,4 +447,34 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get roleVerifier => _s('roleVerifier', super.roleVerifier);
+
+  @override
+  String get voiceCommandExplainErrorSoon =>
+      _s('voiceCommandExplainErrorSoon', super.voiceCommandExplainErrorSoon);
+
+  @override
+  String get voiceCommandCompareModelsSoon =>
+      _s('voiceCommandCompareModelsSoon', super.voiceCommandCompareModelsSoon);
+
+  @override
+  String get voiceCommandPromptLibrarySoon =>
+      _s('voiceCommandPromptLibrarySoon', super.voiceCommandPromptLibrarySoon);
+
+  @override
+  String voiceCommandUsePromptSoon(String prompt) =>
+      _s('voiceCommandUsePromptSoon', super.voiceCommandUsePromptSoon(prompt), {'prompt': prompt});
+
+  @override
+  String get voiceCommandInterviewSoon => _s('voiceCommandInterviewSoon', super.voiceCommandInterviewSoon);
+
+  @override
+  String voiceCommandPullRequest(int number) =>
+      _s('voiceCommandPullRequest', super.voiceCommandPullRequest(number), {'number': number});
+
+  @override
+  String get voiceCommandBuilds => _s('voiceCommandBuilds', super.voiceCommandBuilds);
+
+  @override
+  String get voiceCommandNothingToRegenerate =>
+      _s('voiceCommandNothingToRegenerate', super.voiceCommandNothingToRegenerate);
 }

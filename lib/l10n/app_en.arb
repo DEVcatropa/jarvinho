@@ -176,6 +176,26 @@
       }
     }
   },
+  "voiceCommandExplainErrorSoon": "Explaining errors by voice is not available yet.",
+  "voiceCommandCompareModelsSoon": "Comparing models by voice is not available yet.",
+  "voiceCommandPromptLibrarySoon": "The prompt library is not available yet.",
+  "voiceCommandUsePromptSoon": "The prompt \"{prompt}\" cannot be used yet.",
+  "@voiceCommandUsePromptSoon": {
+    "placeholders": {
+      "prompt": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceCommandInterviewSoon": "Starting an interview by voice is not available yet.",
+  "voiceCommandPullRequest": "Opening GitHub: pull request #{number}.",
+  "@voiceCommandPullRequest": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "buildFailedTitle": "Build failed",
   "buildFailedCount": "{count} watched repo(s) with a failing build. Tap one to hear why.",
   "@buildFailedCount": {
@@ -283,5 +303,7 @@
   "orchestratorRun": "Orchestrate",
   "roleCoordinator": "Coordinator",
   "roleSpecialist": "Specialist",
-  "roleVerifier": "Verifier"
+  "roleVerifier": "Verifier",
+  "voiceCommandBuilds": "Opening GitHub to check the builds.",
+  "voiceCommandNothingToRegenerate": "There is no answer to regenerate yet."
 }

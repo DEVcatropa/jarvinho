@@ -10,6 +10,7 @@ import '../../app_controller.dart';
 import '../../core/knowledge/knowledge_base.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security/site_check.dart';
+import '../../core/voice/voice_commands.dart';
 import '../../l10n/app_localizations.dart';
 import 'explain_error.dart';
 import '../compare/compare_screen.dart';
@@ -18,8 +19,14 @@ import '../orchestrator/orchestrator_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.app});
+  const ChatScreen({super.key, required this.app, this.onOpenTab});
   final AppController app;
+
+  /// Switches the home tab (0 chat, 1 interview, 2 GitHub, 3 settings)
+  /// for voice
+  /// commands like "abre as configurações". Null in tests that show the
+  /// chat alone; navigation commands then do nothing.
+  final void Function(int tab)? onOpenTab;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -272,6 +279,17 @@ class _ChatScreenState extends State<ChatScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await app.voice.listen(app.languageTag(context), (text, done) {
       if (!mounted) return;
+      // A clear imperative command runs instead of being sent; anything
+      // else is dictation and is inserted and sent exactly as before.
+      final command = done ? parseVoiceCommand(text) : null;
+      if (command != null) {
+        setState(() {
+          _input.clear();
+          _listening = false;
+        });
+        _runVoiceCommand(command);
+        return;
+      }
       setState(() {
         _input.text = text;
         if (done) _listening = false;
@@ -282,6 +300,60 @@ class _ChatScreenState extends State<ChatScreen> {
       messenger.showSnackBar(SnackBar(content: Text(t.voiceUnavailable)));
     } else {
       setState(() => _listening = true);
+    }
+  }
+
+  /// Runs a recognized voice command. Intents whose feature has not
+  /// landed yet (error explainer, model comparison,
+  /// prompt library) say so in the app's language; when the feature merges,
+  /// only its case here changes. See voice_commands.dart for the
+  /// intent-to-feature mapping.
+  void _runVoiceCommand(VoiceCommand command) {
+    final t = AppLocalizations.of(context);
+    void note(String message) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 3)));
+    }
+
+    switch (command.intent) {
+      case VoiceIntent.openChat:
+        widget.onOpenTab?.call(0);
+      case VoiceIntent.openGithub:
+        widget.onOpenTab?.call(2);
+      case VoiceIntent.openSettings:
+        widget.onOpenTab?.call(3);
+      case VoiceIntent.summarizePullRequest:
+        // The GitHub tab lists the open pull requests and can summarize
+        // them; the spoken number is kept in the command for the PR
+        // summarizer when it lands.
+        widget.onOpenTab?.call(2);
+        final number = command.pullRequestNumber;
+        if (number != null) note(t.voiceCommandPullRequest(number));
+      case VoiceIntent.checkBuilds:
+        // The GitHub tab shows the latest build run of each repo.
+        widget.onOpenTab?.call(2);
+        note(t.voiceCommandBuilds);
+      case VoiceIntent.clearHistory:
+        if (!_busy) _clearHistory();
+      case VoiceIntent.regenerate:
+        if (!_busy && _messages.isNotEmpty && _messages.last.role == 'assistant') {
+          _regenerate();
+        } else {
+          note(t.voiceCommandNothingToRegenerate);
+        }
+      case VoiceIntent.stopSpeaking:
+        widget.app.voice.stopSpeaking();
+      case VoiceIntent.explainError:
+        note(t.voiceCommandExplainErrorSoon);
+      case VoiceIntent.compareModels:
+        note(t.voiceCommandCompareModelsSoon);
+      case VoiceIntent.openPromptLibrary:
+        note(t.voiceCommandPromptLibrarySoon);
+      case VoiceIntent.usePrompt:
+        note(t.voiceCommandUsePromptSoon(command.promptName ?? ''));
+      case VoiceIntent.startInterview:
+        widget.onOpenTab?.call(1);
     }
   }
 

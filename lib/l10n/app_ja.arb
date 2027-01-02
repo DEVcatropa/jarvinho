@@ -153,5 +153,13 @@
   "orchestratorRun": "オーケストレート",
   "roleCoordinator": "コーディネーター",
   "roleSpecialist": "スペシャリスト",
-  "roleVerifier": "検証者"
+  "roleVerifier": "検証者",
+  "voiceCommandExplainErrorSoon": "音声でエラーを説明する機能はまだ利用できません。",
+  "voiceCommandCompareModelsSoon": "音声でモデルを比較する機能はまだ利用できません。",
+  "voiceCommandPromptLibrarySoon": "プロンプトライブラリはまだ利用できません。",
+  "voiceCommandUsePromptSoon": "プロンプト「{prompt}」はまだ使えません。",
+  "voiceCommandInterviewSoon": "音声で面接を始める機能はまだ利用できません。",
+  "voiceCommandPullRequest": "GitHubを開きます: pull request #{number}。",
+  "voiceCommandBuilds": "ビルドを確認するためGitHubを開きます。",
+  "voiceCommandNothingToRegenerate": "再生成できる回答がまだありません。"
 }

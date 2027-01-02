@@ -153,5 +153,13 @@
   "orchestratorRun": "编排",
   "roleCoordinator": "协调者",
   "roleSpecialist": "专家",
-  "roleVerifier": "验证者"
+  "roleVerifier": "验证者",
+  "voiceCommandExplainErrorSoon": "语音解释错误功能尚不可用。",
+  "voiceCommandCompareModelsSoon": "语音比较模型功能尚不可用。",
+  "voiceCommandPromptLibrarySoon": "提示词库尚不可用。",
+  "voiceCommandUsePromptSoon": "提示词“{prompt}”尚不能使用。",
+  "voiceCommandInterviewSoon": "语音开始面试功能尚不可用。",
+  "voiceCommandPullRequest": "正在打开 GitHub：pull request #{number}。",
+  "voiceCommandBuilds": "正在打开 GitHub 查看构建。",
+  "voiceCommandNothingToRegenerate": "还没有可以重新生成的回答。"
 }

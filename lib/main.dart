@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: IndexedStack(
         index: _tab,
         children: [
-          ChatScreen(app: widget.app),
+          ChatScreen(app: widget.app, onOpenTab: (tab) => setState(() => _tab = tab)),
           InterviewScreen(app: widget.app),
           // Rebuilt when shown so it picks up new repos from Settings.
           _tab == 2 ? GithubScreen(key: UniqueKey(), app: widget.app) : const SizedBox(),
