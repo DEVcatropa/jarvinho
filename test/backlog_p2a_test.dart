@@ -403,7 +403,14 @@ void main() {
         'openai': coordinator,
         'gemini': Scripted(['VERDICT: ISSUES\n- trap', 'VERDICT: OK']),
       }, await stats());
-      final r = await orch.run('implemente código', language: 'English');
+      // Complex task (#28 routing) so the coordinator plans first
+      // and the adaptive replan (#37) is the second coordinator call.
+      final r = await orch.run(
+        'implemente código: primeiro refatore a arquitetura do módulo '
+        'x.dart. Depois integre com o banco de dados. Em seguida migre os '
+        'testes. Também documente tudo.',
+        language: 'English',
+      );
       expect(r.verified, isTrue);
       expect(r.replansUsed, 1);
       expect(r.plan, contains('plan v2'));

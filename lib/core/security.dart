@@ -87,3 +87,82 @@ String redactSecrets(String text) {
 String capText(String text, int maxChars) => text.length <= maxChars
     ? text
     : '${text.substring(0, maxChars)}\n[truncated ${text.length - maxChars} chars]';
+
+const _sensitiveNames = {
+  '.env',
+  'id_rsa',
+  'id_ed25519',
+  'credentials',
+  'secrets',
+  '.git',
+  '.ssh',
+  '.aws',
+  '.gnupg',
+  '.netrc',
+};
+
+/// A workspace-relative path is safe only if it cannot escape the root,
+/// reach dotfiles/secrets, or smuggle shell/URL tricks.
+bool isSafeRelativePath(String path) {
+  final p = path.trim();
+  if (p.isEmpty || p.length > 512) return false;
+  if (p.startsWith('/') || p.startsWith('~') || p.contains('\\')) return false;
+  if (RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(p)) return false;
+  if (p.contains('\n') || p.contains('\r') || p.contains('\x00')) return false;
+  for (final part in p.split('/')) {
+    if (part.isEmpty || part == '.' || part == '..') return false;
+    if (part.startsWith('.') || part.startsWith('-')) return false;
+    if (_sensitiveNames.contains(part.toLowerCase())) return false;
+  }
+  return true;
+}
+
+/// Strict allowlist parser: returns argv for an allowed read/test command
+/// or null. No shell is ever involved, so metacharacters, extra lines,
+/// command substitution, dangerous flags and sensitive paths all fail.
+List<String>? parseAllowedCommand(String command) {
+  final c = command.trim();
+  if (c.isEmpty || c.contains('\n') || c.contains('\r')) return null;
+  if (RegExp(
+    r'[;&|><`$(){}*?!#"'
+    "'"
+    ']',
+  ).hasMatch(c)) {
+    return null;
+  }
+  final argv = c.split(RegExp(r'\s+'));
+  bool safeArgs(List<String> args, {Set<String> flags = const {}}) =>
+      args.every((a) => flags.contains(a) || isSafeRelativePath(a));
+  switch (argv.join(' ')) {
+    case 'flutter analyze':
+    case 'dart analyze':
+      return argv;
+  }
+  if (argv.length >= 2 &&
+      argv[1] == 'test' &&
+      (argv[0] == 'flutter' || argv[0] == 'dart')) {
+    return safeArgs(argv.sublist(2)) ? argv : null;
+  }
+  if (argv[0] == 'git' && argv.length >= 2) {
+    if (argv[1] == 'status' &&
+        safeArgs(argv.sublist(2), flags: {'--short', '--porcelain'})) {
+      return argv;
+    }
+    if (argv[1] == 'diff' &&
+        safeArgs(
+          argv.sublist(2),
+          flags: {'--stat', '--name-only', '--cached'},
+        )) {
+      return argv;
+    }
+    return null;
+  }
+  // Deliberately no cat/ls: a lexically safe relative path can still be
+  // (or traverse) a symlink pointing outside the workspace, and the
+  // executor has no root to confine them against. File reads go through
+  // TaskWorkspace/FileWorkspace, which refuses symlink components.
+  return null;
+}
+
+/// True when [command] is inside the strict sandbox allowlist.
+bool isAllowedCommand(String command) => parseAllowedCommand(command) != null;

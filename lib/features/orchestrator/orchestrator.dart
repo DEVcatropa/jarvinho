@@ -79,6 +79,99 @@ TaskSkill classifyTask(String task) {
   return TaskSkill.general;
 }
 
+/// How much team a task needs (backlog #28): simple tasks go to one
+/// specialist, standard tasks add an independent verifier, complex
+/// tasks get the full coordinator → specialist → verifier pipeline
+/// with fix rounds. Routing by measured signals keeps cost/latency
+/// proportional instead of always waking the whole team.
+enum TaskComplexity { simple, standard, complex }
+
+/// Complexity assessment with the signals that produced it, so the
+/// routing decision is auditable instead of a black box.
+class ComplexityAssessment {
+  /// Creates an assessment.
+  const ComplexityAssessment(this.level, this.score, this.signals);
+
+  /// Routed level.
+  final TaskComplexity level;
+
+  /// Raw signal score.
+  final int score;
+
+  /// Human-readable signals that contributed.
+  final List<String> signals;
+
+  /// Roles this level activates, in order.
+  List<RobotRole> get roles => switch (level) {
+    TaskComplexity.simple => const [RobotRole.specialist],
+    TaskComplexity.standard => const [RobotRole.specialist, RobotRole.verifier],
+    TaskComplexity.complex => const [
+      RobotRole.coordinator,
+      RobotRole.specialist,
+      RobotRole.verifier,
+    ],
+  };
+}
+
+/// Assesses [task] complexity from deterministic signals: length,
+/// multi-part structure, code/security/review skill, file/path
+/// mentions, and explicit multi-step wording. Code/security/review/
+/// test work is never "simple" — it always gets a verifier.
+ComplexityAssessment assessComplexity(String task) {
+  final t = task.toLowerCase();
+  final skill = classifyTask(task);
+  var score = 0;
+  final signals = <String>[];
+  void add(int points, String signal) {
+    score += points;
+    signals.add(signal);
+  }
+
+  if (task.length > 600) {
+    add(3, 'long task (${task.length} chars)');
+  } else if (task.length > 240) {
+    add(2, 'medium task (${task.length} chars)');
+  } else if (task.length > 120) {
+    add(1, 'task over 120 chars');
+  }
+  final sentences = task
+      .split(RegExp(r'[.!?;\n]'))
+      .where((x) => x.trim().length > 3)
+      .length;
+  if (sentences >= 4) add(2, '$sentences parts');
+  if (RegExp(
+    r'\b(e depois|then|primeiro|first|em seguida|after that|também|also)\b',
+  ).hasMatch(t)) {
+    add(1, 'multi-step wording');
+  }
+  if (RegExp(r'[\w./-]+\.(dart|py|js|ts|java|go|rs|cpp|sql|yaml|json|md)\b')
+      .hasMatch(t)) {
+    add(1, 'names files');
+  }
+  switch (skill) {
+    case TaskSkill.security:
+      add(2, 'security skill');
+    case TaskSkill.code:
+    case TaskSkill.review:
+    case TaskSkill.test:
+      add(1, '${skill.name} skill');
+    case TaskSkill.explain:
+    case TaskSkill.general:
+      break;
+  }
+  if (RegExp(
+    r'\b(refator|migrat|arquitet|architect|integra|deploy|produção|production|banco de dados|database)\b',
+  ).hasMatch(t)) {
+    add(2, 'broad-scope wording');
+  }
+  final level = score >= 4
+      ? TaskComplexity.complex
+      : score >= 1
+      ? TaskComplexity.standard
+      : TaskComplexity.simple;
+  return ComplexityAssessment(level, score, signals);
+}
+
 /// Default skill strength per provider kind name (0..1), heuristic.
 const skillProfiles = <String, Map<TaskSkill, double>>{
   'anthropic': {
@@ -441,6 +534,12 @@ class OrchestratedResult {
     this.replansUsed = 0,
     this.claimedComplete = false,
     this.repeatedFailedSolution = false,
+    this.complexity = TaskComplexity.complex,
+    this.rolesUsed = const [
+      RobotRole.coordinator,
+      RobotRole.specialist,
+      RobotRole.verifier,
+    ],
   });
   final TaskSkill skill;
   final String plan;
@@ -493,6 +592,13 @@ class OrchestratedResult {
   bool get independentVerification =>
       verifierProvider.isNotEmpty && verifierProvider != providerUsed;
   bool get claimedWithoutEvidence => claimedComplete && !verified;
+
+  /// Complexity level the task was routed at (#28).
+  final TaskComplexity complexity;
+
+  /// Roles actually activated; simple tasks use only the specialist
+  /// (plus the coordinator if an adaptive replan was needed, #37).
+  final List<RobotRole> rolesUsed;
 }
 
 /// Structured verifier verdict parsed from `VERDICT: OK` or
@@ -809,19 +915,29 @@ class AgentOrchestrator {
         ? ''
         : '\nSources (cite factual claims as [n], invent nothing):\n'
               '${formatSources(sources)}';
-    var plan = (await _ask(
-      coordinator,
-      skill,
-      'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task$failureNotes',
-      budget,
-      role: 'coordinator',
-      ledger: ledger,
-      alerted: alerted,
-    )).text;
+    // Dynamic specialists (#28): route by complexity so a simple
+    // task costs one call, not the whole team. Simple = specialist
+    // only (honestly unverified); standard adds the verifier;
+    // complex adds the coordinator plan and fix rounds.
+    final assessment = assessComplexity(task);
+    final roles = assessment.roles;
+    var plan = roles.contains(RobotRole.coordinator)
+        ? (await _ask(
+            coordinator,
+            skill,
+            'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task$failureNotes',
+            budget,
+            role: 'coordinator',
+            ledger: ledger,
+            alerted: alerted,
+          )).text
+        : '';
     var specialistReply = await _ask(
       specialist,
       skill,
-      'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task$sourceBlock$failureNotes',
+      plan.isEmpty
+          ? 'You are the specialist robot for ${skill.name}. In $language, execute this task.\nTask: $task$sourceBlock$failureNotes'
+          : 'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task$sourceBlock$failureNotes',
       budget,
       role: 'specialist',
       ledger: ledger,
@@ -830,6 +946,46 @@ class AgentOrchestrator {
     var answer = specialistReply.text;
     // Provider that actually executed last (failover-aware, #38).
     var executor = specialistReply.provider;
+    if (!roles.contains(RobotRole.verifier)) {
+      // Simple routing (#28): one call, honestly unverified — but the
+      // local self-critique/claim marking (#23/#24), confidence cap
+      // (#27) and cost report (#41) still apply.
+      final contradictions = detectContradictions(answer);
+      final claims = assessClaims(answer, sources);
+      final unsupported = [
+        for (final c in claims.where((c) => !c.supported)) c.claim,
+      ];
+      final confidence = estimateConfidence(
+        verifierApproved: false,
+        independentVerifier: false,
+        contradictionCount: contradictions.length,
+        unsupportedClaims: unsupported.length,
+        totalClaims: claims.length,
+        sourceCount: sources.length,
+        attempts: 1,
+      );
+      return OrchestratedResult(
+        skill,
+        plan,
+        answer,
+        'not verified: simple task routed to specialist only '
+        '(${assessment.signals.join('; ')})',
+        executor,
+        verified: false,
+        attempts: 1,
+        issues: const ['not independently verified (simple routing)'],
+        selfVerified: false,
+        verificationState: VerificationState.notExecuted,
+        costReport: _report(ledger),
+        contradictions: contradictions,
+        unsupportedClaims: unsupported,
+        confidence: confidence.score,
+        uncertaintyDeclared: confidence.uncertaintyDeclared,
+        claimedComplete: claimsCompletion(answer),
+        complexity: assessment.level,
+        rolesUsed: roles,
+      );
+    }
     var verification = '';
     var verifierUsed = '';
     var verdict = (
@@ -1015,6 +1171,10 @@ class AgentOrchestrator {
       replansUsed: replansUsed,
       claimedComplete: claimsCompletion(answer),
       repeatedFailedSolution: repeatedFailedSolution,
+      complexity: assessment.level,
+      rolesUsed: replansUsed > 0 && !roles.contains(RobotRole.coordinator)
+          ? [RobotRole.coordinator, ...roles]
+          : roles,
     );
   }
 }
