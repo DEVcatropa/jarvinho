@@ -52,24 +52,38 @@ class MemoryStore {
 
   List<MemoryEntry> entries() {
     final raw = _prefs.getStringList(_keyV2);
+    final seen = <String>{};
+    final out = <MemoryEntry>[];
+    void add(MemoryEntry e) {
+      if (!e.expired && e.text.trim().isNotEmpty && seen.add(e.text.trim())) {
+        out.add(e);
+      }
+    }
+
     if (raw != null) {
       // One corrupted record must not break memory (or the chat).
-      final out = <MemoryEntry>[];
       for (final r in raw) {
         try {
-          final e = MemoryEntry.fromJson(
-            (jsonDecode(r) as Map).cast<String, dynamic>(),
-          );
-          if (!e.expired && e.text.isNotEmpty) out.add(e);
+          final decoded = jsonDecode(r);
+          if (decoded is Map) {
+            add(MemoryEntry.fromJson(decoded.cast<String, dynamic>()));
+          }
         } catch (_) {}
       }
-      return out;
+      if (out.isNotEmpty) return out;
+      // Wholly unreadable v2: fall back to v1 notes (crash recovery).
     }
-    return [for (final n in _prefs.getStringList(_key) ?? []) MemoryEntry(n)];
+    for (final n in _prefs.getStringList(_key) ?? []) {
+      add(MemoryEntry(n));
+    }
+    return out;
   }
 
   Future<void> _save(List<MemoryEntry> entries) async {
-    final live = entries.where((e) => !e.expired).toList();
+    final seen = <String>{};
+    final live = entries
+        .where((e) => !e.expired && seen.add(e.text.trim()))
+        .toList();
     await _prefs.setStringList(_keyV2, [
       for (final e in live) jsonEncode(e.toJson()),
     ]);
