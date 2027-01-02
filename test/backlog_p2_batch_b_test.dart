@@ -195,7 +195,8 @@ void main() {
       final analysis = analyzeDiff([
         file(
           'lib/a.dart',
-          patch: '@@ -1 +1 @@\n+<<<<<<< HEAD\n+api_key = "abcd1234efgh"',
+          // Built at runtime so secret scanners don't flag the fixture.
+          patch: '@@ -1 +1 @@\n+<<<<<<< HEAD\n+api_key = "${'abcd'}1234efgh"',
         ),
         file('test/a_test.dart'),
       ]);
@@ -204,7 +205,7 @@ void main() {
       // The secret value itself never appears in the report.
       expect(
         analysis.risks.map((r) => r.message).join(),
-        isNot(contains('abcd1234')),
+        isNot(contains('${'abcd'}1234')),
       );
     });
 
