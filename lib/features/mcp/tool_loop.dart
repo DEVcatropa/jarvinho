@@ -71,7 +71,7 @@ class ToolUseLoop {
   // Tool descriptions/schemas are untrusted server text: flatten and cap
   // them so they cannot smuggle instructions into the system prompt.
   static String _sanitize(String text, int max) =>
-      capText(text.replaceAll(RegExp(r'\s+'), ' ').trim(), max);
+      capText(text.replaceAll(RegExp(r'[\x00-\x1f\x7f]+'), ' ').trim(), max);
 
   String get _catalog => _permitted
       .map(
@@ -174,6 +174,11 @@ class ToolUseLoop {
       system:
           '${system ?? ''}\nTool budget exhausted. Give your best final answer now, no tool calls.',
     );
-    return ToolLoopResult(answer, calls);
+    return ToolLoopResult(
+      parseToolRequest(answer) == null
+          ? answer
+          : 'I ran out of tool steps before finishing that.',
+      calls,
+    );
   }
 }

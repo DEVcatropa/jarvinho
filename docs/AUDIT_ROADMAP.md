@@ -1,10 +1,9 @@
 # Auditoria conjunta — estado e roadmap
 
-Branch `fix/audit-real-execution`, baseada na main `97f4bed`. **Sem merge
-sem revisão.** Sobreposição conhecida: o PR #70 (`audit/phases-1-5`) toca
-`task_runner.dart`, `orchestrator.dart`, `tool_loop.dart` e
-`memory_store.dart`; ao integrar os dois, resolver conflitos mantendo as
-correções mais restritivas de cada um.
+Branch `fix/audit-real-execution-v2`, baseada na main `97f4bed` e
+mesclada com a main atual (PR #70 entrou como #72 durante o trabalho;
+conflitos resolvidos mantendo as correções mais restritivas de cada
+lado). **Sem merge sem revisão.**
 
 ## Implementado neste PR (P0/P1 viáveis)
 

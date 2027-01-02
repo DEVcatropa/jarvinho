@@ -35,7 +35,7 @@ class MemoryEntry {
     category:
         MemoryCategory.values.asNameMap()[j['category']] ??
         MemoryCategory.general,
-    confidence: (j['confidence'] as num?)?.toDouble() ?? 0.8,
+    confidence: ((j['confidence'] as num?)?.toDouble() ?? 0.8).clamp(0, 1),
     source: '${j['source'] ?? 'user'}',
     createdMs: (j['createdMs'] as num?)?.toInt() ?? 0,
     expiresMs: (j['expiresMs'] as num?)?.toInt(),
@@ -50,46 +50,39 @@ class MemoryStore {
   static const _key = 'personalMemory';
   static const _keyV2 = 'personalMemoryV2';
 
-  static const maxEntries = 500;
-  static const maxTextChars = 2000;
-
-  /// Corruption-tolerant read: bad rows are skipped, duplicates removed,
-  /// and a wholly unreadable v2 falls back to the v1 notes (migration /
-  /// crash recovery) instead of crashing or losing everything.
   List<MemoryEntry> entries() {
     final raw = _prefs.getStringList(_keyV2);
     final seen = <String>{};
     final out = <MemoryEntry>[];
     void add(MemoryEntry e) {
-      final text = e.text.trim();
-      if (text.isEmpty || e.expired || !seen.add(text)) return;
-      out.add(e);
+      if (!e.expired && e.text.trim().isNotEmpty && seen.add(e.text.trim())) {
+        out.add(e);
+      }
     }
 
     if (raw != null) {
+      // One corrupted record must not break memory (or the chat).
       for (final r in raw) {
         try {
           final decoded = jsonDecode(r);
           if (decoded is Map) {
             add(MemoryEntry.fromJson(decoded.cast<String, dynamic>()));
           }
-        } catch (_) {
-          /* skip corrupted row, keep the rest */
-        }
+        } catch (_) {}
       }
-      if (out.isNotEmpty) return out.take(maxEntries).toList();
+      if (out.isNotEmpty) return out;
+      // Wholly unreadable v2: fall back to v1 notes (crash recovery).
     }
     for (final n in _prefs.getStringList(_key) ?? []) {
       add(MemoryEntry(n));
     }
-    return out.take(maxEntries).toList();
+    return out;
   }
 
   Future<void> _save(List<MemoryEntry> entries) async {
     final seen = <String>{};
     final live = entries
         .where((e) => !e.expired && seen.add(e.text.trim()))
-        .take(maxEntries)
         .toList();
     await _prefs.setStringList(_keyV2, [
       for (final e in live) jsonEncode(e.toJson()),
@@ -101,16 +94,39 @@ class MemoryStore {
 
   /// Adds a note. A note about the same subject (same words before ':')
   /// replaces the older one and is reported as a contradiction resolved.
+  static const maxEntries = 200;
+  static const maxTextChars = 500;
+  static const _genericSubjects = {
+    'nota',
+    'note',
+    'obs',
+    'info',
+    'http',
+    'https',
+  };
+
   Future<bool> addEntry(MemoryEntry entry) async {
-    if (entry.text.trim().isEmpty || entry.text.length > maxTextChars) {
-      return false;
+    if (entry.text.trim().isEmpty) return false;
+    if (entry.text.length > maxTextChars) {
+      entry = MemoryEntry(
+        entry.text.substring(0, maxTextChars),
+        category: entry.category,
+        confidence: entry.confidence.clamp(0, 1),
+        source: entry.source,
+        createdMs: entry.createdMs,
+        expiresMs: entry.expiresMs,
+      );
     }
     final subject = entry.text.split(':').first.trim().toLowerCase();
     final existing = entries();
+    // Generic prefixes ("nota: ...") are not subjects: replacing on them
+    // silently deleted unrelated memories (audit 2027-01-02).
     final contradiction =
         subject.length > 3 &&
+        !_genericSubjects.contains(subject) &&
         existing.any(
           (e) =>
+              e.category == entry.category &&
               e.text.split(':').first.trim().toLowerCase() == subject &&
               e.text != entry.text,
         );
@@ -122,7 +138,10 @@ class MemoryStore {
                   e.text.split(':').first.trim().toLowerCase() == subject),
         )
         .toList();
-    await _save([...kept, entry]);
+    final all = [...kept, entry];
+    await _save(
+      all.length > maxEntries ? all.sublist(all.length - maxEntries) : all,
+    );
     return contradiction;
   }
 
@@ -190,8 +209,12 @@ class MemoryStore {
     for (final e in relevant(q, limit: 50)) e.text,
   ];
 
-  String context() =>
-      all().isEmpty ? '' : '\nRemember about the user: ${all().join('; ')}';
+  String context() {
+    final joined = all().join('; ');
+    if (joined.isEmpty) return '';
+    final capped = joined.length > 2000 ? joined.substring(0, 2000) : joined;
+    return '\nRemember about the user: $capped';
+  }
 
   /// Only the memories relevant to this question go to the model.
   String contextFor(String query) {

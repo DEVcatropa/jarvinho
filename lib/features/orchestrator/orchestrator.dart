@@ -188,7 +188,33 @@ class LearningStats {
     await _prefs.setString(_key, jsonEncode(stats));
   }
 
-  /// Learned bonus in [-0.2, 0.2] from success rate and latency.
+  /// Quality-only signal: must not inflate ok/n/latency counts.
+  Future<void> recordQuality(
+    String provider,
+    TaskSkill skill,
+    double quality,
+  ) async {
+    final stats = _load();
+    final k = '$provider:${skill.name}';
+    final entry =
+        stats[k] ??
+        {
+          'ok': 0,
+          'fail': 0,
+          'ms': 0,
+          'n': 0,
+          'quality': 0,
+          'qualityN': 0,
+          'cost': 0,
+        };
+    entry['quality'] = (entry['quality'] ?? 0) + quality.clamp(0, 1);
+    entry['qualityN'] = (entry['qualityN'] ?? 0) + 1;
+    stats[k] = entry;
+    await _prefs.setString(_key, jsonEncode(stats));
+  }
+
+  /// Learned bonus from success rate, latency, quality and cost, shrunk
+  /// toward zero for small samples so one result cannot swing routing.
   double bonus(String provider, TaskSkill skill) {
     final e = _load()['$provider:${skill.name}'];
     if (e == null || (e['n'] ?? 0) == 0) return 0;
@@ -199,10 +225,9 @@ class LearningStats {
     final quality = qn == 0 ? 0.0 : (((e['quality'] ?? 0) / qn) - 0.5) * 0.3;
     final avgCost = (e['cost'] ?? 0) / e['n']!;
     final costPenalty = avgCost > 10000 ? -0.05 : 0.0;
-    return ((rate - 0.5) * 0.3 + speed + quality + costPenalty).clamp(
-      -0.3,
-      0.3,
-    );
+    final shrink = e['n']! / (e['n']! + 5);
+    return (((rate - 0.5) * 0.3 + speed + quality + costPenalty) * shrink)
+        .clamp(-0.3, 0.3);
   }
 }
 
@@ -233,25 +258,26 @@ class OrchestratedResult {
   /// Verifier was the same provider as the specialist (only one configured).
   final bool selfVerified;
 
-  /// Explicit outcome: approved/rejected/inconclusive/notExecuted/timeout.
-  /// [verified] is true only for approved.
+  /// Explicit outcome; [verified] is true only for approved.
   final VerificationState verificationState;
 }
 
-/// Structured verifier verdict. Only the first line counts: a quoted
-/// "VERDICT: OK" inside a list of problems (prompt injection via the
-/// answer being verified) must never approve anything. No explicit
-/// verdict is inconclusive, never success.
+/// Structured verifier verdict parsed from `VERDICT: OK` or
+/// `VERDICT: ISSUES` followed by `- problem` lines.
 ({bool ok, List<String> issues, VerificationState state}) parseVerdict(
   String text,
 ) {
-  final lines = text.trim().split('\n');
-  final first = lines.isEmpty ? '' : lines.first.trim().toUpperCase();
-  if (first == 'VERDICT: OK') {
+  // Only the first non-empty line counts: a verdict quoted inside the
+  // answer or the issues must never approve itself (audit 2027-01-02).
+  final first = text
+      .split('\n')
+      .map((l) => l.trim().toUpperCase())
+      .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+  if (first == 'VERDICT: OK' || first == 'OK') {
     return (ok: true, issues: const [], state: VerificationState.approved);
   }
   final issues = [
-    for (final line in lines.skip(1))
+    for (final line in text.split('\n'))
       if (line.trim().startsWith('-') || line.trim().startsWith('•'))
         line.trim().substring(1).trim(),
   ].where((l) => l.isNotEmpty).toList();
@@ -292,6 +318,12 @@ class AgentOrchestrator {
   final LlmProvider Function(String provider, String key)? providerForKey;
   int _calls = 0;
 
+  double _score(String name, TaskSkill skill) =>
+      (skillProfiles[name]?[skill] ??
+          skillProfiles[name]?[TaskSkill.general] ??
+          0.5) +
+      stats.bonus(name, skill);
+
   String pickProvider(TaskSkill skill) {
     var best = providers.keys.first;
     var bestScore = -1.0;
@@ -314,16 +346,19 @@ class AgentOrchestrator {
     TaskSkill skill,
     String prompt,
   ) async {
-    // Provider failover through KeyRotator: preferred provider first, then
-    // the rest by score. Inside a provider, its keys rotate on failure.
+    // Provider failover: preferred first, then the rest. Inside a
+    // provider, its keys rotate on failure. The call budget is checked
+    // before every attempt and never retried past (audit 2027-01-02).
     final order = [
       providerName,
       ...providers.keys.where((k) => k != providerName),
     ];
-    return KeyRotator(order).run((name) async {
-      if (++_calls > maxCalls) {
+    Object? last;
+    for (final name in order) {
+      if (_calls >= maxCalls) {
         throw LlmException('Orchestrator call budget exhausted');
       }
+      _calls++;
       final sw = Stopwatch()..start();
       try {
         final rotator = keyRotators[name];
@@ -343,16 +378,17 @@ class AgentOrchestrator {
           cost: prompt.length + reply.length.toDouble(),
         );
         return reply;
-      } catch (_) {
+      } catch (e) {
+        last = e;
         await stats.record(
           name,
           skill,
           ok: false,
           latencyMs: sw.elapsedMilliseconds,
         );
-        rethrow;
       }
-    });
+    }
+    throw last!;
   }
 
   Future<OrchestratedResult> run(
@@ -360,9 +396,13 @@ class AgentOrchestrator {
     required String language,
   }) async {
     _calls = 0;
+    if (providers.isEmpty) throw LlmException('No AI provider configured');
     final skill = classifyTask(task);
     final specialist = pickProvider(skill);
-    final others = providers.keys.where((k) => k != specialist).toList();
+    // Roles go to the next-best providers, never a weak stand-in when a
+    // stronger one is configured.
+    final others = providers.keys.where((k) => k != specialist).toList()
+      ..sort((a, b) => _score(b, skill).compareTo(_score(a, skill)));
     final coordinator = others.isEmpty ? specialist : others.first;
     // Independent verifier: different from specialist (and coordinator if possible).
     final verifier = others.length > 1
@@ -395,13 +435,7 @@ class AgentOrchestrator {
         'In $language.\nTask: $task\nAnswer:\n$answer',
       );
       verdict = parseVerdict(verification);
-      await stats.record(
-        specialist,
-        skill,
-        ok: verdict.ok,
-        latencyMs: 0,
-        quality: verdict.ok ? 1 : 0.3,
-      );
+      await stats.recordQuality(specialist, skill, verdict.ok ? 1 : 0.3);
       if (verdict.ok || attempt >= maxAttempts) break;
       answer = await _ask(
         specialist,
