@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
+import '../../core/brand/jarvinho_wordmark.dart';
 import '../../l10n/app_localizations.dart';
 import '../compare/compare_screen.dart';
 import '../guide/guide_screen.dart';
@@ -38,8 +39,8 @@ class HomeMenuScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Icon(Icons.smart_toy, size: 72),
-          const SizedBox(height: 8),
+          const Center(child: JarvinhoWordmark(height: 76)),
+          const SizedBox(height: 16),
           Text(t.menuSubtitle, textAlign: TextAlign.center),
           const SizedBox(height: 16),
           GridView.builder(
