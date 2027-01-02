@@ -59,6 +59,9 @@ and model for you. No key? **Demo mode** and a local
 Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
 - 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, any
+- 🔌 **DeepSeek** (suggested first in the setup wizard: low-cost, free
+  credits on signup — still your own key, pasted once), **Anthropic
+  (Claude)**, **OpenAI**, **Google Gemini**, any
   **OpenAI-compatible** server (OpenRouter, LM Studio, Groq…), a local
   model through **Ollama**, or **demo mode** with no key at all. The
   model is your choice.
@@ -163,6 +166,15 @@ For Ollama, enter your computer's address instead, for example
 `http://192.168.0.10:11434`. (In the web version, Ollama must allow
 the page's origin through `OLLAMA_ORIGINS`.) Details:
 [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
+Open the guided setup (or **Settings**): DeepSeek is suggested first
+because it is low-cost with free signup credits, so you can start
+without hunting for a key — create it at
+[platform.deepseek.com](https://platform.deepseek.com/api_keys) and
+paste it once. Or pick another AI provider and paste its API key — or
+stay in demo mode to look around first. For Ollama, enter your
+computer's address instead, for example `http://192.168.0.10:11434`.
+(In the web version, Ollama must allow the page's origin through
+`OLLAMA_ORIGINS`.)
 
 ### Build from source
 

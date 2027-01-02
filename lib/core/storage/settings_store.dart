@@ -2,12 +2,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../llm/anthropic_provider.dart';
+import '../llm/deepseek_provider.dart';
 import '../llm/gemini_provider.dart';
 import '../llm/ollama_provider.dart';
 import '../llm/openai_provider.dart';
 import '../net/host_allowlist.dart';
 
-enum ProviderKind { demo, anthropic, openai, gemini, compatible, ollama }
+enum ProviderKind { demo, deepseek, anthropic, openai, gemini, compatible, ollama }
 
 /// How fast Jarvinho speaks. [rate] is the flutter_tts speech rate
 /// (0.0 to 1.0; 0.5 is the platform default).
@@ -23,7 +24,7 @@ enum SpeechSpeed {
 /// Secrets kept only in secure storage. Each one goes only to its own provider.
 enum Personality { normal, sarcastic, funny }
 
-enum Secret { anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
+enum Secret { deepseekKey, anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
 
 /// Non-secret settings. Keys and tokens never live here.
 class AppSettings {
@@ -66,6 +67,7 @@ class AppSettings {
 
   static String defaultModelFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => 'demo',
+    ProviderKind.deepseek => DeepSeekProvider.defaultModel,
     ProviderKind.anthropic => AnthropicProvider.defaultModel,
     ProviderKind.openai => OpenAiProvider.defaultModel,
     ProviderKind.gemini => GeminiProvider.defaultModel,
@@ -75,6 +77,7 @@ class AppSettings {
 
   static List<String> modelsFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => const ['demo'],
+    ProviderKind.deepseek => DeepSeekProvider.models,
     ProviderKind.anthropic => AnthropicProvider.models,
     ProviderKind.openai => OpenAiProvider.models,
     ProviderKind.gemini => GeminiProvider.models,
