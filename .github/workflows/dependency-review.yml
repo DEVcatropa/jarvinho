@@ -27,6 +27,8 @@ jobs:
       # packages, so a blocking license check failed on every Flutter update.
       # A denied license still shows in the job summary for the reviewer.
       - name: Licenses (report only)
+        # warn-only still fails on unknown licenses, so the step itself must not block.
+        continue-on-error: true
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           vulnerability-check: false
