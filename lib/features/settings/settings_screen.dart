@@ -39,6 +39,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Secret? get _keySecret => switch (_provider) {
+    ProviderKind.deepseek => Secret.deepseekKey,
     ProviderKind.anthropic => Secret.anthropicKey,
     ProviderKind.openai => Secret.openaiKey,
     ProviderKind.gemini => Secret.geminiKey,
@@ -172,6 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             decoration: InputDecoration(labelText: t.settingsProvider),
             items: [
               DropdownMenuItem(value: ProviderKind.demo, child: Text(t.providerDemo)),
+              const DropdownMenuItem(value: ProviderKind.deepseek, child: Text('DeepSeek')),
               const DropdownMenuItem(value: ProviderKind.anthropic, child: Text('Anthropic (Claude)')),
               const DropdownMenuItem(value: ProviderKind.openai, child: Text('OpenAI')),
               const DropdownMenuItem(value: ProviderKind.gemini, child: Text('Google Gemini')),

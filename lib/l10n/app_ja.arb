@@ -257,5 +257,6 @@
   "selfTestGate": "ドメインと確認が必要です。",
   "selfTestHeadersOk": "公開ヘッダーは良好。",
   "selfTestChecklist": "OWASPチェックリスト。",
-  "selfTestFailed": "チェック失敗。"
+  "selfTestFailed": "チェック失敗。",
+  "setupDeepSeek": "おすすめの開始方法：DeepSeekは低価格で、新規アカウントには無料クレジットが付きます。下のアドレスで無料キーを作成し、ここに一度貼り付けてください。アカウントの作成は代行できません。"
 }

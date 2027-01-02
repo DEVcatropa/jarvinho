@@ -827,4 +827,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get selfTestFailed => '检查失败。';
+
+  @override
+  String get setupDeepSeek =>
+      '推荐从这里开始：DeepSeek 价格低，新账户有免费额度。在下方地址创建免费密钥，然后在此粘贴一次。我无法替你创建账户。';
 }
