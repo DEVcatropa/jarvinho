@@ -217,6 +217,8 @@
     "plainCodeExplain": "In einfachen Worten erklären",
     "plainCodeAsk": "Erkläre diesen Code einem völligen Anfänger in Alltagsworten, mit genau diesen Abschnitten:\n1. Was er tut\n2. Was er fragt oder braucht (Eingaben, Dateien, Berechtigungen, Erwartungen)\n3. Was du tun kannst / nächste Schritte\n4. Wörter erklärt (ein kleines Glossar der Fachwörter oben)\nWiederhole keine Geheimnisse oder privaten Werte aus dem Code.\n\n{code}",
     "plainCameraCodeAsk": "Lies den Code auf diesem Foto und erkläre ihn einem völligen Anfänger in Alltagsworten, mit genau diesen Abschnitten: 1. Was er tut 2. Was er fragt oder braucht 3. Was du tun kannst / nächste Schritte 4. Wörter erklärt (kleines Glossar). Wiederhole keine Geheimnisse oder privaten Werte.",
-    "voiceCommandExplainCodeNeedText": "Füge den Code zuerst ein oder diktiere ihn und sage dann noch einmal „erkläre diesen Code“."
+    "voiceCommandExplainCodeNeedText": "Füge den Code zuerst ein oder diktiere ihn und sage dann noch einmal „erkläre diesen Code“.",
+    "menuTitle": "Was kann ich für dich tun?",
+    "menuSubtitle": "Tippe auf etwas oder sage „Menü öffnen\"."
   }
 }

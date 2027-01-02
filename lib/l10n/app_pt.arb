@@ -221,5 +221,7 @@
   "plainCodeExplain": "Explicar em palavras simples",
   "plainCodeAsk": "Explique este código para um iniciante total, em palavras do dia a dia, exatamente com estas seções:\n1. O que ele faz\n2. O que ele pede ou precisa (entradas, arquivos, permissões, o que ele espera)\n3. O que você pode fazer / próximos passos\n4. Palavras explicadas (um glossário pequeno das palavras técnicas acima)\nNão repita segredos nem valores privados do código.\n\n{code}",
   "plainCameraCodeAsk": "Leia o código nesta foto e explique para um iniciante total em palavras do dia a dia, exatamente com estas seções: 1. O que ele faz 2. O que ele pede ou precisa 3. O que você pode fazer / próximos passos 4. Palavras explicadas (glossário pequeno). Não repita segredos nem valores privados.",
-  "voiceCommandExplainCodeNeedText": "Cole ou dite o código primeiro e depois diga \"explica esse código\" de novo."
+  "voiceCommandExplainCodeNeedText": "Cole ou dite o código primeiro e depois diga \"explica esse código\" de novo.",
+  "menuTitle": "O que posso fazer por você?",
+  "menuSubtitle": "Toque em uma coisa, ou diga \"abre o menu\" quando quiser."
 }

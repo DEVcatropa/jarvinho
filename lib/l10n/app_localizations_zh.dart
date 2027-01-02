@@ -718,4 +718,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get voiceCommandExplainCodeNeedText => '请先粘贴或口述代码，然后再说一次“解释这段代码”。';
+
+  @override
+  String get menuTitle => '我能为你做什么？';
+
+  @override
+  String get menuSubtitle => '点一项，或随时说“打开菜单”。';
 }

@@ -731,4 +731,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get voiceCommandExplainCodeNeedText =>
       'まずコードを貼るか口述してから、もう一度「このコードを説明して」と言ってください。';
+
+  @override
+  String get menuTitle => '何をお手伝いしましょうか？';
+
+  @override
+  String get menuSubtitle => '1つタップするか、「メニューを開いて」と言ってください。';
 }

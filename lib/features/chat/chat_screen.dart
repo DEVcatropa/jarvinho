@@ -21,7 +21,7 @@ import '../orchestrator/orchestrator_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.app, this.onOpenTab});
+  const ChatScreen({super.key, required this.app, this.onOpenTab, this.onOpenMenu});
   final AppController app;
 
   /// Switches the home tab (0 chat, 1 interview, 2 GitHub, 3 lab,
@@ -30,6 +30,7 @@ class ChatScreen extends StatefulWidget {
   /// commands like "abre as configurações". Null in tests that show the
   /// chat alone; navigation commands then do nothing.
   final void Function(int tab)? onOpenTab;
+  final void Function()? onOpenMenu;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -386,6 +387,8 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       case VoiceIntent.explainCode:
         _explainCodeByVoice(note);
+      case VoiceIntent.openMenu:
+        widget.onOpenMenu?.call();
     }
   }
 
