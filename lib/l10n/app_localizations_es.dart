@@ -308,27 +308,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get voiceCommandExplainErrorSoon =>
-      'Explicar errores por voz aún no está disponible.';
-
-  @override
-  String get voiceCommandCompareModelsSoon =>
-      'Comparar modelos por voz aún no está disponible.';
-
-  @override
-  String get voiceCommandPromptLibrarySoon =>
-      'La biblioteca de prompts aún no está disponible.';
-
-  @override
-  String voiceCommandUsePromptSoon(String prompt) {
-    return 'El prompt \"$prompt\" aún no se puede usar.';
-  }
-
-  @override
-  String get voiceCommandInterviewSoon =>
-      'Iniciar una entrevista por voz aún no está disponible.';
-
-  @override
   String voiceCommandPullRequest(int number) {
     return 'Abriendo GitHub: pull request #$number.';
   }
@@ -540,4 +519,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get voiceCommandNothingToRegenerate =>
       'Aún no hay una respuesta para regenerar.';
+
+  @override
+  String get voiceCommandExplainErrorNeedText =>
+      'Pega primero el error y luego di \"explica este error\" otra vez.';
+
+  @override
+  String voiceCommandPromptLoaded(String name) {
+    return 'Prompt \"$name\" cargado. Complétalo y envíalo.';
+  }
+
+  @override
+  String voiceCommandPromptNotFound(String name) {
+    return 'No se encontró ningún prompt llamado \"$name\". Abre la biblioteca de prompts para ver los nombres.';
+  }
 }

@@ -32,6 +32,16 @@ void main() {
       expect(parseVoiceCommand('usa o prompt de testes')?.promptName, 'testes');
     });
 
+    test('camera and robot team', () {
+      expect(intentOf('abre a câmera'), VoiceIntent.openCamera);
+      expect(intentOf('fotografa o código'), VoiceIntent.openCamera);
+      expect(intentOf('tira uma foto do código'), VoiceIntent.openCamera);
+      expect(intentOf('escaneia o código'), VoiceIntent.openCamera);
+      expect(intentOf('abre a equipe de robôs'), VoiceIntent.openOrchestrator);
+      expect(intentOf('abre o orquestrador'), VoiceIntent.openOrchestrator);
+      expect(intentOf('mostra a equipe de robôs'), VoiceIntent.openOrchestrator);
+    });
+
     test('builds and interview', () {
       expect(intentOf('verifica os builds'), VoiceIntent.checkBuilds);
       expect(intentOf('como estão os builds?'), VoiceIntent.checkBuilds);
@@ -90,6 +100,11 @@ void main() {
       expect(intentOf('clear the history'), VoiceIntent.clearHistory);
       expect(intentOf('regenerate the answer'), VoiceIntent.regenerate);
       expect(intentOf('generate another answer'), VoiceIntent.regenerate);
+      expect(intentOf('open the camera'), VoiceIntent.openCamera);
+      expect(intentOf('scan the code'), VoiceIntent.openCamera);
+      expect(intentOf('photograph the code'), VoiceIntent.openCamera);
+      expect(intentOf('open the robot team'), VoiceIntent.openOrchestrator);
+      expect(intentOf('open the orchestrator'), VoiceIntent.openOrchestrator);
       expect(intentOf('stop speaking'), VoiceIntent.stopSpeaking);
       expect(intentOf('please stop talking'), VoiceIntent.stopSpeaking);
     });
@@ -108,6 +123,9 @@ void main() {
         'summarize the pull request discussion we had',
         'open settings in the other app and check the builds',
         'the interview starts tomorrow at nine',
+        'abre a câmera do celular para tirar uma foto da família',
+        'open the camera app on my phone',
+        'a equipe de robôs da fábrica parou',
       ]) {
         expect(parseVoiceCommand(phrase), isNull, reason: phrase);
       }

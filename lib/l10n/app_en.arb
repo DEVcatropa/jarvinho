@@ -176,18 +176,6 @@
       }
     }
   },
-  "voiceCommandExplainErrorSoon": "Explaining errors by voice is not available yet.",
-  "voiceCommandCompareModelsSoon": "Comparing models by voice is not available yet.",
-  "voiceCommandPromptLibrarySoon": "The prompt library is not available yet.",
-  "voiceCommandUsePromptSoon": "The prompt \"{prompt}\" cannot be used yet.",
-  "@voiceCommandUsePromptSoon": {
-    "placeholders": {
-      "prompt": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceCommandInterviewSoon": "Starting an interview by voice is not available yet.",
   "voiceCommandPullRequest": "Opening GitHub: pull request #{number}.",
   "@voiceCommandPullRequest": {
     "placeholders": {
@@ -305,5 +293,22 @@
   "roleSpecialist": "Specialist",
   "roleVerifier": "Verifier",
   "voiceCommandBuilds": "Opening GitHub to check the builds.",
-  "voiceCommandNothingToRegenerate": "There is no answer to regenerate yet."
+  "voiceCommandNothingToRegenerate": "There is no answer to regenerate yet.",
+  "voiceCommandExplainErrorNeedText": "Paste the error first, then say \"explain this error\" again.",
+  "voiceCommandPromptLoaded": "Prompt \"{name}\" loaded. Complete it and send.",
+  "@voiceCommandPromptLoaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceCommandPromptNotFound": "No prompt named \"{name}\" was found. Open the prompt library to see the names.",
+  "@voiceCommandPromptNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

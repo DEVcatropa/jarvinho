@@ -150,13 +150,11 @@
     "roleCoordinator": "Koordinator",
     "roleSpecialist": "Spezialist",
     "roleVerifier": "Prüfer",
-    "voiceCommandExplainErrorSoon": "Fehler per Sprache zu erklären ist noch nicht verfügbar.",
-    "voiceCommandCompareModelsSoon": "Modelle per Sprache zu vergleichen ist noch nicht verfügbar.",
-    "voiceCommandPromptLibrarySoon": "Die Prompt-Bibliothek ist noch nicht verfügbar.",
-    "voiceCommandUsePromptSoon": "Der Prompt „{prompt}“ kann noch nicht verwendet werden.",
-    "voiceCommandInterviewSoon": "Ein Interview per Sprache zu starten ist noch nicht verfügbar.",
     "voiceCommandPullRequest": "GitHub wird geöffnet: Pull Request #{number}.",
     "voiceCommandBuilds": "GitHub wird geöffnet, um die Builds zu prüfen.",
-    "voiceCommandNothingToRegenerate": "Es gibt noch keine Antwort zum erneuten Erstellen."
+    "voiceCommandNothingToRegenerate": "Es gibt noch keine Antwort zum erneuten Erstellen.",
+    "voiceCommandExplainErrorNeedText": "Füge zuerst den Fehler ein und sage dann noch einmal „erkläre diesen Fehler“.",
+    "voiceCommandPromptLoaded": "Prompt „{name}“ geladen. Vervollständige ihn und sende ihn.",
+    "voiceCommandPromptNotFound": "Kein Prompt namens „{name}“ gefunden. Öffne die Prompt-Bibliothek, um die Namen zu sehen."
   }
 }

@@ -303,10 +303,9 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  /// Runs a recognized voice command. Intents whose feature has not
-  /// landed yet (error explainer, model comparison,
-  /// prompt library) say so in the app's language; when the feature merges,
-  /// only its case here changes. See voice_commands.dart for the
+  /// Runs a recognized voice command against the real feature: the
+  /// error explainer, model comparison, the prompt library, the camera
+  /// and the robot team included. See voice_commands.dart for the
   /// intent-to-feature mapping.
   void _runVoiceCommand(VoiceCommand command) {
     final t = AppLocalizations.of(context);
@@ -345,16 +344,59 @@ class _ChatScreenState extends State<ChatScreen> {
       case VoiceIntent.stopSpeaking:
         widget.app.voice.stopSpeaking();
       case VoiceIntent.explainError:
-        note(t.voiceCommandExplainErrorSoon);
+        _explainErrorByVoice(note);
       case VoiceIntent.compareModels:
-        note(t.voiceCommandCompareModelsSoon);
+        if (!_busy) _compare();
       case VoiceIntent.openPromptLibrary:
-        note(t.voiceCommandPromptLibrarySoon);
+        if (!_busy) _openPrompts();
       case VoiceIntent.usePrompt:
-        note(t.voiceCommandUsePromptSoon(command.promptName ?? ''));
+        _usePromptByVoice(command.promptName ?? '', note);
+      case VoiceIntent.openCamera:
+        if (!_busy) _scanCode();
+      case VoiceIntent.openOrchestrator:
+        if (!_busy) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => OrchestratorScreen(app: widget.app)),
+          );
+        }
       case VoiceIntent.startInterview:
         widget.onOpenTab?.call(1);
     }
+  }
+
+  /// "Explica esse erro": explains the error already in the input box,
+  /// or the last message when that is the pasted error. With neither,
+  /// asks the user to paste one first instead of sending nothing.
+  void _explainErrorByVoice(void Function(String) note) {
+    if (_busy) return;
+    final t = AppLocalizations.of(context);
+    if (_input.text.trim().isEmpty) {
+      final last = _messages.isEmpty ? null : _messages.last;
+      if (last != null && looksLikeError(last.text)) {
+        _input.text = last.text;
+      } else {
+        note(t.voiceCommandExplainErrorNeedText);
+        return;
+      }
+    }
+    _explainError();
+  }
+
+  /// "Usa o prompt revisão de código": loads the named prompt into the
+  /// input box, ready to complete and send, exactly like tapping it in
+  /// the library. An unknown name is reported, never guessed.
+  void _usePromptByVoice(String spoken, void Function(String) note) {
+    if (_busy) return;
+    final t = AppLocalizations.of(context);
+    final pt = Localizations.localeOf(context).languageCode == 'pt';
+    final prompt = widget.app.prompts.findByName(spoken, pt: pt);
+    if (prompt == null) {
+      note(t.voiceCommandPromptNotFound(spoken));
+      return;
+    }
+    setState(() => _input.text = prompt.text);
+    note(t.voiceCommandPromptLoaded(prompt.name));
   }
 
   @override

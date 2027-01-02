@@ -154,12 +154,10 @@
   "roleCoordinator": "Coordinateur",
   "roleSpecialist": "Spécialiste",
   "roleVerifier": "Vérificateur",
-  "voiceCommandExplainErrorSoon": "Expliquer les erreurs à la voix n'est pas encore disponible.",
-  "voiceCommandCompareModelsSoon": "Comparer les modèles à la voix n'est pas encore disponible.",
-  "voiceCommandPromptLibrarySoon": "La bibliothèque de prompts n'est pas encore disponible.",
-  "voiceCommandUsePromptSoon": "Le prompt « {prompt} » ne peut pas encore être utilisé.",
-  "voiceCommandInterviewSoon": "Démarrer un entretien à la voix n'est pas encore disponible.",
   "voiceCommandPullRequest": "Ouverture de GitHub : pull request #{number}.",
   "voiceCommandBuilds": "Ouverture de GitHub pour vérifier les builds.",
-  "voiceCommandNothingToRegenerate": "Il n'y a pas encore de réponse à régénérer."
+  "voiceCommandNothingToRegenerate": "Il n'y a pas encore de réponse à régénérer.",
+  "voiceCommandExplainErrorNeedText": "Collez d'abord l'erreur, puis dites à nouveau « explique cette erreur ».",
+  "voiceCommandPromptLoaded": "Prompt « {name} » chargé. Complétez-le et envoyez-le.",
+  "voiceCommandPromptNotFound": "Aucun prompt nommé « {name} » trouvé. Ouvrez la bibliothèque de prompts pour voir les noms."
 }

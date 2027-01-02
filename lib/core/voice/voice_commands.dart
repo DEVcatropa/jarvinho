@@ -12,11 +12,13 @@
 ///
 /// | Intent                | Feature it drives                              |
 /// |-----------------------|------------------------------------------------|
-/// | explainError          | Error explainer (not merged yet: placeholder)  |
+/// | explainError          | Explain the error in the input or last message |
 /// | summarizePullRequest  | GitHub tab; number kept for the PR summarizer  |
-/// | compareModels         | Model comparison (not merged: placeholder)     |
-/// | openPromptLibrary     | Prompt library (not merged: placeholder)       |
+/// | compareModels         | Model comparison screen                        |
+/// | openPromptLibrary     | Prompt library screen                          |
 /// | usePrompt             | Prompt library entry named by [promptName]     |
+/// | openCamera            | Photograph code with the camera                |
+/// | openOrchestrator      | Robot team (orchestrator) screen               |
 /// | checkBuilds           | GitHub tab, which shows the latest build run   |
 /// | startInterview        | Interview tab                                  |
 /// | openSettings          | Settings tab                                   |
@@ -25,15 +27,16 @@
 /// | clearHistory          | Clear-history confirmation dialog              |
 /// | regenerate            | Regenerate the last assistant answer           |
 /// | stopSpeaking          | Stop reading the current reply aloud           |
-///
-/// When a placeholder feature lands, only the chat screen's handler for
-/// its intent changes; the parser and its arguments stay as they are.
+/// The chat screen runs each intent against the real feature; the
+/// parser and its arguments stay as they are.
 enum VoiceIntent {
   explainError,
   summarizePullRequest,
   compareModels,
   openPromptLibrary,
   usePrompt,
+  openCamera,
+  openOrchestrator,
   checkBuilds,
   startInterview,
   openSettings,
@@ -191,6 +194,27 @@ final _patterns = <(VoiceIntent, RegExp)>[
     ),
   ),
   (VoiceIntent.usePrompt, RegExp(r'^(?:usa|usar|use|utiliza|utilizar)(?: (?:o|the))? prompt (.+)$')),
+  // Photograph code with the camera.
+  (
+    VoiceIntent.openCamera,
+    RegExp(
+      r'^(?:abre|abrir|abra|open)(?: (?:a|the))? (?:camera|photo camera)$',
+    ),
+  ),
+  (
+    VoiceIntent.openCamera,
+    RegExp(
+      r'^(?:fotografa|fotografar|fotografe|tira uma foto|tirar uma foto|photograph|scan|escaneia|escanear)(?: (?:o|a|do|da|the))? (?:codigo|code)$',
+    ),
+  ),
+  (VoiceIntent.openCamera, RegExp(r'^(?:scan|photograph) (?:the )?code$')),
+  // Robot team / orchestrator.
+  (
+    VoiceIntent.openOrchestrator,
+    RegExp(
+      r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:a|o|the))? (?:equipe de robos|orquestrador|robot team|orchestrator)$',
+    ),
+  ),
   // Check the builds.
   (
     VoiceIntent.checkBuilds,

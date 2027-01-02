@@ -298,23 +298,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get voiceCommandExplainErrorSoon => '音声でエラーを説明する機能はまだ利用できません。';
-
-  @override
-  String get voiceCommandCompareModelsSoon => '音声でモデルを比較する機能はまだ利用できません。';
-
-  @override
-  String get voiceCommandPromptLibrarySoon => 'プロンプトライブラリはまだ利用できません。';
-
-  @override
-  String voiceCommandUsePromptSoon(String prompt) {
-    return 'プロンプト「$prompt」はまだ使えません。';
-  }
-
-  @override
-  String get voiceCommandInterviewSoon => '音声で面接を始める機能はまだ利用できません。';
-
-  @override
   String voiceCommandPullRequest(int number) {
     return 'GitHubを開きます: pull request #$number。';
   }
@@ -520,4 +503,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get voiceCommandNothingToRegenerate => '再生成できる回答がまだありません。';
+
+  @override
+  String get voiceCommandExplainErrorNeedText =>
+      'まずエラーを貼り付けてから、もう一度「このエラーを説明して」と言ってください。';
+
+  @override
+  String voiceCommandPromptLoaded(String name) {
+    return 'プロンプト「$name」を読み込みました。続きを書いて送信してください。';
+  }
+
+  @override
+  String voiceCommandPromptNotFound(String name) {
+    return '「$name」というプロンプトは見つかりませんでした。プロンプトライブラリで名前を確認してください。';
+  }
 }

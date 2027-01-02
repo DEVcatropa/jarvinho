@@ -18,4 +18,16 @@ void main() {
     expect(store.findByName('revisao owasp', pt: true), isNotNull);
     expect(store.findByName('inexistente', pt: true), isNull);
   });
+
+  test('voice names match seed prompts loosely', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PromptLibraryStore(await SharedPreferences.getInstance());
+    // Noun form, articles and word order differ from the seed names.
+    expect(store.findByName('revisao de codigo', pt: true)?.name, 'Revisar código');
+    expect(store.findByName('code review', pt: false)?.name, 'Review code');
+    expect(store.findByName('testes', pt: true)?.name, 'Gerar teste');
+    expect(store.findByName('owasp', pt: true)?.name, 'Revisão OWASP');
+    expect(store.findByName('explicar', pt: true), isNull); // ambiguous
+    expect(store.findByName('receita de bolo', pt: true), isNull);
+  });
 }
