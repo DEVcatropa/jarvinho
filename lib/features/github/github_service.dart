@@ -99,6 +99,7 @@ class GithubService {
       baseRef: (pr['base'] as Map?)?['ref'] as String?,
       headRef: (pr['head'] as Map?)?['ref'] as String?,
       draft: pr['draft'] as bool? ?? false,
+      mergeable: pr['mergeable'] as bool?,
       files: [
         for (final f in results[1] as List)
           PrFileChange(

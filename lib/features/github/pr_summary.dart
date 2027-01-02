@@ -1,4 +1,5 @@
 import '../../core/llm/llm_provider.dart';
+import 'diff_analysis.dart';
 
 /// Caps for what one pull request may send to the AI, so a huge diff stays
 /// cheap and fits small local models. The file list and the description are
@@ -43,6 +44,7 @@ class PullRequestDetails {
     this.baseRef,
     this.headRef,
     this.draft = false,
+    this.mergeable,
   });
 
   final String repo;
@@ -59,6 +61,9 @@ class PullRequestDetails {
   final String? baseRef;
   final String? headRef;
   final bool draft;
+
+  /// GitHub's mergeable verdict; null while GitHub is still computing.
+  final bool? mergeable;
 }
 
 String _cut(String text, int max) =>
@@ -72,17 +77,26 @@ String prSummaryPrompt(PullRequestDetails pr, String languageName) {
   var patchBudget = maxPrPatchCharsTotal;
   final fileLines = <String>[];
   for (final f in shown) {
-    final from = f.previousPath == null ? '' : ' (was ${_cut(f.previousPath!, 120)})';
-    fileLines.add('- ${_cut(f.path, 120)}$from: ${f.status}, +${f.additions} -${f.deletions}');
+    final from = f.previousPath == null
+        ? ''
+        : ' (was ${_cut(f.previousPath!, 120)})';
+    fileLines.add(
+      '- ${_cut(f.path, 120)}$from: ${f.status}, +${f.additions} -${f.deletions}',
+    );
     final patch = f.patch;
     if (patch != null && patch.isNotEmpty && patchBudget > 0) {
-      final room = patchBudget < maxPrPatchCharsPerFile ? patchBudget : maxPrPatchCharsPerFile;
+      final room = patchBudget < maxPrPatchCharsPerFile
+          ? patchBudget
+          : maxPrPatchCharsPerFile;
       final piece = _cut(patch, room);
       patchBudget -= piece.length;
       fileLines.add(piece);
     }
   }
   final hidden = pr.changedFiles - shown.length;
+  // Deterministic diff analysis (#29) computed locally; the model
+  // summarizes it, it does not invent risks/conflicts.
+  final analysis = analyzePullRequestDiff(pr, mergeable: pr.mergeable);
   final facts = [
     'Repository: ${pr.repo}',
     'Pull request #${pr.number}${pr.draft ? ' (draft)' : ''}: ${_cut(pr.title, 300)}',
@@ -90,7 +104,14 @@ String prSummaryPrompt(PullRequestDetails pr, String languageName) {
     if (pr.baseRef != null && pr.headRef != null)
       'Branches: ${_cut(pr.headRef!, 80)} into ${_cut(pr.baseRef!, 80)}',
     'Files changed: ${pr.changedFiles} (+${pr.additions} -${pr.deletions} lines)',
-    if (pr.body.trim().isNotEmpty) 'Description:\n${_cut(pr.body.trim(), maxPrBodyChars)}',
+    'Local diff analysis: ${analysis.summary}',
+    if (analysis.risks.isNotEmpty)
+      'Risks: ${analysis.risks.map((r) => '${r.level.name} ${r.path} ${r.message}').join('; ')}',
+    if (analysis.conflictSignals.isNotEmpty)
+      'Conflict signals: ${analysis.conflictSignals.join('; ')}',
+    'Suggested commit: ${analysis.suggestedCommit}',
+    if (pr.body.trim().isNotEmpty)
+      'Description:\n${_cut(pr.body.trim(), maxPrBodyChars)}',
     'Changed files${hidden > 0 ? ' (first ${shown.length} shown, $hidden more not shown)' : ''}:',
     ...fileLines,
   ].join('\n');
@@ -108,4 +129,5 @@ Future<String> summarizePullRequest(
   PullRequestDetails pr,
   LlmProvider provider,
   String languageName,
-) => provider.complete([ChatMessage('user', prSummaryPrompt(pr, languageName))]);
+) =>
+    provider.complete([ChatMessage('user', prSummaryPrompt(pr, languageName))]);
