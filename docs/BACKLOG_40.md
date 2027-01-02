@@ -293,7 +293,7 @@ execução, critérios de sucesso, verificação independente e registro auditá
 | **Watchdog** | Monitorar tarefas travadas e falhas | Leitura de estado/logs | Sem escrita; alerta apenas | Detecta travamento no prazo | Evaluator revisa alertas |
 | **Researcher** | Pesquisar documentação, GitHub, fontes técnicas | Firecrawl/busca (rede leitura) | Teto de chamadas/dia; fontes citadas | Resposta com fontes verificáveis | Security confere fontes |
 | **Developer** | Implementar alterações com aprovação e testes | Leitura/escrita em diretório autorizado, testes | Patch só com diff aprovado; rollback | Testes verdes + diff revisado | Evaluator + testes |
-| **Security** | Auditar código, dependências e permissões | Leitura, scanners, presets MCP | Somente leitura; sem exploração | Achados com evidência e severidade | Revisão humana |
+| **Security** | Auditar código, dependências e permissões | Leitura, scanners, presets MCP; **motor especializado: Sentinel** (`lib/features/sentinel/`, supply chain/SBOM/threat intel — não é um 6º agente) | Somente leitura (+ rede de advisories); sem exploração; escrita/exclusão/execução nunca | Achados com evidência e severidade | Revisão humana |
 | **Evaluator** | Medir qualidade/confiabilidade dos outros | Leitura de trilhas e métricas | Não executa tarefa avaliada | Placar reproduzível | Benchmark (item 40) |
 
 Regras comuns:

@@ -1,7 +1,23 @@
 # Jarvinho Sentinel
 
-Supply-chain defense skill: a permanent guard for a developer's
-repositories. It complements the existing Defense Lab, site check
+Supply-chain defense engine: a permanent guard for a developer's
+repositories.
+
+**Sentinel is the specialized engine of the backlog's Security agent**
+(`docs/BACKLOG_40.md`, "Arquitetura dos 5 agentes") — not a sixth
+agent and not a duplicate of Security. Security's mandate is auditing
+code, dependencies and permissions, read-only, with no exploitation;
+Sentinel is how it audits dependencies and supply chain. The wiring
+lives in `lib/features/sentinel/security_agent.dart`: per-operation
+permissions (read/write/delete/execute/network, backlog item 2) with
+the engine holding read + network only, so it can inventory, look up
+advisories, rank findings and propose proven fixes, but can never
+write, delete or execute. The module is independent — Sentinel core
+depends on nothing in MCP, chat or the UI — and integration tests
+(`test/sentinel_mcp_permissions_test.dart`) cover MCP tool results as
+untrusted data, per-operation tool gating, and external content
+(lockfiles, advisories, tool output) being unable to instruct
+Sentinel, grant it an operation, or approve a fix. It complements the existing Defense Lab, site check
 (Mozilla Observatory), OWASP/NIST/MITRE knowledge base, gitleaks,
 dependency-review and OpenSSF Scorecard — it does not duplicate them.
 What was missing, and Sentinel adds: dependency inventory of any

@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 /// Jarvinho Sentinel: supply-chain defense for a developer's projects.
+/// Sentinel is the specialized engine of the backlog's Security agent
+/// (docs/BACKLOG_40.md), wired in security_agent.dart — not a separate
+/// agent. This core is independent of MCP, chat and UI.
 ///
 /// Phase 1 inventory/SBOM, phase 2 threat-intel signals (see
 /// threat_intel.dart), phase 3 exploitability prioritization, phase 4
