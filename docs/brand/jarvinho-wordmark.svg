@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1027 300" role="img" aria-labelledby="t">
+  <title id="t">Jarvinho</title>
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D9488"/>
+      <stop offset="0.55" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E293B"/>
+      <stop offset="1" stop-color="#0B1226"/>
+    </linearGradient>
+  </defs>
+  <!-- mascot (same geometry as mascote-jarvinho.svg) -->
+  <g transform="translate(14 14) scale(0.531)">
+    <rect width="512" height="512" rx="116" fill="url(#brand)"/>
+    <line x1="256" y1="58" x2="256" y2="104" stroke="#F8FAFC" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="256" cy="48" r="24" fill="#FACC15"/>
+    <rect x="62" y="224" width="44" height="104" rx="22" fill="#312E81"/>
+    <rect x="406" y="224" width="44" height="104" rx="22" fill="#312E81"/>
+    <rect x="96" y="104" width="320" height="300" rx="92" fill="#F8FAFC"/>
+    <rect x="132" y="140" width="248" height="228" rx="64" fill="url(#face)"/>
+    <circle cx="202" cy="238" r="26" fill="#2DD4BF"/>
+    <circle cx="211" cy="229" r="8" fill="#F0FDFA"/>
+    <path d="M288 238 Q316 218 344 238" fill="none" stroke="#2DD4BF" stroke-width="17" stroke-linecap="round"/>
+    <path d="M202 312 Q262 344 322 300" fill="none" stroke="#A5B4FC" stroke-width="16" stroke-linecap="round"/>
+    <rect x="226" y="424" width="60" height="14" rx="7" fill="#F8FAFC" opacity="0.85"/>
+  </g>
+  <!-- stylized lettering: heavy lowercase, tight tracking, brand gradient -->
+  <g fill="url(#brand)">
+      <path transform="translate(308.0 202.0) scale(0.16800 -0.16800)" d="M61 691Q61 742 90.5 759.0Q120 776 162 776Q203 776 233.5 759.0Q264 742 264 691Q264 642 233.5 624.5Q203 607 162 607Q120 607 90.5 624.5Q61 642 61 691ZM52 -240Q29 -240 -1.0 -236.5Q-31 -233 -51 -228V-79Q-35 -83 -21.5 -85.5Q-8 -88 8 -88Q31 -88 48.5 -71.5Q66 -55 66 -5V553H257V-45Q257 -95 237.5 -139.5Q218 -184 173.0 -212.0Q128 -240 52 -240Z"/>
+      <path transform="translate(358.4 202.0) scale(0.16800 -0.16800)" d="M336 563Q441 563 500.0 511.0Q559 459 559 363V0H427L390 73H386Q363 44 338.5 25.5Q314 7 282.0 -1.5Q250 -10 204 -10Q132 -10 84.0 34.0Q36 78 36 169Q36 258 97.5 301.0Q159 344 276 349L368 352V360Q368 397 350.0 412.5Q332 428 301 428Q268 428 228.0 416.5Q188 405 147 387L92 513Q140 538 200.5 550.5Q261 563 336 563ZM325 245Q273 243 251.5 226.5Q230 210 230 180Q230 152 245.0 138.5Q260 125 285 125Q320 125 344.5 147.0Q369 169 369 204V247Z"/>
+      <path transform="translate(459.1 202.0) scale(0.16800 -0.16800)" d="M400 563Q416 563 433.0 561.0Q450 559 458 557L441 377Q431 379 416.5 381.0Q402 383 376 383Q352 383 324.5 376.0Q297 369 277.0 345.5Q257 322 257 272V0H66V553H208L238 465H247Q270 506 311.5 534.5Q353 563 400 563Z"/>
+      <path transform="translate(533.9 202.0) scale(0.16800 -0.16800)" d="M211 0 0 553H199L293 226Q295 222 298.5 204.0Q302 186 302 170H305Q305 187 308.5 202.0Q312 217 314 225L412 553H611L400 0Z"/>
+      <path transform="translate(632.5 202.0) scale(0.16800 -0.16800)" d="M163 776Q204 776 234.5 759.0Q265 742 265 691Q265 642 234.5 624.5Q204 607 163 607Q121 607 91.5 624.5Q62 642 62 691Q62 742 91.5 759.0Q121 776 163 776ZM258 553V0H67V553Z"/>
+      <path transform="translate(683.1 202.0) scale(0.16800 -0.16800)" d="M412 563Q498 563 552.0 515.0Q606 467 606 360V0H415V302Q415 357 399.0 385.0Q383 413 348 413Q294 413 275.5 369.0Q257 325 257 242V0H66V553H210L236 480H243Q269 519 311.5 541.0Q354 563 412 563Z"/>
+      <path transform="translate(791.7 202.0) scale(0.16800 -0.16800)" d="M257 652Q257 591 254.0 549.0Q251 507 249 485H258Q285 528 323.0 545.5Q361 563 410 563Q465 563 509.0 542.0Q553 521 579.5 476.5Q606 432 606 360V0H414V302Q414 413 348 413Q296 413 276.5 369.0Q257 325 257 243V0H66V760H257Z"/>
+      <path transform="translate(900.3 202.0) scale(0.16800 -0.16800)" d="M594 278Q594 139 520.0 64.5Q446 -10 317 -10Q237 -10 175.0 23.5Q113 57 77.5 121.5Q42 186 42 278Q42 415 116.0 489.0Q190 563 320 563Q400 563 461.5 530.0Q523 497 558.5 433.5Q594 370 594 278ZM236 278Q236 207 255.0 169.5Q274 132 319 132Q363 132 381.5 169.5Q400 207 400 278Q400 349 381.5 385.0Q363 421 318 421Q275 421 255.5 385.0Q236 349 236 278Z"/>
+  </g>
+</svg>

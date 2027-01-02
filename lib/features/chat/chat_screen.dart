@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_controller.dart';
+import '../../core/brand/jarvinho_wordmark.dart';
 import '../../core/knowledge/knowledge_base.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security/site_check.dart';
@@ -461,7 +462,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.appTitle),
+        title: const JarvinhoWordmark(height: 38),
         actions: [
           IconButton(
             tooltip: t.guideTitle,
