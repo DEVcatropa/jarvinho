@@ -233,5 +233,6 @@
   "setupSaveTest": "Guardar y probar",
   "setupDone": "¡Listo! Tu IA está configurada y probada.",
   "setupFailed": "Todavía no funcionó.",
-  "settingsNaturalVoice": "Voz natural automática."
+  "settingsNaturalVoice": "Voz natural automática.",
+  "settingsPersonality": "Personalidad sarcástica"
 }

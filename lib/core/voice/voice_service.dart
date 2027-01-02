@@ -48,6 +48,15 @@ Map<String, String>? pickVoice(List<Map<String, String>> voices, String lang) {
   return sorted.first;
 }
 
+/// Cleans markdown/code for speech: no fences, links or symbols read aloud.
+String cleanForSpeech(String text) => text
+    .replaceAll(RegExp(r'```[\s\S]*?```'), ' código omitido. ')
+    .replaceAll(RegExp(r'`([^`]*)`'), r'$1')
+    .replaceAll(RegExp(r'\[([^\]]+)\]\([^)]+\)'), r'$1')
+    .replaceAll(RegExp(r'[*_#>]'), '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim();
+
 /// Microphone (speech_to_text) and speech (flutter_tts), in the app's language.
 class VoiceService {
   final _stt = SpeechToText();
@@ -83,7 +92,7 @@ class VoiceService {
   /// at once and the rest follow it, instead of one utterance for the whole
   /// reply. A new reply interrupts the one still being read.
   Future<void> speak(String text, String lang, {double rate = 0.5}) async {
-    final sentences = splitSentences(text);
+    final sentences = splitSentences(cleanForSpeech(text));
     if (sentences.isEmpty) return;
     final speech = ++_speech;
     try {

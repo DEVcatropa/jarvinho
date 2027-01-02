@@ -1465,6 +1465,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Natural voice: the best voice on this device is picked automatically. For a better Portuguese voice on Android, install the Google text-to-speech pt-BR voice.'**
   String get settingsNaturalVoice;
+
+  /// No description provided for @settingsPersonality.
+  ///
+  /// In en, this message translates to:
+  /// **'Personality: sarcastic and natural by default (change in code/settings)'**
+  String get settingsPersonality;
 }
 
 class _AppLocalizationsDelegate

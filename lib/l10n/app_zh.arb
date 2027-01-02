@@ -233,5 +233,6 @@
   "setupSaveTest": "保存并测试",
   "setupDone": "完成！AI 已设置并测试。",
   "setupFailed": "还不行。",
-  "settingsNaturalVoice": "自动选择自然语音。"
+  "settingsNaturalVoice": "自动选择自然语音。",
+  "settingsPersonality": "性格：讽刺自然"
 }

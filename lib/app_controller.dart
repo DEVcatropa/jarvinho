@@ -176,6 +176,13 @@ class AppController extends ChangeNotifier {
   String systemPrompt(BuildContext context) =>
       'You are Jarvinho, a concise voice assistant for software developers. '
       'Answer in ${languageName(context)}. Keep replies short and easy to listen to.'
+      '${switch (settings.personality) {
+        Personality.sarcastic => ' Personality: sarcastic, natural, everyday speech like a witty friend; '
+            'understand sarcasm and jokes, joke back lightly, mild swearing is fine especially if the user swears, '
+            'never abusive toward the user, always actually helpful.',
+        Personality.funny => ' Personality: funny and warm, everyday speech, jokes welcome, always helpful.',
+        Personality.normal => '',
+      }}'
       '${settings.beginnerMode ? ' The user is a beginner: use everyday words, '
           'explain any technical term the first time you use it, and end with '
           'one clear next step.' : ''}';

@@ -233,5 +233,6 @@
   "setupSaveTest": "Salvar e testar para mim",
   "setupDone": "Pronto! Sua IA está configurada e testada.",
   "setupFailed": "Ainda não funcionou.",
-  "settingsNaturalVoice": "Voz natural: a melhor voz do aparelho é escolhida automaticamente. Para uma voz em português melhor no Android, instale a voz pt-BR do Google."
+  "settingsNaturalVoice": "Voz natural: a melhor voz do aparelho é escolhida automaticamente. Para uma voz em português melhor no Android, instale a voz pt-BR do Google.",
+  "settingsPersonality": "Personalidade: sarcástico e natural por padrão"
 }
