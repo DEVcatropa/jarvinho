@@ -62,6 +62,10 @@ nenhuma. Guia completo em linguagem simples:
 [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
 - 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, qualquer
+- 🔌 **DeepSeek** (sugerido primeiro no assistente de configuração:
+  barato, com créditos grátis ao criar a conta — continua sendo sua
+  própria chave, colada uma vez), **Anthropic (Claude)**, **OpenAI**,
+  **Google Gemini**, qualquer
   servidor **compatível com OpenAI** (OpenRouter, LM Studio, Groq…), um
   modelo local pelo **Ollama**, ou o **modo demo**, sem chave nenhuma.
   O modelo é escolha sua.
@@ -173,6 +177,15 @@ aparelho e seleciona o modelo. Para o Ollama, informe o endereço do
 seu computador, por exemplo `http://192.168.0.10:11434`. (Na versão
 web, o Ollama precisa permitir a origem da página pelo
 `OLLAMA_ORIGINS`.) Detalhes: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
+Abra o assistente de configuração (ou **Configurações**): o DeepSeek
+é sugerido primeiro porque é barato e dá créditos grátis ao criar a
+conta, então você começa sem caçar chave — crie a sua em
+[platform.deepseek.com](https://platform.deepseek.com/api_keys) e cole
+uma vez. Ou escolha outro provedor de IA e cole a chave dele — ou
+fique no modo demo para conhecer primeiro. Para o Ollama,
+informe o endereço do seu computador, por exemplo
+`http://192.168.0.10:11434`. (Na versão web, o Ollama precisa permitir
+a origem da página pelo `OLLAMA_ORIGINS`.)
 
 ### Compilar do código-fonte
 

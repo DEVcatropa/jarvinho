@@ -668,6 +668,8 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get setupTitle => _s('setupTitle', super.setupTitle);
+  @override
+  String get setupDeepSeek => _s('setupDeepSeek', super.setupDeepSeek);
 
   @override
   String get setupIntro => _s('setupIntro', super.setupIntro);
@@ -767,4 +769,10 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get selfTestFailed => _s('selfTestFailed', super.selfTestFailed);
+  @override
+  String get malwarebytesHelp => _s('malwarebytesHelp', super.malwarebytesHelp);
+  @override
+  String get privacyHawkHelp => _s('privacyHawkHelp', super.privacyHawkHelp);
+  @override
+  String get daybreakHelp => _s('daybreakHelp', super.daybreakHelp);
 }
