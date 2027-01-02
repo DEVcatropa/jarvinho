@@ -41,7 +41,9 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       await SelfEvaluation(widget.app.store.prefs).record(EvaluationRecord(
         feature: 'orchestrator', verified: result.verified,
         attempts: result.attempts, latencyMs: sw.elapsedMilliseconds,
-        atMs: DateTime.now().millisecondsSinceEpoch));
+        atMs: DateTime.now().millisecondsSinceEpoch,
+        claimedComplete: result.claimedComplete,
+        confidence: result.confidence));
       if (!mounted) return;
       setState(() => _result = result);
       widget.app.voice.speak(
@@ -92,7 +94,14 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
           if (r != null) ...[
             _card('${t.roleCoordinator} · ${r.skill.name}', Icons.account_tree_outlined, r.plan),
             _card('${t.roleSpecialist} · ${r.providerUsed}', Icons.precision_manufacturing_outlined, r.answer),
-            _card(t.roleVerifier, Icons.fact_check_outlined, r.verification),
+            _card('${t.roleVerifier} · ${r.verifierProvider}', Icons.fact_check_outlined,
+              '${r.verification}\n'
+              'Confidence: ${(r.confidence * 100).round()}%'
+              '${r.uncertaintyDeclared ? ' — uncertainty declared: not enough evidence' : ''}'
+              '${r.selfVerified ? '\nSelf-verified (only one provider)' : ''}'
+              '${r.contradictions.isEmpty ? '' : '\nContradictions: ${r.contradictions.join('; ')}'}'
+              '${r.unsupportedClaims.isEmpty ? '' : '\nUnverified claims: ${r.unsupportedClaims.length}'}'
+              '${r.replansUsed == 0 ? '' : '\nReplans: ${r.replansUsed}'}'),
           ],
         ],
       ),
