@@ -259,4 +259,8 @@
   "selfTestChecklist": "Checklist OWASP à revoir.",
   "selfTestFailed": "Échec du contrôle.",
   "setupDeepSeek": "Recommandé pour commencer : DeepSeek est peu coûteux et les nouveaux comptes reçoivent des crédits gratuits. Créez votre clé gratuite à l'adresse ci-dessous, puis collez-la ici une fois. Je ne peux pas créer le compte pour vous."
+,
+  "daybreakHelp": "Daybreak est le plugin de cyberdéfense d'OpenAI pour Codex. Limite honnête : il tourne localement sur un ordinateur, sans adresse publique sur internet, donc pas de connexion directe depuis le téléphone. Si vous avez votre propre pont HTTP, collez son adresse et son jeton, puis touchez ajouter et tester.",
+  "malwarebytesHelp": "Malwarebytes vérifie si un lien, un e-mail, un téléphone ou un domaine est connu pour des arnaques ou du phishing. L'adresse est déjà remplie, sans compte ni clé : touchez ajouter et tester. Limite honnête : cela ne scanne ni ne nettoie votre téléphone ; cela vérifie seulement ce que vous partagez.",
+  "privacyHawkHelp": "PrivacyHawk montre quelles entreprises détiennent vos données personnelles et peut leur demander de les supprimer. L'adresse est déjà remplie, mais il faut un compte PrivacyHawk avec connexion OAuth (Google ou Apple). Jarvinho n'a pas encore de fenêtre de connexion : collez un jeton d'accès OAuth si vous en avez un, sinon le test automatique dira que la connexion est requise."
 }

@@ -47,4 +47,37 @@ void main() {
     expect(firecrawlCrawlArgs('https://example.com'),
         {'url': 'https://example.com', 'limit': 10});
   });
+
+  test('Malwarebytes preset prefills public endpoint, no key needed', () {
+    final preset = mcpPresets.firstWhere((p) => p.isMalwarebytes);
+    expect(preset.url, 'https://scamguard.malwarebytes.com/claude/mcp');
+    expect(preset.tools, containsAll(
+        ['reputation-check_link', 'reputation-check_email', 'reputation-check_phone']));
+    expect(preset.apiKeyUrl, isEmpty);
+  });
+
+  test('Malwarebytes automatic test lists tools without a token', () async {
+    final seen = <http.Request>[];
+    final client = MockClient((req) async {
+      seen.add(req);
+      final body = jsonDecode(req.body) as Map;
+      final result = body['method'] == 'tools/list'
+          ? {'tools': [for (final t in malwarebytesTools) {'name': t}]} : {};
+      return http.Response(
+          jsonEncode({'jsonrpc': '2.0', 'id': body['id'], 'result': result}), 200);
+    });
+    expect(await McpClient(malwarebytesMcpUrl, client: client).testAndListTools(),
+        malwarebytesTools);
+    expect(seen.every((r) => !r.headers.containsKey('authorization')), isTrue);
+  });
+
+  test('PrivacyHawk preset prefills OAuth endpoint', () {
+    final preset = mcpPresets.firstWhere((p) => p.isPrivacyHawk);
+    expect(preset.url, 'https://ai.privacyhawk.com/mcp');
+  });
+
+  test('Daybreak preset is a bridge template with no public endpoint', () {
+    final preset = mcpPresets.firstWhere((p) => p.isDaybreak);
+    expect(preset.url, isEmpty);
+  });
 }

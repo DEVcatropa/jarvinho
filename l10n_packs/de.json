@@ -254,6 +254,9 @@
     "selfTestGate": "Domain und Bestätigung nötig.",
     "selfTestHeadersOk": "Öffentliche Header gut.",
     "selfTestChecklist": "OWASP-Checkliste.",
-    "selfTestFailed": "Check fehlgeschlagen."
+    "selfTestFailed": "Check fehlgeschlagen.",
+    "daybreakHelp": "Daybreak ist OpenAIs Cyber-Defense-Plugin für Codex. Ehrliche Grenze: Es läuft lokal auf einem Computer und hat keine öffentliche Internetadresse, also keine direkte Verbindung vom Telefon. Wenn Sie eine eigene HTTP-Brücke betreiben, fügen Sie deren Adresse und Token ein und tippen Sie auf Hinzufügen und Testen.",
+    "malwarebytesHelp": "Malwarebytes prüft, ob ein Link, eine E-Mail, eine Telefonnummer oder eine Domain für Betrug oder Phishing bekannt ist. Die Adresse ist schon ausgefüllt, ohne Konto und ohne Schlüssel: einfach hinzufügen und testen. Ehrliche Grenze: Das scannt oder reinigt Ihr Telefon nicht; es prüft nur, was Sie teilen.",
+    "privacyHawkHelp": "PrivacyHawk zeigt, welche Firmen Ihre persönlichen Daten haben, und kann Löschung verlangen. Die Adresse ist schon ausgefüllt, braucht aber ein PrivacyHawk-Konto mit OAuth-Anmeldung (Google oder Apple). Jarvinho hat noch kein Anmeldefenster: Fügen Sie ein OAuth-Zugriffstoken ein, falls vorhanden, sonst meldet der automatische Test, dass Anmeldung nötig ist."
   }
 }

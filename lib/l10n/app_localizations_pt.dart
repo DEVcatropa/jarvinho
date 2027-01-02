@@ -877,6 +877,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get setupDeepSeek =>
       'Recomendado para começar: o DeepSeek é barato e contas novas ganham créditos grátis. Crie sua chave gratuita no endereço abaixo e cole aqui uma vez. Não consigo criar a conta por você.';
+
+  @override
+  String get daybreakHelp =>
+      'O Daybreak é o plugin de defesa cibernética da OpenAI para o Codex: varreduras de segurança, achados e correções no seu próprio repositório. Limite honesto: ele roda localmente num computador e não tem endereço público na internet, então não conecta direto do celular. Se você roda sua própria ponte HTTP para ele, cole o endereço da ponte e o token abaixo e toque em adicionar e testar.';
+
+  @override
+  String get malwarebytesHelp =>
+      'O Malwarebytes confere se um link, e-mail, telefone ou domínio é conhecido por golpes ou phishing, usando a inteligência de ameaças do Malwarebytes. O endereço já está preenchido e não precisa de conta nem chave: é só tocar em adicionar e testar, e eu confiro a conexão automaticamente. Limite honesto: isso não escaneia nem limpa seu celular; só confere itens que você compartilhar.';
+
+  @override
+  String get privacyHawkHelp =>
+      'O PrivacyHawk mostra quais empresas têm seus dados pessoais, seu Privacy Score, e pode pedir que empresas apaguem seus dados. O endereço já está preenchido, mas precisa de uma conta PrivacyHawk com login OAuth (Google ou Apple, o mesmo método usado para criar a conta). O Jarvinho ainda não tem janela de login: cole um token de acesso OAuth abaixo se tiver um, senão o teste automático vai responder que o login é necessário.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
