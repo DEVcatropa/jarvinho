@@ -233,7 +233,7 @@ Duplicação, acoplamento, componentes complexos demais.
 - **Aceitação:** relatório com métricas e candidatos a refatoração.
 - **Implementação:** análise estática local.
 
-### 35. Documentação automática (35) **[implementado: API pública nova/alterada sem doc sinalizada + rascunho gerado; checagem no CI em modo aviso — `lib/features/devtools/auto_documentation.dart`, `tool/check_public_api_docs.dart`]**
+### 35. Documentação automática (35) **[implementado: API pública nova/alterada sem doc sinalizada + rascunho gerado; checagem de diff pronta para o CI em modo aviso (snippet em docs/DEVTOOLS.md; integração sem permissão de workflows para ligar) — `lib/features/devtools/auto_documentation.dart`, `tool/check_public_api_docs.dart`]**
 Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.

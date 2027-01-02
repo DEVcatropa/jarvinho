@@ -98,7 +98,24 @@ Extracts public top-level declarations, compares before/after, and
 flags added/signature-changed public API with neither a `///` doc
 comment nor a mention in the docs. Drafts Markdown documentation
 from signatures/doc comments with TODO placeholders, for review —
-never applied automatically. CI runs
-`tool/check_public_api_docs.dart` on the PR diff in warn mode
-(annotations, exit 0); `--strict` exists for when the team chooses
-to enforce it.
+never applied automatically. `tool/check_public_api_docs.dart`
+checks a PR diff in warn mode (annotations, exit 0); `--strict`
+exists for when the team chooses to enforce it.
+
+> CI wiring note: the GitHub integration used to publish this PR
+> cannot modify `.github/workflows/*` (403, no workflows
+> permission), so the step below is ready to paste into
+> `.github/workflows/ci.yml` by a maintainer — it is **not** in
+> this PR's diff:
+>
+> ```yaml
+>       - name: Public API documentation check (warn)
+>         if: github.event_name == 'pull_request'
+>         continue-on-error: true
+>         env:
+>           BASE_REF: ${{ github.base_ref }}
+>         run: |
+>           git fetch --no-tags --depth=1 origin "$BASE_REF"
+>           git diff FETCH_HEAD HEAD > "$RUNNER_TEMP/pr.diff"
+>           dart tool/check_public_api_docs.dart "$RUNNER_TEMP/pr.diff"
+> ```

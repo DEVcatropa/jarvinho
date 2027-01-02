@@ -25,7 +25,9 @@ Backlog P2 dev tools (#29–#35, docs/DEVTOOLS.md):
 - Architectural analysis: local metrics, duplication, coupling,
   import cycles and layering, with ranked refactor candidates.
 - Automatic documentation: undocumented public-API changes flagged
-  with a generated draft for review; CI checks PR diffs in warn mode.
+  with a generated draft for review; diff check tool ready for CI
+  warn mode (workflow step in docs/DEVTOOLS.md, needs a maintainer
+  to paste: the publishing integration has no workflows permission).
 - New Dev tools screen (home menu) running only allowlisted commands
   behind explicit taps; no new shell surface.
 
