@@ -5,6 +5,7 @@ import 'app_controller.dart';
 import 'core/storage/settings_store.dart';
 import 'features/chat/chat_screen.dart';
 import 'features/defense_lab/defense_lab_screen.dart';
+import 'features/guide/guide_screen.dart';
 import 'features/github/github_screen.dart';
 import 'features/interview/interview_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -64,6 +65,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    // First run: the welcome/guide comes before the tabs, once.
+    if (!widget.app.settings.seenWelcome) {
+      return GuideScreen(
+        app: widget.app,
+        onDone: () => widget.app.saveSettings(
+          widget.app.settings.copyWith(seenWelcome: true),
+        ),
+      );
+    }
     return Scaffold(
       body: IndexedStack(
         index: _tab,
