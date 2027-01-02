@@ -10,6 +10,7 @@ guided setup, and start talking by text or voice.
 
 | Option | What it is | Key needed? |
 | --- | --- | --- |
+| **DeepSeek** (suggested first) | Low-cost AI, free credits on signup, through its official API | Yes, your DeepSeek key, pasted once |
 | **Claude** (Anthropic) | Anthropic's AI, through its official API | Yes, your Anthropic key |
 | **OpenAI** | OpenAI's AI, through its official API | Yes, your OpenAI key |
 | **Google Gemini** | Google's AI, through its official API | Yes, your Gemini key |
@@ -25,7 +26,9 @@ plain language:
 
 1. It checks whether a local Ollama model is reachable.
 2. It offers demo mode instantly, so you can try the app in a minute.
-3. For Claude, OpenAI or Gemini, it opens the provider's key page,
+3. DeepSeek is suggested first (low-cost, free signup credits at
+   platform.deepseek.com/api_keys). For DeepSeek, Claude, OpenAI or
+   Gemini, it opens the provider's key page,
    you paste the key **once**, Jarvinho tests it, saves it and
    selects the provider and model for you.
 
@@ -70,6 +73,7 @@ vez no assistente guiado e comece a conversar por texto ou voz.
 
 | Opção | O que é | Precisa de chave? |
 | --- | --- | --- |
+| **DeepSeek** (sugerido primeiro) | IA barata, créditos grátis ao criar a conta, pela API oficial | Sim, sua chave do DeepSeek, colada uma vez |
 | **Claude** (Anthropic) | A IA da Anthropic, pela API oficial | Sim, sua chave da Anthropic |
 | **OpenAI** | A IA da OpenAI, pela API oficial | Sim, sua chave da OpenAI |
 | **Google Gemini** | A IA do Google, pela API oficial | Sim, sua chave do Gemini |
@@ -85,7 +89,9 @@ simples:
 
 1. Ele verifica se há um modelo local do Ollama acessível.
 2. Ele oferece o modo demo na hora, para testar o app em um minuto.
-3. Para Claude, OpenAI ou Gemini, ele abre a página de chaves do
+3. O DeepSeek é sugerido primeiro (barato, créditos grátis em
+   platform.deepseek.com/api_keys). Para DeepSeek, Claude, OpenAI ou
+   Gemini, ele abre a página de chaves do
    provedor, você cola a chave **uma vez**, o Jarvinho testa, salva e
    seleciona o provedor e o modelo por você.
 

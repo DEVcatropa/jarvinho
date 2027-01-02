@@ -873,6 +873,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get selfTestFailed => 'Verificação falhou.';
+
+  @override
+  String get setupDeepSeek =>
+      'Recomendado para começar: o DeepSeek é barato e contas novas ganham créditos grátis. Crie sua chave gratuita no endereço abaixo e cole aqui uma vez. Não consigo criar a conta por você.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -50,6 +50,7 @@ class _CompareScreenState extends State<CompareScreen> {
 
   String _nameFor(ProviderKind kind, AppLocalizations t) => switch (kind) {
     ProviderKind.demo => t.providerDemo,
+    ProviderKind.deepseek => 'DeepSeek',
     ProviderKind.anthropic => 'Anthropic (Claude)',
     ProviderKind.openai => 'OpenAI',
     ProviderKind.gemini => 'Google Gemini',

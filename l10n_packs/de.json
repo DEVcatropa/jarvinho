@@ -220,6 +220,7 @@
     "voiceCommandExplainCodeNeedText": "Füge den Code zuerst ein oder diktiere ihn und sage dann noch einmal „erkläre diesen Code“.",
     "menuTitle": "Was kann ich für dich tun?",
     "menuSubtitle": "Tippe auf etwas oder sage „Menü öffnen\".",
+    "setupDeepSeek": "Empfohlen für den Start: DeepSeek ist günstig und neue Konten erhalten Gratisguthaben. Erstelle deinen kostenlosen Schlüssel unter der Adresse unten und füge ihn hier einmal ein. Ich kann das Konto nicht für dich erstellen.",
     "setupTitle": "KI einrichten",
     "setupIntro": "Ich richte alles ein. Demo, Ollama oder einmal Schlüssel einfügen. Konten/Schlüssel kann ich nicht erstellen.",
     "setupDemo": "Mit Demo starten",

@@ -439,5 +439,6 @@
   "selfTestGate": "Type your domain and confirm ownership first.",
   "selfTestHeadersOk": "Public headers look good. That does not prove the system is safe.",
   "selfTestChecklist": "OWASP checklist to review with your team: access control, authentication+MFA, injection defenses (parameterized queries), XSS output encoding, secure cookies (HttpOnly/Secure/SameSite), CORS restricted, TLS/HSTS, rate limiting, dependencies updated, logs/audit, backups tested. Fix each ✗ above first.",
-  "selfTestFailed": "Check failed."
+  "selfTestFailed": "Check failed.",
+  "setupDeepSeek": "Recommended to start: DeepSeek is low-cost and new accounts get free credits. Create your free key at the address below, then paste it here once. I cannot create the account for you."
 }

@@ -668,6 +668,8 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get setupTitle => _s('setupTitle', super.setupTitle);
+  @override
+  String get setupDeepSeek => _s('setupDeepSeek', super.setupDeepSeek);
 
   @override
   String get setupIntro => _s('setupIntro', super.setupIntro);

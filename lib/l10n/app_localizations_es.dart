@@ -864,4 +864,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selfTestFailed => 'Comprobación falló.';
+
+  @override
+  String get setupDeepSeek =>
+      'Recomendado para empezar: DeepSeek es económico y las cuentas nuevas reciben créditos gratis. Crea tu clave gratuita en la dirección de abajo y pégala aquí una vez. No puedo crear la cuenta por ti.';
 }

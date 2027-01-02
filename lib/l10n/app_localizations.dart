@@ -1609,6 +1609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check failed.'**
   String get selfTestFailed;
+
+  /// No description provided for @setupDeepSeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended to start: DeepSeek is low-cost and new accounts get free credits. Create your free key at the address below, then paste it here once. I cannot create the account for you.'**
+  String get setupDeepSeek;
 }
 
 class _AppLocalizationsDelegate

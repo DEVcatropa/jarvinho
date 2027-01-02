@@ -257,5 +257,6 @@
   "selfTestGate": "Digite seu domínio e confirme que é seu primeiro.",
   "selfTestHeadersOk": "Cabeçalhos públicos bons. Isso não prova que o sistema é seguro.",
   "selfTestChecklist": "Checklist OWASP para revisar com sua equipe: controle de acesso, autenticação+MFA, defesa contra injeção (consultas parametrizadas), codificação contra XSS, cookies seguros (HttpOnly/Secure/SameSite), CORS restrito, TLS/HSTS, limite de requisições, dependências atualizadas, logs/auditoria, backups testados. Corrija cada ✗ acima primeiro.",
-  "selfTestFailed": "Verificação falhou."
+  "selfTestFailed": "Verificação falhou.",
+  "setupDeepSeek": "Recomendado para começar: o DeepSeek é barato e contas novas ganham créditos grátis. Crie sua chave gratuita no endereço abaixo e cole aqui uma vez. Não consigo criar a conta por você."
 }

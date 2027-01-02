@@ -257,5 +257,6 @@
   "selfTestGate": "请填写域名并确认。",
   "selfTestHeadersOk": "公开标头良好。",
   "selfTestChecklist": "OWASP 清单。",
-  "selfTestFailed": "检查失败。"
+  "selfTestFailed": "检查失败。",
+  "setupDeepSeek": "推荐从这里开始：DeepSeek 价格低，新账户有免费额度。在下方地址创建免费密钥，然后在此粘贴一次。我无法替你创建账户。"
 }

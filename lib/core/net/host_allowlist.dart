@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 /// Settings (Ollama or an OpenAI-compatible server). A new host needs a PR
 /// that changes this list and says why (see CONTRIBUTING.md, Security).
 const fixedHosts = {
+  'api.deepseek.com', // DeepSeek provider (suggested default)
   'api.anthropic.com', // Anthropic provider
   'api.openai.com', // OpenAI provider
   'generativelanguage.googleapis.com', // Google Gemini provider
