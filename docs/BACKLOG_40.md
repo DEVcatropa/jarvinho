@@ -185,7 +185,7 @@ Registrar falhas; não repetir solução que já deu errado.
 - **Aceitação:** erro registrado influencia próxima tentativa (teste).
 - **Implementação:** memória técnica de falhas. **[parcial: #64 aprendizado]**
 
-### 26. Planejamento hierárquico (26)
+### 26. Planejamento hierárquico (26) **[implementado: grafo DAG com pais/dependências, ordem topológica, dependente bloqueado em falha; plano do task runner aceita `[id=x depends=y]`]**
 Objetivos grandes em tarefas menores com dependências.
 - **Aceitação:** plano com dependências executa em ordem válida; falha de
   dependência bloqueia dependentes.
@@ -196,18 +196,18 @@ Informar quando não há evidência suficiente.
 - **Aceitação:** resposta sem evidência declara incerteza; calibração medida.
 - **Implementação:** campo de confiança ligado a evidências, não a "tom".
 
-### 28. Especialistas dinâmicos (28)
+### 28. Especialistas dinâmicos (28) **[implementado: roteador por complexidade com sinais auditáveis — simples só especialista, padrão +verificador, complexo equipe completa]**
 Selecionar agentes conforme complexidade.
 - **Aceitação:** tarefa simples não aciona equipe inteira (custo/latência).
 - **Implementação:** roteador por complexidade. **[parcial: #38, #64]**
 
-### 29. Git inteligente (29)
+### 29. Git inteligente (29) **[implementado: análise determinística de diff (resumo/riscos/commit sugerido), marcadores de conflito, mergeable do GitHub e sobreposição de hunks entre diffs]**
 Analisar diffs, detectar conflitos, sugerir commits.
 - **Aceitação:** diff analisado com resumo e riscos; conflito detectado
   antes de merge.
 - **Implementação:** sobre integração GitHub existente.
 
-### 30. Rollback automático (30)
+### 30. Rollback automático (30) **[implementado: snapshot pré-patch + restauração seletiva — só arquivo ainda com o conteúdo que escrevemos; mudança do usuário nunca é tocada; automático quando teste falha]**
 Reverter alteração quando verificação falhar, respeitando mudanças preexistentes.
 - **Aceitação:** patch que quebra teste é revertido; arquivo com mudança
   prévia do usuário não é tocado.
@@ -218,22 +218,22 @@ Bibliotecas vulneráveis, incompatíveis ou abandonadas.
 - **Aceitação:** relatório lista dependência, risco e ação sugerida.
 - **Implementação:** `pub outdated` + base de advisories.
 
-### 32. Testes direcionados (32)
+### 32. Testes direcionados (32) **[implementado: seleção por import/espelho de nome/área com motivos, fallback suíte completa, gate final sempre tudo; `tool/select_tests.dart`]**
 Só testes relevantes no desenvolvimento; suíte completa antes da entrega.
 - **Aceitação:** seleção por arquivos alterados; gate final roda tudo.
 - **Implementação:** mapeamento arquivo→teste.
 
-### 33. Correção de bugs (33)
+### 33. Correção de bugs (33) **[implementado: fluxo reproduzir→causa provável→patch com diff aprovado→regressão+testes direcionados→rollback em falha; sem teste de regressão recusa]**
 Causa provável, patch proposto, validação.
 - **Aceitação:** fluxo completo com diff aprovado e teste de regressão.
 - **Implementação:** Developer agent + item 5.
 
-### 34. Análise arquitetural (34)
+### 34. Análise arquitetural (34) **[implementado: métricas locais (tamanho/complexidade/fan-in/fan-out/duplicação) + candidatos a refatoração; `tool/architecture_report.dart`, `docs/ARCHITECTURE.md`]**
 Duplicação, acoplamento, componentes complexos demais.
 - **Aceitação:** relatório com métricas e candidatos a refatoração.
 - **Implementação:** análise estática local.
 
-### 35. Documentação automática (35)
+### 35. Documentação automática (35) **[implementado: checagem docs/API no CI — API pública nova/alterada sem doc ou removida sem changelog é sinalizada; `tool/check_api_docs.dart`]**
 Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.
