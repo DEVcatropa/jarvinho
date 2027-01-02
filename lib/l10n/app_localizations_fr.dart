@@ -758,4 +758,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get menuSubtitle => 'Touchez une chose, ou dites « ouvre le menu ».';
+
+  @override
+  String get setupTitle => 'Configurer une IA';
+
+  @override
+  String get setupIntro =>
+      'Je fais la configuration. Choisissez démo, Ollama ou collez une clé une fois. Je ne peux pas créer de comptes ni de clés.';
+
+  @override
+  String get setupDemo => 'Commencer en démo';
+
+  @override
+  String get setupOllama => 'Utiliser Ollama sur mon ordinateur';
+
+  @override
+  String get setupCloud =>
+      'IA cloud : créez une clé gratuite puis collez-la ici une fois.';
+
+  @override
+  String get setupPasteKey => 'Collez votre clé ici';
+
+  @override
+  String get setupSaveTest => 'Enregistrer et tester';
+
+  @override
+  String get setupDone => 'C\'est prêt ! Votre IA est configurée et testée.';
+
+  @override
+  String get setupFailed => 'Cela n\'a pas encore fonctionné.';
 }

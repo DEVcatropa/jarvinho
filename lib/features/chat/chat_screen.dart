@@ -18,6 +18,7 @@ import '../guide/guide_screen.dart';
 import '../compare/compare_screen.dart';
 import '../prompts/prompt_library_screen.dart';
 import '../orchestrator/orchestrator_screen.dart';
+import '../setup/provider_setup_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -389,6 +390,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _explainCodeByVoice(note);
       case VoiceIntent.openMenu:
         widget.onOpenMenu?.call();
+      case VoiceIntent.setupAi:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderSetupScreen(app: widget.app)));
     }
   }
 

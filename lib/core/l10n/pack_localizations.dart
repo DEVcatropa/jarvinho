@@ -665,4 +665,31 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get menuSubtitle => _s('menuSubtitle', super.menuSubtitle);
+
+  @override
+  String get setupTitle => _s('setupTitle', super.setupTitle);
+
+  @override
+  String get setupIntro => _s('setupIntro', super.setupIntro);
+
+  @override
+  String get setupDemo => _s('setupDemo', super.setupDemo);
+
+  @override
+  String get setupOllama => _s('setupOllama', super.setupOllama);
+
+  @override
+  String get setupCloud => _s('setupCloud', super.setupCloud);
+
+  @override
+  String get setupPasteKey => _s('setupPasteKey', super.setupPasteKey);
+
+  @override
+  String get setupSaveTest => _s('setupSaveTest', super.setupSaveTest);
+
+  @override
+  String get setupDone => _s('setupDone', super.setupDone);
+
+  @override
+  String get setupFailed => _s('setupFailed', super.setupFailed);
 }

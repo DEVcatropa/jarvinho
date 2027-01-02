@@ -5,6 +5,7 @@ import '../compare/compare_screen.dart';
 import '../guide/guide_screen.dart';
 import '../orchestrator/orchestrator_screen.dart';
 import '../prompts/prompt_library_screen.dart';
+import '../setup/provider_setup_screen.dart';
 
 /// Menu window shown when Jarvinho opens: everything it can do, one tap each.
 class HomeMenuScreen extends StatelessWidget {
@@ -27,6 +28,7 @@ class HomeMenuScreen extends StatelessWidget {
       (Icons.smart_toy_outlined, t.orchestrator, () => push(OrchestratorScreen(app: app))),
       (Icons.science_outlined, t.navLab, () => onOpenTab(3)),
       (Icons.school_outlined, t.guideTitle, () => push(GuideScreen(app: app))),
+      (Icons.auto_awesome, t.setupTitle, () => push(ProviderSetupScreen(app: app))),
       (Icons.settings_outlined, t.navSettings, () => onOpenTab(4)),
     ];
     return Scaffold(

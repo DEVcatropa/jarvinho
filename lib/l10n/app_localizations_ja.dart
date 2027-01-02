@@ -737,4 +737,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get menuSubtitle => '1つタップするか、「メニューを開いて」と言ってください。';
+
+  @override
+  String get setupTitle => 'AIを設定';
+
+  @override
+  String get setupIntro =>
+      '設定は私が行います。デモ、Ollama、またはキーを一度貼り付けてください。アカウントやキーは作成できません。';
+
+  @override
+  String get setupDemo => 'デモで開始';
+
+  @override
+  String get setupOllama => 'Ollamaを使う';
+
+  @override
+  String get setupCloud => 'クラウドAI：無料キーを作成して一度貼り付けてください。';
+
+  @override
+  String get setupPasteKey => 'キーを貼り付け';
+
+  @override
+  String get setupSaveTest => '保存してテスト';
+
+  @override
+  String get setupDone => '完了！AIの設定とテストができました。';
+
+  @override
+  String get setupFailed => 'まだうまくいきませんでした。';
 }

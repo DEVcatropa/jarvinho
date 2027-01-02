@@ -724,4 +724,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get menuSubtitle => '点一项，或随时说“打开菜单”。';
+
+  @override
+  String get setupTitle => '设置 AI';
+
+  @override
+  String get setupIntro => '我来完成设置。选择演示、Ollama，或粘贴一次密钥。我不能替你创建账户或密钥。';
+
+  @override
+  String get setupDemo => '用演示开始';
+
+  @override
+  String get setupOllama => '使用 Ollama';
+
+  @override
+  String get setupCloud => '云 AI：在提供商网站创建免费密钥并粘贴一次。';
+
+  @override
+  String get setupPasteKey => '粘贴密钥';
+
+  @override
+  String get setupSaveTest => '保存并测试';
+
+  @override
+  String get setupDone => '完成！AI 已设置并测试。';
+
+  @override
+  String get setupFailed => '还不行。';
 }

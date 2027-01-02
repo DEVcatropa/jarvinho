@@ -757,6 +757,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get menuSubtitle =>
       'Toque em uma coisa, ou diga \"abre o menu\" quando quiser.';
+
+  @override
+  String get setupTitle => 'Configurar uma IA';
+
+  @override
+  String get setupIntro =>
+      'Eu faço a configuração para você. Escolha demo para começar agora, Ollama se ele roda no seu computador, ou cole uma chave da nuvem uma vez. Não consigo criar contas ou chaves por você.';
+
+  @override
+  String get setupDemo => 'Começar com demo (sem chave)';
+
+  @override
+  String get setupOllama => 'Usar Ollama no meu computador';
+
+  @override
+  String get setupCloud =>
+      'IA na nuvem: crie uma chave gratuita no site do provedor e cole aqui uma vez.';
+
+  @override
+  String get setupPasteKey => 'Cole sua chave aqui';
+
+  @override
+  String get setupSaveTest => 'Salvar e testar para mim';
+
+  @override
+  String get setupDone => 'Pronto! Sua IA está configurada e testada.';
+
+  @override
+  String get setupFailed => 'Ainda não funcionou.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

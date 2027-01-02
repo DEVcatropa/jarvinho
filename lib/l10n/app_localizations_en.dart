@@ -753,4 +753,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuSubtitle => 'Tap one thing, or say \"open menu\" anytime.';
+
+  @override
+  String get setupTitle => 'Set up an AI';
+
+  @override
+  String get setupIntro =>
+      'I will do the setup for you. Pick demo to start now, Ollama if it runs on your computer, or paste a cloud key once. I cannot create accounts or keys for you.';
+
+  @override
+  String get setupDemo => 'Start with demo (no key)';
+
+  @override
+  String get setupOllama => 'Use Ollama on my computer';
+
+  @override
+  String get setupCloud =>
+      'Cloud AI: create a free key on the provider site, then paste it here once.';
+
+  @override
+  String get setupPasteKey => 'Paste your key here';
+
+  @override
+  String get setupSaveTest => 'Save and test for me';
+
+  @override
+  String get setupDone => 'All set! Your AI is configured and tested.';
+
+  @override
+  String get setupFailed => 'That did not work yet.';
 }
