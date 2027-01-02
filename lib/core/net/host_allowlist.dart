@@ -14,6 +14,10 @@ const fixedHosts = {
   'mcp.firecrawl.dev', // Firecrawl MCP connector: web search/scrape for research
   'scamguard.malwarebytes.com', // Malwarebytes MCP: link/email/phone reputation checks
   'ai.privacyhawk.com', // PrivacyHawk MCP: personal-data exposure and removals (OAuth)
+  'api.osv.dev', // Sentinel: OSV vulnerability lookup, sends only package name/version
+  'www.cisa.gov', // Sentinel: CISA KEV known-exploited catalog (read-only)
+  'euvdservices.enisa.europa.eu', // Sentinel: ENISA EUVD lookup by package name
+  'api.securityscorecards.dev', // Sentinel: OpenSSF Scorecard results (read-only)
 };
 
 /// A user-typed server address. HTTPS is always fine. Plain HTTP only when the
