@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/mascote-jarvinho.svg" width="160" alt="Jarvinho mascot: a friendly robot with terminal-prompt eyes">
+  <img src="docs/brand/mascote-jarvinho.svg" width="160" alt="Jarvinho mascot: a friendly sarcastic robot winking">
 </p>
 
 <h1 align="center">Jarvinho</h1>
