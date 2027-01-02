@@ -6,7 +6,7 @@ void main() {
   test('seeds include development and security prompts', () {
     final seeds = seedPrompts(true);
     expect(seeds.where((p) => p.category == PromptCategory.development).length, 3);
-    expect(seeds.where((p) => p.category == PromptCategory.security).length, 4);
+    expect(seeds.where((p) => p.category == PromptCategory.security).length, 5);
   });
 
   test('user prompts round-trip and match by normalized name', () async {
