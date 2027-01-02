@@ -864,4 +864,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selfTestFailed => 'Comprobación falló.';
+
+  @override
+  String get setupDeepSeek =>
+      'Recomendado para empezar: DeepSeek es económico y las cuentas nuevas reciben créditos gratis. Crea tu clave gratuita en la dirección de abajo y pégala aquí una vez. No puedo crear la cuenta por ti.';
+
+  @override
+  String get daybreakHelp =>
+      'Daybreak es el plugin de ciberdefensa de OpenAI para Codex. Límite honesto: corre localmente en un ordenador y no tiene dirección pública en internet, así que no conecta directo desde el teléfono. Si tienes tu propio puente HTTP, pega su dirección y token y toca añadir y probar.';
+
+  @override
+  String get malwarebytesHelp =>
+      'Malwarebytes comprueba si un enlace, correo, teléfono o dominio es conocido por estafas o phishing. La dirección ya está completa y no necesita cuenta ni clave: toca añadir y probar. Límite honesto: no escanea ni limpia tu teléfono; solo comprueba lo que compartas.';
+
+  @override
+  String get privacyHawkHelp =>
+      'PrivacyHawk muestra qué empresas tienen tus datos personales y puede pedir que los borren. La dirección ya está completa, pero necesita una cuenta PrivacyHawk con inicio de sesión OAuth (Google o Apple). Jarvinho aún no tiene ventana de inicio de sesión: pega un token de acceso OAuth si tienes uno; si no, la prueba automática dirá que hace falta iniciar sesión.';
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
+import '../../core/llm/deepseek_provider.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/storage/settings_store.dart';
 import '../../l10n/app_localizations.dart';
@@ -12,9 +13,11 @@ class ProviderSetupScreen extends StatefulWidget {
 }
 class _State extends State<ProviderSetupScreen> {
   final _key = TextEditingController();
-  ProviderKind _kind = ProviderKind.gemini;
+  // DeepSeek first: low-cost with free signup credits, easiest start.
+  ProviderKind _kind = ProviderKind.deepseek;
   String? _status; bool _busy = false;
   Secret get _secret => switch (_kind) {
+    ProviderKind.deepseek => Secret.deepseekKey,
     ProviderKind.anthropic => Secret.anthropicKey,
     ProviderKind.openai => Secret.openaiKey,
     _ => Secret.geminiKey,
@@ -51,10 +54,14 @@ class _State extends State<ProviderSetupScreen> {
         OutlinedButton(onPressed: _busy ? null : () => _save(ProviderKind.ollama), child: Text(t.setupOllama)),
         const Divider(height: 32), Text(t.setupCloud),
         Wrap(spacing: 8, children: [
-          for (final k in [ProviderKind.gemini, ProviderKind.anthropic, ProviderKind.openai])
+          for (final k in [ProviderKind.deepseek, ProviderKind.gemini, ProviderKind.anthropic, ProviderKind.openai])
             ChoiceChip(label: Text(k.name), selected: _kind == k,
                 onSelected: (_) => setState(() => _kind = k)),
         ]),
+        if (_kind == ProviderKind.deepseek) ...[
+          const SizedBox(height: 8), Text(t.setupDeepSeek),
+          const SelectableText(DeepSeekProvider.signupUrl),
+        ],
         TextField(controller: _key, obscureText: true,
             decoration: InputDecoration(labelText: t.setupPasteKey)),
         const SizedBox(height: 8),

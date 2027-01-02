@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 /// Settings (Ollama or an OpenAI-compatible server). A new host needs a PR
 /// that changes this list and says why (see CONTRIBUTING.md, Security).
 const fixedHosts = {
+  'api.deepseek.com', // DeepSeek provider (suggested default)
   'api.anthropic.com', // Anthropic provider
   'api.openai.com', // OpenAI provider
   'generativelanguage.googleapis.com', // Google Gemini provider
@@ -11,6 +12,8 @@ const fixedHosts = {
   'observatory-api.mdn.mozilla.net', // security check of a website: receives only its host name
   'raw.githubusercontent.com', // language packs, only from DEVcatropa/jarvinho
   'mcp.firecrawl.dev', // Firecrawl MCP connector: web search/scrape for research
+  'scamguard.malwarebytes.com', // Malwarebytes MCP: link/email/phone reputation checks
+  'ai.privacyhawk.com', // PrivacyHawk MCP: personal-data exposure and removals (OAuth)
 };
 
 /// A user-typed server address. HTTPS is always fine. Plain HTTP only when the

@@ -841,4 +841,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get selfTestFailed => 'チェック失敗。';
+
+  @override
+  String get setupDeepSeek =>
+      'おすすめの開始方法：DeepSeekは低価格で、新規アカウントには無料クレジットが付きます。下のアドレスで無料キーを作成し、ここに一度貼り付けてください。アカウントの作成は代行できません。';
+
+  @override
+  String get daybreakHelp =>
+      'DaybreakはCodex向けのOpenAIサイバー防御プラグインです。正直な制限：コンピュータ上でローカルに動き、公開インターネットアドレスがないため、スマホから直接は接続できません。自分のHTTPブリッジがある場合は、そのアドレスとトークンを貼って、追加してテストをタップしてください。';
+
+  @override
+  String get malwarebytesHelp =>
+      'Malwarebytesは、リンク、メール、電話番号、ドメインが詐欺やフィッシングで知られていないか確認します。アドレスは入力済みで、アカウントもキーも不要です。追加してテストをタップしてください。正直な制限：スマホをスキャンしたり掃除したりはしません。共有した項目だけを確認します。';
+
+  @override
+  String get privacyHawkHelp =>
+      'PrivacyHawkは、どの会社があなたの個人データを持っているかを表示し、削除を依頼できます。アドレスは入力済みですが、OAuthサインイン（GoogleまたはApple）のPrivacyHawkアカウントが必要です。Jarvinhoにはまだサインイン画面がないため、OAuthアクセストークンがあれば貼ってください。なければ自動テストはサインインが必要と答えます。';
 }

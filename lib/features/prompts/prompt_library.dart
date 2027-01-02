@@ -65,6 +65,14 @@ List<SavedPrompt> seedPrompts(bool pt) => [
     seed: true,
   ),
   SavedPrompt(
+    pt ? 'Revisão estilo Codex Security' : 'Codex Security-style review',
+    pt
+        ? 'Faça uma revisão de segurança deste código como o Codex Security: vulnerabilidades reais, severidade, evidência na linha e correção sugerida:\n\n'
+        : 'Do a Codex Security-style review of this code: real vulnerabilities, severity, line evidence and suggested fix:\n\n',
+    PromptCategory.security,
+    seed: true,
+  ),
+  SavedPrompt(
     pt ? 'Endurecer servidor' : 'Harden server',
     pt
         ? 'Monte um checklist para endurecer este servidor, em ordem de prioridade: '
