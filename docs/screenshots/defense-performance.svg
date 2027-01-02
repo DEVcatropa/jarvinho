@@ -3,19 +3,19 @@
 <text x="32" y="48" font-family="sans-serif" font-size="27" font-weight="700" fill="#101828">Desempenho de defesa — evidências</text>
 <text x="32" y="80" font-family="sans-serif" font-size="17" fill="#475467">Casos de teste de segurança por área no repositório (contagem real, não porcentagem)</text>
 <text x="32" y="142" font-family="sans-serif" font-size="17" fill="#101828">Sentinel / supply chain</text>
-<rect x="300" y="120" width="217" height="26" rx="6" fill="#2456d6"/>
-<text x="525" y="140" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">24</text>
+<rect x="300" y="120" width="153" height="26" rx="6" fill="#2456d6"/>
+<text x="461" y="140" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">24</text>
 <text x="32" y="196" font-family="sans-serif" font-size="17" fill="#101828">Zero Trust / MCP permissions</text>
 <rect x="300" y="174" width="388" height="26" rx="6" fill="#2456d6"/>
-<text x="696" y="194" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">43</text>
+<text x="696" y="194" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">61</text>
 <text x="32" y="250" font-family="sans-serif" font-size="17" fill="#101828">Verified task execution</text>
-<rect x="300" y="228" width="280" height="26" rx="6" fill="#2456d6"/>
-<text x="588" y="248" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">31</text>
+<rect x="300" y="228" width="197" height="26" rx="6" fill="#2456d6"/>
+<text x="505" y="248" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">31</text>
 <text x="32" y="304" font-family="sans-serif" font-size="17" fill="#101828">Defense Lab (authorized)</text>
-<rect x="300" y="282" width="45" height="26" rx="6" fill="#2456d6"/>
-<text x="353" y="302" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">5</text>
+<rect x="300" y="282" width="32" height="26" rx="6" fill="#2456d6"/>
+<text x="340" y="302" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">5</text>
 <text x="32" y="358" font-family="sans-serif" font-size="17" fill="#101828">Audit phases / P0-P1</text>
-<rect x="300" y="336" width="235" height="26" rx="6" fill="#2456d6"/>
-<text x="543" y="356" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">26</text>
-<text x="32" y="428" font-family="sans-serif" font-size="14" fill="#667085">Gerado por tool/generate_previews.py a partir dos testes em test/ · total 129 casos</text>
+<rect x="300" y="336" width="165" height="26" rx="6" fill="#2456d6"/>
+<text x="473" y="356" font-family="sans-serif" font-size="17" font-weight="700" fill="#101828">26</text>
+<text x="32" y="428" font-family="sans-serif" font-size="14" fill="#667085">Gerado por tool/generate_previews.py a partir dos testes em test/ · total 147 casos</text>
 </svg>
