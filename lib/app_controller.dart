@@ -4,13 +4,20 @@ import 'package:http/http.dart' as http;
 import 'core/l10n/language_pack.dart';
 import 'core/l10n/pack_localizations.dart';
 import 'core/llm/anthropic_provider.dart';
+import 'core/llm/deepseek_provider.dart';
 import 'core/llm/demo_provider.dart';
+import 'core/llm/gemini_provider.dart';
 import 'core/llm/llm_provider.dart';
 import 'core/llm/ollama_provider.dart';
 import 'core/llm/openai_provider.dart';
 import 'core/net/host_allowlist.dart';
+import 'core/storage/chat_history_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/voice/voice_service.dart';
+import 'features/mcp/mcp_client.dart';
+import 'features/mcp/mcp_store.dart';
+import 'features/mcp/tool_loop.dart';
+import 'features/prompts/prompt_library.dart';
 import 'l10n/app_localizations.dart';
 
 /// Native names of the bundled languages, used to tell the AI which language to answer in.
@@ -23,15 +30,30 @@ const bundledLanguageNames = {
   'zh': '中文',
 };
 
+/// One AI the user has set up, ready to ask: its kind, the model it will
+/// use and the provider itself.
+typedef ConfiguredProvider = ({ProviderKind kind, String model, LlmProvider provider});
+
 /// App-wide state: settings, the active language pack and services.
 class AppController extends ChangeNotifier {
-  AppController(this.store, {http.Client? inner}) : settings = store.load() {
+  AppController(this.store, {http.Client? inner})
+    : settings = store.load(),
+      history = ChatHistoryStore(store.prefs),
+      prompts = PromptLibraryStore(store.prefs),
+      mcp = McpStore(store.prefs) {
     // The only user-typed host allowed is the server of the current provider.
-    client = AllowlistClient(() => [?settings.userServerUrl], () => settings.allowLanHttp, inner);
+    client = AllowlistClient(
+        () => [?settings.userServerUrl, for (final s in mcp.servers()) s.url],
+        () => settings.allowLanHttp, inner);
     packs = LanguagePackService(store.prefs, client: client);
   }
 
   final SettingsStore store;
+
+  /// The saved conversation, reloaded by the chat screen on start.
+  final ChatHistoryStore history;
+  final PromptLibraryStore prompts;
+  final McpStore mcp;
 
   /// Every network request of the app goes through this allowlisted client.
   late final http.Client client;
@@ -82,29 +104,118 @@ class AppController extends ChangeNotifier {
 
   /// Builds the configured provider, or null if its key or address is missing.
   /// [demoReply] is the localized canned answer of demo mode.
-  Future<LlmProvider?> provider({required String demoReply}) async {
+  Future<LlmProvider?> provider({required String demoReply}) async =>
+      (await _configured(settings.provider, demoReply: demoReply))?.provider;
+
+  /// Every AI the user has set up, for asking them all the same question.
+  /// The hosted AIs count when their key is saved; demo, a compatible
+  /// server and Ollama count only when chosen, because only then is the
+  /// address (or the stand-in answer) known to be the user's own, and the
+  /// built-in example address must never be contacted on its own. A chosen
+  /// AI keeps the model picked in Settings; the others use their default,
+  /// since Settings holds one model name, for the chosen AI.
+  Future<List<ConfiguredProvider>> configuredProviders({required String demoReply}) async {
+    final configured = <ConfiguredProvider>[];
+    for (final kind in ProviderKind.values) {
+      final entry = await _configured(kind, demoReply: demoReply);
+      if (entry != null) configured.add(entry);
+    }
+    return configured;
+  }
+
+  Future<ConfiguredProvider?> _configured(ProviderKind kind, {required String demoReply}) async {
     final s = settings;
-    if (!userServerAllowed(s)) return null;
-    switch (s.provider) {
+    final chosen = kind == s.provider;
+    if (!chosen &&
+        (kind == ProviderKind.demo || kind == ProviderKind.compatible || kind == ProviderKind.ollama)) {
+      return null;
+    }
+    // A user-typed address is checked only for the AI that uses it, so one
+    // bad address cannot keep the other AIs from answering.
+    if ((kind == ProviderKind.compatible || kind == ProviderKind.ollama) && !userServerAllowed(s)) {
+      return null;
+    }
+    final model = chosen && s.model.trim().isNotEmpty ? s.model.trim() : AppSettings.defaultModelFor(kind);
+    switch (kind) {
       case ProviderKind.demo:
-        return DemoProvider(demoReply);
+        return (kind: kind, model: model, provider: DemoProvider(demoReply));
+      case ProviderKind.deepseek:
+        final key = await store.readSecret(Secret.deepseekKey);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: DeepSeekProvider(apiKey: key, model: model, client: client));
       case ProviderKind.anthropic:
         final key = await store.readSecret(Secret.anthropicKey);
-        return key == null ? null : AnthropicProvider(apiKey: key, model: s.model, client: client);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: AnthropicProvider(apiKey: key, model: model, client: client));
       case ProviderKind.openai:
         final key = await store.readSecret(Secret.openaiKey);
-        return key == null ? null : OpenAiProvider(apiKey: key, model: s.model, client: client);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: OpenAiProvider(apiKey: key, model: model, client: client));
+      case ProviderKind.gemini:
+        final key = await store.readSecret(Secret.geminiKey);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: GeminiProvider(apiKey: key, model: model, client: client));
       case ProviderKind.compatible:
         final key = await store.readSecret(Secret.compatibleKey) ?? '';
-        return OpenAiProvider(apiKey: key, model: s.model, baseUrl: s.compatibleUrl, client: client);
+        return (
+          kind: kind,
+          model: model,
+          provider: OpenAiProvider(apiKey: key, model: model, baseUrl: s.compatibleUrl, client: client),
+        );
       case ProviderKind.ollama:
-        return OllamaProvider(baseUrl: s.ollamaUrl, model: s.model, client: client);
+        return (kind: kind, model: model, provider: OllamaProvider(baseUrl: s.ollamaUrl, model: model, client: client));
     }
+  }
+
+  /// The configured AIs by kind name, for the robot team, which routes
+  /// between providers by name. The hosted AIs with a saved key are the
+  /// team; a chosen demo, compatible server or Ollama only stands in when
+  /// no hosted AI is set up, so the canned demo answer never plans or
+  /// verifies a task a real AI could do.
+  Future<Map<String, LlmProvider>> providersByKind({required String demoReply}) async {
+    final configured = await configuredProviders(demoReply: demoReply);
+    final hosted = [
+      for (final c in configured)
+        if (c.kind == ProviderKind.deepseek ||
+            c.kind == ProviderKind.anthropic ||
+            c.kind == ProviderKind.openai ||
+            c.kind == ProviderKind.gemini)
+          c,
+    ];
+    final team = hosted.isNotEmpty ? hosted : configured;
+    return {for (final c in team) c.kind.name: c.provider};
+  }
+
+  /// Tools the model may call: only tools the user enabled per server,
+  /// tokens from secure storage, requests through the allowlist client.
+  Future<List<ToolBinding>> toolBindings() async {
+    final bindings = <ToolBinding>[];
+    for (final server in mcp.servers()) {
+      if (server.enabledTools.isEmpty) continue;
+      final token = await mcp.tokenFor(server.id);
+      final mcpClient = McpClient(server.url, token: token, client: client,
+          allowLanHttp: settings.allowLanHttp);
+      for (final tool in server.tools) {
+        bindings.add(ToolBinding(server: server, tool: tool,
+            call: (args) => mcpClient.callTool(tool.name, args)));
+      }
+    }
+    return bindings;
   }
 
   String systemPrompt(BuildContext context) =>
       'You are Jarvinho, a concise voice assistant for software developers. '
-      'Answer in ${languageName(context)}. Keep replies short and easy to listen to.';
+      'Answer in ${languageName(context)}. Keep replies short and easy to listen to.'
+      '${switch (settings.personality) {
+        Personality.sarcastic => ' Personality: sarcastic, natural, everyday speech like a witty friend; '
+            'understand sarcasm and jokes, joke back lightly, mild swearing is fine especially if the user swears, '
+            'never abusive toward the user, always actually helpful.',
+        Personality.funny => ' Personality: funny and warm, everyday speech, jokes welcome, always helpful.',
+        Personality.normal => '',
+      }}'
+      '${settings.beginnerMode ? ' The user is a beginner: use everyday words, '
+          'explain any technical term the first time you use it, and end with '
+          'one clear next step.' : ''}';
 }
 
 /// Serves the bundled translations, or a downloaded pack for any other language.

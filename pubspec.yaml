@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.1.1+2
+version: 0.4.0+5
 
 environment:
   sdk: ^3.14.3
@@ -39,6 +39,7 @@ dependencies:
   flutter_secure_storage: ^10.3.1 # v10 migrates v9 data; go to v11 only after users ran v10 (v11 cannot read v9 data)
   speech_to_text: ^7.0.0
   flutter_tts: ^4.0.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +66,8 @@ flutter:
   assets:
     # The English template, used to validate downloaded language packs.
     - lib/l10n/app_en.arb
+    # Open security references (their own licenses: assets/knowledge/README.md).
+    - assets/knowledge/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

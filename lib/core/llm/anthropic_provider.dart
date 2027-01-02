@@ -22,10 +22,19 @@ class AnthropicProvider implements LlmProvider {
       {'x-api-key': apiKey, 'anthropic-version': '2023-06-01'},
       {
         'model': model,
-        'max_tokens': 1024,
+        'max_tokens': 4096,
         'system': ?system,
         'messages': [
-          for (final m in messages) {'role': m.role, 'content': m.text},
+          for (final m in messages)
+            {
+              'role': m.role,
+              'content': m.imageBase64 == null
+                  ? m.text
+                  : [
+                      {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/jpeg', 'data': m.imageBase64}},
+                      {'type': 'text', 'text': m.text},
+                    ],
+            },
         ],
       },
     );

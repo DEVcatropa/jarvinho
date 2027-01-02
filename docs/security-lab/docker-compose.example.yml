@@ -1,0 +1,84 @@
+# Defensive security lab — example topology. See ../SECURITY_LAB.md.
+#
+# Load-bearing rules:
+#   * Only `edge` publishes ports, and only 80/443.
+#   * Backend, auth and database publish NO ports (expose: at most).
+#   * The `lab` network is internal: true — no egress for lab workloads.
+#   * Pin every image by digest before real use; secrets live on the
+#     host, never in git. Seed data is synthetic only.
+
+services:
+  edge:
+    image: nginx:1.27-alpine # pin: @sha256:<digest>
+    ports:
+      - "80:8080" # redirect to HTTPS / ACME only
+      - "443:8443" # the lab's only public surface
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./edge/certs:/etc/nginx/certs:ro
+    networks: [outside, lab]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  auth:
+    # OAuth2/OIDC proxy (or self-hosted IdP). No public port: the edge
+    # asks it to validate sessions (e.g. Nginx auth_request).
+    image: example/oauth2-proxy # pin: @sha256:<digest>
+    expose: ["4180"]
+    environment:
+      OAUTH2_PROXY_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+    secrets: [oidc_client_secret]
+    # Add a restricted egress network here ONLY if the IdP is external,
+    # firewalled to the IdP's endpoints. See SECURITY_LAB.md.
+    networks: [lab]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  app:
+    image: example/defense-lab-app # pin: @sha256:<digest>
+    expose: ["8080"] # reachable from the edge only
+    environment:
+      LAB_SYNTHETIC_DATA_ONLY: "true"
+    volumes:
+      - audit-log:/var/log/lab-audit # append-only audit trail
+    networks: [lab] # internal: no route to the internet
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 200
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine # pin: @sha256:<digest>
+    expose: ["5432"] # no ports:, ever
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./seed:/docker-entrypoint-initdb.d:ro # synthetic seeds only
+    networks: [lab]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+networks:
+  outside: {} # only the edge joins this
+  lab:
+    internal: true # no gateway: no egress for lab workloads
+
+volumes:
+  audit-log:
+  db-data:
+
+secrets:
+  oidc_client_secret:
+    file: ./secrets/oidc_client_secret.txt # git-ignored, host-only
+  db_password:
+    file: ./secrets/db_password.txt

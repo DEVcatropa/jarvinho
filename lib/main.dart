@@ -4,7 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_controller.dart';
 import 'core/storage/settings_store.dart';
 import 'features/chat/chat_screen.dart';
+import 'features/defense_lab/defense_lab_screen.dart';
+import 'features/guide/guide_screen.dart';
 import 'features/github/github_screen.dart';
+import 'features/home/home_menu_screen.dart';
+import 'features/interview/interview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'l10n/app_localizations.dart';
 
@@ -58,17 +62,40 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  bool _menu = true;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    // First run: the welcome/guide comes before the tabs, once.
+    if (!widget.app.settings.seenWelcome) {
+      return GuideScreen(
+        app: widget.app,
+        onDone: () => widget.app.saveSettings(
+          widget.app.settings.copyWith(seenWelcome: true),
+        ),
+      );
+    }
+    if (_menu) {
+      return HomeMenuScreen(
+        app: widget.app,
+        onOpenTab: (tab) => setState(() { _tab = tab; _menu = false; }),
+      );
+    }
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: t.menuTitle,
+        onPressed: () => setState(() => _menu = true),
+        child: const Icon(Icons.menu),
+      ),
       body: IndexedStack(
         index: _tab,
         children: [
-          ChatScreen(app: widget.app),
+          ChatScreen(app: widget.app, onOpenTab: (tab) => setState(() => _tab = tab), onOpenMenu: () => setState(() => _menu = true)),
+          InterviewScreen(app: widget.app),
           // Rebuilt when shown so it picks up new repos from Settings.
-          _tab == 1 ? GithubScreen(key: UniqueKey(), app: widget.app) : const SizedBox(),
+          _tab == 2 ? GithubScreen(key: UniqueKey(), app: widget.app) : const SizedBox(),
+          DefenseLabScreen(app: widget.app),
           SettingsScreen(app: widget.app),
         ],
       ),
@@ -77,7 +104,9 @@ class _HomeScreenState extends State<HomeScreen> {
         onDestinationSelected: (i) => setState(() => _tab = i),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.chat_bubble_outline), label: t.navChat),
+          NavigationDestination(icon: const Icon(Icons.record_voice_over_outlined), label: t.navInterview),
           NavigationDestination(icon: const Icon(Icons.hub_outlined), label: t.navGithub),
+          NavigationDestination(icon: const Icon(Icons.science_outlined), label: t.navLab),
           NavigationDestination(icon: const Icon(Icons.settings_outlined), label: t.navSettings),
         ],
       ),

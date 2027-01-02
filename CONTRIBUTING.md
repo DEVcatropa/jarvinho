@@ -22,7 +22,7 @@ Jarvinho handles people's API keys, so every PR is reviewed with security in min
 
 - **Found a vulnerability?** Don't open an issue. Report it privately; see [SECURITY.md](SECURITY.md).
 - **No new dependencies** without a reason in the PR description. Prefer the Dart/Flutter SDK or a package we already use.
-- **No new network hosts.** The app only talks to the AI providers, `api.github.com` and the user's own Ollama. A new host needs a reason and a change to the allowlist in `lib/core/`.
+- **No new network hosts.** The app only talks to the AI providers, `api.github.com`, `raw.githubusercontent.com` (language packs), Mozilla's HTTP Observatory (website security check) and the user's own Ollama. A new host needs a reason and a change to the allowlist in `lib/core/`.
 - **Keys stay in `flutter_secure_storage`** and are never logged, printed or sent to any host but their own provider.
 - **No obfuscated, minified or generated code** without its source, and no code that downloads and runs other code.
 - Changes to `pubspec.*`, `android/`, `.github/` or `lib/core/` get an extra-careful review from the code owner.

@@ -10,6 +10,27 @@
   "listen": "Speak",
   "stopListening": "Stop listening",
   "speakReplies": "Read replies aloud",
+  "copyAnswer": "Copy answer",
+  "answerCopied": "Copied",
+  "copyAnswerFailed": "Could not copy answer",
+  "clearHistory": "Clear history",
+  "clearHistoryConfirm": "Delete all saved messages from this device? This cannot be undone.",
+  "historyCleared": "History cleared.",
+  "regenerateAnswer": "Regenerate answer",
+  "explainError": "Explain error",
+  "explainErrorDetected": "That looks like an error.",
+  "explainErrorAsk": "Explain this error in simple words: what caused it, where to look first, and how to fix it, with a short example if it helps. Do not repeat private values from it.\n\n{error}",
+  "@explainErrorAsk": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSpeechSpeed": "Voice speed",
+  "speechSpeedSlow": "Slow",
+  "speechSpeedNormal": "Normal",
+  "speechSpeedFast": "Fast",
   "voiceUnavailable": "Voice input is not available on this device.",
   "thinking": "Thinking…",
   "errorMessage": "Error: {message}",
@@ -97,5 +118,331 @@
   "settingsAllowLanHttp": "Allow unencrypted connections on my Wi-Fi network",
   "settingsAllowLanHttpHint": "Only for local addresses such as 192.168.x.x or 10.x.x.x",
   "settingsTestConnection": "Test connection",
-  "connectionOk": "Connection works."
+  "connectionOk": "Connection works.",
+  "securityCheck": "Security check",
+  "checkSite": "Website",
+  "checkSystem": "System or app",
+  "checkComputer": "Computer",
+  "checkPhone": "Phone",
+  "checkSiteHint": "example.com",
+  "checkSiteInvalid": "Type a public website address, such as example.com.",
+  "checkPermission": "It is mine, or I have written permission to test it",
+  "checkSiteNote": "The address goes to Mozilla's free HTTP Observatory, which reads only what the site shows everyone and attacks nothing.",
+  "checkDeviceNote": "Jarvinho cannot scan the device by itself. It asks you questions and points out the weak spots. Never type passwords or keys.",
+  "checkStart": "Start",
+  "checkSiteAsk": "Security check of the website {host}. Explain each weak point in simple words, from most to least serious, and how to fix it.",
+  "@checkSiteAsk": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "checkDeviceAsk": "Security check: {target}. I own it or have permission. Ask me one short question at a time, at most eight, never about passwords or keys. Then list the weak points, from most to least serious, and how to fix each one.",
+  "@checkDeviceAsk": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "checkResult": "{host}: grade {grade}, {passed} of {total} checks passed.",
+  "@checkResult": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "grade": {
+        "type": "String"
+      },
+      "passed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "checkFailed": "Could not check this site. See if the address is right and the site is online, then try again in a minute.",
+  "githubSummarizePr": "Summarize this pull request",
+  "githubPrSummaryTitle": "Summary of {repo} #{number}",
+  "@githubPrSummaryTitle": {
+    "placeholders": {
+      "repo": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceCommandPullRequest": "Opening GitHub: pull request #{number}.",
+  "@voiceCommandPullRequest": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "buildFailedTitle": "Build failed",
+  "buildFailedCount": "{count} watched repo(s) with a failing build. Tap one to hear why.",
+  "@buildFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navInterview": "Interview",
+  "interviewIntro": "Practice a technical interview: pick a topic and a level, answer each question by typing or speaking, and get a correction and a score.",
+  "interviewTopic": "Topic",
+  "interviewTopicHint": "Or type your own topic",
+  "interviewLevel": "Level",
+  "interviewLevelBeginner": "Beginner",
+  "interviewLevelIntermediate": "Intermediate",
+  "interviewLevelAdvanced": "Advanced",
+  "interviewTopicFlutter": "Dart and Flutter",
+  "interviewTopicAlgorithms": "Algorithms",
+  "interviewTopicDatabases": "Databases",
+  "interviewTopicSystemDesign": "System design",
+  "interviewTopicWeb": "Web development",
+  "interviewTopicMobile": "Mobile development",
+  "interviewQuestion": "Question {count}",
+  "@interviewQuestion": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "githubPrFilesChanged": "{files} files changed, +{additions} −{deletions} lines",
+  "@githubPrFilesChanged": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "additions": {
+        "type": "int"
+      },
+      "deletions": {
+        "type": "int"
+      }
+    }
+  },
+  "interviewAnswerHint": "Type your answer…",
+  "interviewSubmitAnswer": "Send answer",
+  "interviewYourAnswer": "Your answer",
+  "interviewFeedback": "Feedback",
+  "interviewScore": "Score: {score}/10",
+  "@interviewScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "githubPrNeedsToken": "Could not read this pull request. If the repository is private, add a GitHub token in Settings.",
+  "githubPrRateLimited": "GitHub asked us to slow down. Wait a minute and try again.",
+  "githubPrSummaryFailed": "Could not summarize this pull request. Check your connection and try again.",
+  "compareModels": "Compare models",
+  "compareHint": "Each AI gets only this question, without the chat history.",
+  "compareQuestion": "Question",
+  "compareAsk": "Ask all",
+  "compareUseAnswer": "Use this answer",
+  "compareOnlyOne": "Only one AI is set up. Add another in Settings to compare answers.",
+  "compareFailed": "This AI did not answer.",
+  "promptLibrary": "Prompt library",
+  "promptLibraryDev": "Development",
+  "promptLibrarySecurity": "Security",
+  "promptLibraryMine": "My prompts",
+  "promptAdd": "Add prompt",
+  "promptName": "Name",
+  "promptText": "Prompt text",
+  "promptSave": "Save",
+  "promptDelete": "Delete prompt",
+  "promptLibrarySecurityNote": "Security prompts work with the offline security knowledge base built into the app.",
+  "buildExplain": "Why did it fail?",
+  "buildAllPassing": "All watched builds are passing.",
+  "interviewNextQuestion": "Next question",
+  "interviewEnd": "End and summarize",
+  "interviewSummary": "Summary",
+  "interviewAverageScore": "Average score: {score}/10",
+  "@interviewAverageScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "interviewAnsweredCount": "Questions answered: {count}",
+  "@interviewAnsweredCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "interviewNewPractice": "New practice",
+  "cameraCode": "Scan code with camera",
+  "cameraCodeAsk": "Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements.",
+  "orchestrator": "Robot team",
+  "orchestratorHint": "Coordinator plans, specialist executes, verifier checks. The best AI for the task is picked automatically.",
+  "orchestratorTask": "Describe the task",
+  "orchestratorRun": "Orchestrate",
+  "roleCoordinator": "Coordinator",
+  "roleSpecialist": "Specialist",
+  "roleVerifier": "Verifier",
+  "voiceCommandBuilds": "Opening GitHub to check the builds.",
+  "voiceCommandNothingToRegenerate": "There is no answer to regenerate yet.",
+  "voiceCommandExplainErrorNeedText": "Paste the error first, then say \"explain this error\" again.",
+  "voiceCommandPromptLoaded": "Prompt \"{name}\" loaded. Complete it and send.",
+  "@voiceCommandPromptLoaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceCommandPromptNotFound": "No prompt named \"{name}\" was found. Open the prompt library to see the names.",
+  "@voiceCommandPromptNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navLab": "Defense Lab",
+  "labIntro": "A defensive training corner: learn how common vulnerability patterns work and how the fix stops them. Authorized use only, synthetic data only, and nothing here ever runs a payload.",
+  "labAupTitle": "Acceptable use",
+  "labAupBody": "I will use this lab only to learn defense, only with the synthetic data provided, and never against systems I do not own or have written permission to test. I understand lab actions are recorded in the audit list below.",
+  "labAupAccept": "I accept",
+  "labAupAccepted": "Accepted on {date}. Stored on this device.",
+  "@labAupAccepted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "labLocked": "Accept the acceptable-use policy above to unlock the lab.",
+  "labSyntheticTitle": "Synthetic data only",
+  "labSyntheticBody": "Every record below was invented on this device. Never type real personal data, real credentials or production data into the lab.",
+  "labRegenerate": "Regenerate synthetic data",
+  "labScenariosTitle": "Pattern simulation",
+  "labScenariosBody": "Each scenario describes a vulnerability pattern in words and counts how many synthetic records it would reach, with the defense on or off. The pattern is never executed.",
+  "labPatternLabel": "Pattern",
+  "labDefenseLabel": "Defense",
+  "labDefenseToggle": "Defense on",
+  "labSimulate": "Simulate",
+  "labResultBlocked": "Blocked: 0 of {total} synthetic records reached.",
+  "@labResultBlocked": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "labResultExposed": "Exposed: {exposed} of {total} synthetic records would be reached. Turn the defense on and simulate again.",
+  "@labResultExposed": {
+    "placeholders": {
+      "exposed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "labIsolationTitle": "Isolation check",
+  "labIsolationBody": "The same guardrails as a full lab (docs/SECURITY_LAB.md), checked here: accepted policy, synthetic data, no network, no payloads, audit on.",
+  "labIsolationCheck": "Run isolation check",
+  "labCheckAup": "Acceptable-use policy accepted",
+  "labCheckSynthetic": "Synthetic data only",
+  "labCheckNoNetwork": "No network use by the lab",
+  "labCheckNoPayloads": "Patterns described, never executed",
+  "labCheckAudit": "Audit recording on",
+  "labAuditTitle": "Audit events",
+  "labAuditEmpty": "No lab events yet.",
+  "labEventAup": "Acceptable-use policy accepted",
+  "labEventSimulation": "Simulation run",
+  "labEventRegenerated": "Synthetic data regenerated",
+  "labEventIsolation": "Isolation check run",
+  "labDocsNote": "Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.",
+  "guideTitle": "Beginner guide",
+  "guideWelcomeTitle": "Welcome to Jarvinho",
+  "guideWelcomeBody": "Jarvinho is a friendly helper that talks with the AI you choose, by text or voice. This short guide explains everything in plain words. You can reopen it any time with the ? button.",
+  "guideWhatTitle": "What this app does",
+  "guideWhatBody": "Ask questions, paste code or an error, take a photo of code, check your GitHub projects and practice interviews. Answers can be read aloud. Your keys stay on your device; there is no Jarvinho server.",
+  "guideTabsTitle": "The tabs at the bottom",
+  "guideTabsBody": "Chat: talk with the AI. Interview: practice job interviews. GitHub: see your projects, pull requests and builds. Defense Lab: safe security training with synthetic data. Settings: choose your AI, language and voice.",
+  "guideFeaturesTitle": "Helpful buttons in Chat",
+  "guideFeaturesBody": "Camera: photograph code and ask about it. Prompt library: ready-made questions. Compare: ask every configured AI the same question. Robot team: several AIs plan, do and check a task. Shield: security check for your site or device. Speaker: read answers aloud or not.",
+  "guideAiTitle": "AI, provider and API key",
+  "guideAiBody": "AI is the smart program that answers. A provider is the company that runs it (for example Anthropic, OpenAI or Google), or your own computer with Ollama. An API key is a secret password that proves the account is yours. Demo mode needs no key. Never share your key with anyone.",
+  "guidePlainTitle": "Code in plain words",
+  "guidePlainBody": "Paste code, photograph it, or dictate it and say \"explain this code\". Jarvinho answers in everyday words: what it does, what it needs, what you can do next, and the hard words explained. Beginner mode in Settings keeps answers plain; it is on by default.",
+  "guideVoiceTitle": "Voice commands",
+  "guideVoiceBody": "Tap the microphone and say, in Portuguese or English:\n• \"abre o guia\" / \"open guide\"\n• \"explica esse código\" / \"explain this code\"\n• \"explica esse erro\" / \"explain this error\"\n• \"abre as configurações\" / \"open settings\"\n• \"verifica os builds\" / \"check the builds\"\n• \"resume o PR 28\" / \"summarize PR 28\"\n• \"abre a câmera\" / \"open the camera\"\n• \"para de falar\" / \"stop speaking\"\nAnything else is sent as a normal message.",
+  "guideGlossaryTitle": "Words you may see",
+  "guideGlossaryPr": "PR (pull request): a proposed change to a project, waiting for review before it becomes part of it.",
+  "guideGlossaryBuild": "Build: turning code into a working app or program, and checking it compiles without errors.",
+  "guideGlossaryCi": "CI (continuous integration): automatic checks that run on every change, like tests and builds, so problems are found early.",
+  "guideGlossaryToken": "Token: a secret key an app uses to prove who it is, like the GitHub token in Settings. Treat it like a password.",
+  "guideGlossaryRepo": "Repository (repo): the folder where a project lives on GitHub, with its code and history. Written as owner/name.",
+  "guideStart": "Start using Jarvinho",
+  "settingsBeginnerMode": "Beginner mode (plain language)",
+  "settingsBeginnerModeHint": "Answers use everyday words and explain technical terms. On by default.",
+  "plainCodeDetected": "That looks like code.",
+  "plainCodeExplain": "Explain in plain words",
+  "plainCodeAsk": "Explain this code to a complete beginner, in everyday words, with exactly these sections:\n1. What it does\n2. What it asks or needs (inputs, files, permissions, anything it expects)\n3. What you can do / next steps\n4. Words explained (a tiny glossary of the technical words above)\nDo not repeat secrets or private values from the code.\n\n{code}",
+  "@plainCodeAsk": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "plainCameraCodeAsk": "Read the code in this photo and explain it to a complete beginner in everyday words, with exactly these sections: 1. What it does 2. What it asks or needs 3. What you can do / next steps 4. Words explained (tiny glossary). Do not repeat secrets or private values.",
+  "voiceCommandExplainCodeNeedText": "Paste or dictate the code first, then say \"explain this code\" again.",
+  "menuTitle": "What can I do for you?",
+  "menuSubtitle": "Tap one thing, or say \"open menu\" anytime.",
+  "setupTitle": "Set up an AI",
+  "setupIntro": "I will do the setup for you. Pick demo to start now, Ollama if it runs on your computer, or paste a cloud key once. I cannot create accounts or keys for you.",
+  "setupDemo": "Start with demo (no key)",
+  "setupOllama": "Use Ollama on my computer",
+  "setupCloud": "Cloud AI: create a free key on the provider site, then paste it here once.",
+  "setupPasteKey": "Paste your key here",
+  "setupSaveTest": "Save and test for me",
+  "setupDone": "All set! Your AI is configured and tested.",
+  "setupFailed": "That did not work yet.",
+  "settingsNaturalVoice": "Natural voice: the best voice on this device is picked automatically. For a better Portuguese voice on Android, install the Google text-to-speech pt-BR voice.",
+  "settingsPersonality": "Personality: sarcastic and natural by default (change in code/settings)",
+  "mcpTitle": "MCP connectors",
+  "mcpIntro": "Add an MCP server (GitHub, Google, Gmail, WhatsApp, Android…) by its HTTP address. I test it automatically and list its tools. Servers that only run as local programs (stdio) cannot run on a phone.",
+  "mcpName": "Name",
+  "mcpAddTest": "Add and test automatically",
+  "mcpOk": "Connected! Tools found:",
+  "mcpFailed": "Could not connect.",
+  "firecrawlHelp": "Firecrawl reads websites for the AI: scrape turns one page into clean text, search finds pages from a question, and crawl reads many pages of a site. The address is already filled in. Paste your Firecrawl API key below (create one at firecrawl.dev/app/api-keys), or test without a key: scrape and search work free with limits, crawl needs a key. Then tap add and test — I check the connection automatically.",
+  "firecrawlApiKey": "Firecrawl API key (optional to test)",
+  "firecrawlTryInput": "Page address or question to try",
+  "firecrawlResearch": "Research with sources",
+  "firecrawlDomains": "Allowed domains (optional, e.g. github.com, docs.flutter.dev)",
+  "firecrawlLimitReached": "Daily Firecrawl limit reached on this device. Try again tomorrow.",
+  "firecrawlSources": "Sources:",
+  "firecrawlSavedMemory": "Saved to memory on this device.",
+  "selfTestTitle": "Test my own system",
+  "selfTestIntro": "Safe checks only, for a system you own or may test: public security headers, cookies and redirects, plus an OWASP checklist. No attacks, no payloads, nothing against third parties.",
+  "selfTestDomain": "Your domain (example.com)",
+  "selfTestOwn": "This system is mine, or I have written permission to test it",
+  "selfTestRun": "Run safe checks",
+  "selfTestGate": "Type your domain and confirm ownership first.",
+  "selfTestHeadersOk": "Public headers look good. That does not prove the system is safe.",
+  "selfTestChecklist": "OWASP checklist to review with your team: access control, authentication+MFA, injection defenses (parameterized queries), XSS output encoding, secure cookies (HttpOnly/Secure/SameSite), CORS restricted, TLS/HSTS, rate limiting, dependencies updated, logs/audit, backups tested. Fix each ✗ above first.",
+  "selfTestFailed": "Check failed.",
+  "setupDeepSeek": "Recommended to start: DeepSeek is low-cost and new accounts get free credits. Create your free key at the address below, then paste it here once. I cannot create the account for you."
+,
+  "daybreakHelp": "Daybreak is OpenAI's cyber-defense plugin for Codex: security scans, findings and fixes for your own repository. Honest limit: it runs locally on a computer and has no public internet address, so it cannot connect directly from the phone. If you run your own HTTP bridge to it, paste that bridge address and its token below, then tap add and test.",
+  "malwarebytesHelp": "Malwarebytes checks whether a link, email, phone number or domain is known for scams or phishing, using Malwarebytes threat intelligence. The address is already filled in and it needs no account and no key: just tap add and test, and I check the connection automatically. Honest limit: this does not scan or clean your phone; it only checks items you share.",
+  "privacyHawkHelp": "PrivacyHawk shows which companies hold your personal data, your Privacy Score, and can ask companies to delete your data. The address is already filled in, but it needs a PrivacyHawk account with OAuth sign-in (Google or Apple, the same method you used to create the account). Jarvinho has no sign-in window yet: paste an OAuth access token below if you have one, otherwise the automatic test will answer that sign-in is required."
 }

@@ -2,14 +2,29 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../llm/anthropic_provider.dart';
+import '../llm/deepseek_provider.dart';
+import '../llm/gemini_provider.dart';
 import '../llm/ollama_provider.dart';
 import '../llm/openai_provider.dart';
 import '../net/host_allowlist.dart';
 
-enum ProviderKind { demo, anthropic, openai, compatible, ollama }
+enum ProviderKind { demo, deepseek, anthropic, openai, gemini, compatible, ollama }
+
+/// How fast Jarvinho speaks. [rate] is the flutter_tts speech rate
+/// (0.0 to 1.0; 0.5 is the platform default).
+enum SpeechSpeed {
+  slow(0.35),
+  normal(0.5),
+  fast(0.65);
+
+  const SpeechSpeed(this.rate);
+  final double rate;
+}
 
 /// Secrets kept only in secure storage. Each one goes only to its own provider.
-enum Secret { anthropicKey, openaiKey, compatibleKey, githubToken }
+enum Personality { normal, sarcastic, funny }
+
+enum Secret { deepseekKey, anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
 
 /// Non-secret settings. Keys and tokens never live here.
 class AppSettings {
@@ -20,7 +35,11 @@ class AppSettings {
     this.compatibleUrl = 'https://openrouter.ai/api/v1',
     this.allowLanHttp = false,
     this.localeCode,
+    this.speechSpeed = SpeechSpeed.normal,
     this.repos = const [],
+    this.beginnerMode = true,
+    this.seenWelcome = false,
+    this.personality = Personality.sarcastic,
   });
 
   final ProviderKind provider;
@@ -35,20 +54,33 @@ class AppSettings {
 
   /// null = follow the system language.
   final String? localeCode;
+  final SpeechSpeed speechSpeed;
   final List<String> repos;
+
+  /// Plain-language answers by default; experienced users can turn
+  /// this off in Settings for shorter, technical replies.
+  final bool beginnerMode;
+
+  /// The first-run welcome/guide has been shown and dismissed.
+  final bool seenWelcome;
+  final Personality personality;
 
   static String defaultModelFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => 'demo',
+    ProviderKind.deepseek => DeepSeekProvider.defaultModel,
     ProviderKind.anthropic => AnthropicProvider.defaultModel,
     ProviderKind.openai => OpenAiProvider.defaultModel,
+    ProviderKind.gemini => GeminiProvider.defaultModel,
     ProviderKind.compatible => '',
     ProviderKind.ollama => OllamaProvider.defaultModel,
   };
 
   static List<String> modelsFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => const ['demo'],
+    ProviderKind.deepseek => DeepSeekProvider.models,
     ProviderKind.anthropic => AnthropicProvider.models,
     ProviderKind.openai => OpenAiProvider.models,
+    ProviderKind.gemini => GeminiProvider.models,
     ProviderKind.compatible => const [],
     ProviderKind.ollama => OllamaProvider.models,
   };
@@ -67,7 +99,11 @@ class AppSettings {
     String? compatibleUrl,
     bool? allowLanHttp,
     String? Function()? localeCode,
+    SpeechSpeed? speechSpeed,
     List<String>? repos,
+    bool? beginnerMode,
+    bool? seenWelcome,
+    Personality? personality,
   }) => AppSettings(
     provider: provider ?? this.provider,
     model: model ?? this.model,
@@ -75,7 +111,11 @@ class AppSettings {
     compatibleUrl: compatibleUrl ?? this.compatibleUrl,
     allowLanHttp: allowLanHttp ?? this.allowLanHttp,
     localeCode: localeCode != null ? localeCode() : this.localeCode,
+    speechSpeed: speechSpeed ?? this.speechSpeed,
     repos: repos ?? this.repos,
+    beginnerMode: beginnerMode ?? this.beginnerMode,
+    seenWelcome: seenWelcome ?? this.seenWelcome,
+    personality: personality ?? this.personality,
   );
 }
 
@@ -104,7 +144,11 @@ class SettingsStore {
       compatibleUrl: _prefs.getString('compatibleUrl') ?? d.compatibleUrl,
       allowLanHttp: _prefs.getBool('allowLanHttp') ?? false,
       localeCode: _prefs.getString('locale'),
+      speechSpeed: SpeechSpeed.values.asNameMap()[_prefs.getString('speechSpeed')] ?? d.speechSpeed,
       repos: (_prefs.getStringList('repos') ?? []).where(repoPattern.hasMatch).toList(),
+      beginnerMode: _prefs.getBool('beginnerMode') ?? true,
+      seenWelcome: _prefs.getBool('seenWelcome') ?? false,
+      personality: Personality.values.asNameMap()[_prefs.getString('personality')] ?? Personality.sarcastic,
     );
   }
 
@@ -119,7 +163,11 @@ class SettingsStore {
     } else {
       await _prefs.setString('locale', s.localeCode!);
     }
+    await _prefs.setString('speechSpeed', s.speechSpeed.name);
     await _prefs.setStringList('repos', s.repos);
+    await _prefs.setBool('beginnerMode', s.beginnerMode);
+    await _prefs.setBool('seenWelcome', s.seenWelcome);
+    await _prefs.setString('personality', s.personality.name);
   }
 
   Future<String?> readSecret(Secret s) => _secure.read(key: s.name);
