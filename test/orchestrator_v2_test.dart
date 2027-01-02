@@ -61,7 +61,7 @@ void main() {
     final stats = LearningStats(await SharedPreferences.getInstance());
     final orch = AgentOrchestrator({
       'anthropic': Failing(),
-      'openai': Scripted(['plan', 'answer', 'VERDICT: OK']),
+      'openai': Scripted(['answer', 'VERDICT: OK']),
     }, stats);
     final r = await orch.run('implemente código', language: 'Português');
     expect(r.answer, 'answer');
@@ -70,7 +70,7 @@ void main() {
   test('key rotator is wired: second key succeeds', () async {
     SharedPreferences.setMockInitialValues({});
     final stats = LearningStats(await SharedPreferences.getInstance());
-    final good = Scripted(['plan', 'answer', 'VERDICT: OK']);
+    final good = Scripted(['answer', 'VERDICT: OK']);
     final orch = AgentOrchestrator(
       {'anthropic': Failing()},
       stats,

@@ -89,28 +89,47 @@ AutonomyDecision decideAutonomy(
   };
 }
 
-/// Heuristic flags for a tool call: names/arguments that smell
-/// irreversible (force/drop/purge/permanent) or external-facing
-/// (send/publish/upload/payment). Unknowns stay conservative only for
-/// delete/execute, which the matrix already gates.
+/// Heuristic flags for a tool call: name/argument-key tokens that
+/// smell irreversible (force/drop/purge/clear/replace) or
+/// external-facing (send/publish/upload/payment/export). Token-based
+/// like the classifier, so `payload` is not `pay` and a destructive
+/// verb cannot hide inside a compound name. These flags only ever
+/// add approval requirements; they never remove one.
 ({bool irreversible, bool external}) autonomyFlagsForTool(
   String toolName,
   Map<String, dynamic> args,
 ) {
-  final haystack =
-      '${toolName.toLowerCase()} ${args.keys.join(' ').toLowerCase()}';
-  bool has(List<String> words) => words.any(haystack.contains);
+  final tokens = <String>{
+    ...toolNameTokens(toolName),
+    for (final key in args.keys) ...toolNameTokens(key),
+  };
+  bool has(Set<String> words) => tokens.any(words.contains);
   return (
-    irreversible: has([
+    irreversible: has(const {
       'force',
+      'forced',
       'drop',
       'purge',
       'permanent',
+      'permanently',
       'destroy',
       'wipe',
       'truncate',
-    ]),
-    external: has([
+      'clear',
+      'erase',
+      'delete',
+      'remove',
+      'replace',
+      'overwrite',
+      'reset',
+      'restore',
+      'format',
+      'revoke',
+      'uninstall',
+      'irreversible',
+      'hard',
+    }),
+    external: has(const {
       'send',
       'publish',
       'upload',
@@ -120,6 +139,14 @@ AutonomyDecision decideAutonomy(
       'transfer',
       'email',
       'message',
-    ]),
+      'share',
+      'invite',
+      'notify',
+      'webhook',
+      'deploy',
+      'release',
+      'export',
+      'report',
+    }),
   );
 }

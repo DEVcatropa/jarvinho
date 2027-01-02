@@ -157,8 +157,16 @@ class KnowledgeStore {
     List<ThreatChange>? changes,
     this.lastUpdated,
     this.schemaVersion = 1,
+    this.loadIssues = const [],
   }) : records = {...?records},
        changes = [...?changes];
+
+  /// Why a decoded store may be missing records (malformed/truncated
+  /// persisted data, dropped entries, caps). Non-empty means the
+  /// knowledge base is incomplete/unknown — an empty store then is
+  /// not proof that no advisories exist.
+  final List<ScanIssue> loadIssues;
+  bool get isComplete => loadIssues.isEmpty;
 
   static const maxRecords = 20000;
   static const maxChanges = 500;
@@ -231,40 +239,120 @@ class KnowledgeStore {
   });
 
   static KnowledgeStore decode(String raw) {
+    if (raw.trim().isEmpty) return KnowledgeStore();
+    final issues = <ScanIssue>[
+      if (raw.length > maxManifestChars)
+        const ScanIssue(
+          'truncated-input',
+          'persisted knowledge store exceeded $maxManifestChars chars '
+              'and was truncated; records may be missing',
+        ),
+    ];
+    Object? decoded;
     try {
-      final decoded = jsonDecode(
+      decoded = jsonDecode(
         raw.length > maxManifestChars
             ? raw.substring(0, maxManifestChars)
             : raw,
       );
-      if (decoded is! Map) return KnowledgeStore();
-      final recs = <String, KnowledgeRecord>{};
-      final list = decoded['records'];
-      if (list is List) {
-        for (final item in list.take(maxRecords)) {
-          final r = KnowledgeRecord.fromJson(item);
-          if (r != null) recs[r.key] = r;
-        }
-      }
-      final ch = <ThreatChange>[];
-      final clist = decoded['changes'];
-      if (clist is List) {
-        ch.addAll(
-          clist
-              .map(ThreatChange.fromJson)
-              .whereType<ThreatChange>()
-              .take(maxChanges),
+    } catch (_) {
+      return KnowledgeStore(
+        loadIssues: [
+          ...issues,
+          const ScanIssue(
+            'store-unreadable',
+            'persisted knowledge store was not valid JSON; '
+                'its records are unknown, not empty',
+          ),
+        ],
+      );
+    }
+    if (decoded is! Map) {
+      return KnowledgeStore(
+        loadIssues: [
+          ...issues,
+          const ScanIssue(
+            'store-unreadable',
+            'persisted knowledge store was not a JSON object; '
+                'its records are unknown, not empty',
+          ),
+        ],
+      );
+    }
+    final recs = <String, KnowledgeRecord>{};
+    final list = decoded['records'];
+    if (list is List) {
+      if (list.length > maxRecords) {
+        issues.add(
+          ScanIssue(
+            'component-cap',
+            'knowledge store held ${list.length} records; only the '
+                'first $maxRecords were loaded',
+          ),
         );
       }
-      return KnowledgeStore(
-        records: recs,
-        changes: ch,
-        lastUpdated: DateTime.tryParse('${decoded['lastUpdated']}'),
-        schemaVersion: int.tryParse('${decoded['schemaVersion']}') ?? 1,
+      var dropped = 0;
+      for (final item in list.take(maxRecords)) {
+        final r = KnowledgeRecord.fromJson(item);
+        if (r == null) {
+          dropped++;
+        } else {
+          recs[r.key] = r;
+        }
+      }
+      if (dropped > 0) {
+        issues.add(
+          ScanIssue(
+            'dropped-entries',
+            '$dropped knowledge record(s) were unreadable and '
+                'omitted; the store is incomplete',
+          ),
+        );
+      }
+    } else if (list != null) {
+      issues.add(
+        const ScanIssue(
+          'store-unreadable',
+          'knowledge store records were not a list; records are unknown',
+        ),
       );
-    } catch (_) {
-      return KnowledgeStore();
     }
+    final ch = <ThreatChange>[];
+    final clist = decoded['changes'];
+    if (clist is List) {
+      var dropped = 0;
+      for (final item in clist.take(maxChanges)) {
+        final change = ThreatChange.fromJson(item);
+        if (change == null) {
+          dropped++;
+        } else {
+          ch.add(change);
+        }
+      }
+      if (clist.length > maxChanges || dropped > 0) {
+        issues.add(
+          ScanIssue(
+            'dropped-entries',
+            'knowledge change history was truncated or partly '
+                'unreadable (${clist.length} entries, $dropped dropped)',
+          ),
+        );
+      }
+    } else if (clist != null) {
+      issues.add(
+        const ScanIssue(
+          'store-unreadable',
+          'knowledge store changes were not a list; history is unknown',
+        ),
+      );
+    }
+    return KnowledgeStore(
+      records: recs,
+      changes: ch,
+      lastUpdated: DateTime.tryParse('${decoded['lastUpdated']}'),
+      schemaVersion: int.tryParse('${decoded['schemaVersion']}') ?? 1,
+      loadIssues: issues,
+    );
   }
 }
 
@@ -310,23 +398,111 @@ RuleChangeProposal proposeRuleChange(String description, String proposedBy) =>
 
 // ---- Connectors: GitHub Advisory + OpenSSF Scorecard parsers ----
 
-List<KnowledgeRecord> parseGitHubAdvisories(String text, {DateTime? at}) {
-  final out = <KnowledgeRecord>[];
-  Object? decoded;
+/// Advisory records with explicit completeness: empty + issues =
+/// UNKNOWN, never "no advisories".
+class AdvisoryResult with ScanCompleteness {
+  const AdvisoryResult(this.records, [this.issues = const []]);
+  final List<KnowledgeRecord> records;
+  @override
+  final List<ScanIssue> issues;
+}
+
+/// Syft components with explicit completeness.
+class SyftResult with ScanCompleteness {
+  const SyftResult(this.components, [this.issues = const []]);
+  final List<Component> components;
+  @override
+  final List<ScanIssue> issues;
+}
+
+/// External-scanner findings with explicit completeness: empty +
+/// issues = UNKNOWN, never "scanner found nothing".
+class ScannerResult with ScanCompleteness {
+  const ScannerResult(this.findings, [this.issues = const []]);
+  final List<ScannerFinding> findings;
+  @override
+  final List<ScanIssue> issues;
+}
+
+/// Bounded JSON decode that reports truncation/malformation instead
+/// of collapsing both into a silent null/empty.
+({Object? decoded, List<ScanIssue> issues}) _decodeDetailed(
+  String text,
+  String what,
+) {
+  final issues = <ScanIssue>[
+    if (text.length > maxManifestChars)
+      ScanIssue(
+        'truncated-input',
+        '$what exceeded $maxManifestChars chars and was truncated; '
+            'results are incomplete',
+      ),
+  ];
   try {
-    decoded = jsonDecode(
-      text.length > maxManifestChars
-          ? text.substring(0, maxManifestChars)
-          : text,
+    return (
+      decoded: jsonDecode(
+        text.length > maxManifestChars
+            ? text.substring(0, maxManifestChars)
+            : text,
+      ),
+      issues: issues,
     );
   } catch (_) {
-    return out;
+    return (
+      decoded: null,
+      issues: [
+        ...issues,
+        ScanIssue(
+          'intel-unreadable',
+          '$what was not valid JSON (malformed or truncated); '
+              'results are unknown, not empty',
+        ),
+      ],
+    );
   }
-  if (decoded is! List) return out;
-  for (final raw in decoded.take(1000)) {
-    if (raw is! Map) continue;
+}
+
+ScanIssue _capIssue(String what, int total, int cap) => ScanIssue(
+  'intel-cap',
+  '$what had $total entries; only the first $cap were read',
+);
+
+ScanIssue _droppedIssue(String what, int count) => ScanIssue(
+  'dropped-entries',
+  '$count $what entr(ies) were unreadable and omitted; '
+      'results are incomplete',
+);
+
+AdvisoryResult parseGitHubAdvisoriesDetailed(String text, {DateTime? at}) {
+  final decoded = _decodeDetailed(text, 'GitHub Advisory response');
+  final issues = [...decoded.issues];
+  final list = decoded.decoded;
+  if (list is! List) {
+    if (issues.isEmpty) {
+      issues.add(
+        const ScanIssue(
+          'intel-unreadable',
+          'GitHub Advisory response was not a list; advisories are unknown',
+        ),
+      );
+    }
+    return AdvisoryResult(const [], issues);
+  }
+  if (list.length > 1000) {
+    issues.add(_capIssue('GitHub advisories', list.length, 1000));
+  }
+  final out = <KnowledgeRecord>[];
+  var dropped = 0;
+  for (final raw in list.take(1000)) {
+    if (raw is! Map) {
+      dropped++;
+      continue;
+    }
     final id = sanitizeField(raw['ghsa_id'] ?? raw['cve_id'], cap: 80);
-    if (id.isEmpty || !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(id)) continue;
+    if (id.isEmpty || !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(id)) {
+      dropped++;
+      continue;
+    }
     final sev = '${raw['severity']}'.toLowerCase();
     out.add(
       KnowledgeRecord(
@@ -348,8 +524,13 @@ List<KnowledgeRecord> parseGitHubAdvisories(String text, {DateTime? at}) {
       ),
     );
   }
-  return out;
+  if (dropped > 0) issues.add(_droppedIssue('GitHub advisory', dropped));
+  return AdvisoryResult(out, issues);
 }
+
+/// Data-only view of [parseGitHubAdvisoriesDetailed].
+List<KnowledgeRecord> parseGitHubAdvisories(String text, {DateTime? at}) =>
+    parseGitHubAdvisoriesDetailed(text, at: at).records;
 
 KnowledgeRecord? parseScorecard(String text, String repo, {DateTime? at}) {
   Object? decoded;
@@ -426,27 +607,33 @@ List<ScannerSpec> scannerSpecs(String targetPath) {
   ];
 }
 
-Object? _decodeBounded(String text) {
-  try {
-    return jsonDecode(
-      text.length > maxManifestChars
-          ? text.substring(0, maxManifestChars)
-          : text,
-    );
-  } catch (_) {
-    return null;
+/// Syft CycloneDX output -> components, with completeness.
+SyftResult parseSyftCycloneDxDetailed(String text) {
+  final decoded = _decodeDetailed(text, 'Syft CycloneDX output');
+  final issues = [...decoded.issues];
+  final map = decoded.decoded;
+  if (map is! Map || map['components'] is! List) {
+    if (issues.isEmpty) {
+      issues.add(
+        const ScanIssue(
+          'intel-unreadable',
+          'Syft output had no components list; inventory is unknown',
+        ),
+      );
+    }
+    return SyftResult(const [], issues);
   }
-}
-
-/// Syft CycloneDX output -> components.
-List<Component> parseSyftCycloneDx(String text) {
-  final decoded = _decodeBounded(text);
-  if (decoded is! Map) return const [];
-  final comps = decoded['components'];
-  if (comps is! List) return const [];
+  final comps = map['components'] as List;
+  if (comps.length > maxComponents) {
+    issues.add(_capIssue('Syft components', comps.length, maxComponents));
+  }
   final out = <Component>[];
+  var dropped = 0;
   for (final raw in comps.take(maxComponents)) {
-    if (raw is! Map) continue;
+    if (raw is! Map) {
+      dropped++;
+      continue;
+    }
     final purl = sanitizeField(raw['purl'], cap: 300);
     final eco =
         RegExp(r'^pkg:([^/]+)/').firstMatch(purl)?.group(1) ?? 'generic';
@@ -456,10 +643,19 @@ List<Component> parseSyftCycloneDx(String text) {
       'ecosystem': eco == 'golang' ? 'go' : eco,
       'source': 'syft',
     });
-    if (c != null) out.add(c);
+    if (c == null) {
+      dropped++;
+    } else {
+      out.add(c);
+    }
   }
-  return out;
+  if (dropped > 0) issues.add(_droppedIssue('Syft component', dropped));
+  return SyftResult(out, issues);
 }
+
+/// Data-only view of [parseSyftCycloneDxDetailed].
+List<Component> parseSyftCycloneDx(String text) =>
+    parseSyftCycloneDxDetailed(text).components;
 
 class ScannerFinding {
   const ScannerFinding(
@@ -483,21 +679,45 @@ double _sevWord(Object? raw) => switch ('$raw'.toLowerCase()) {
   _ => 0,
 };
 
-List<ScannerFinding> parseGrype(String text) {
-  final decoded = _decodeBounded(text);
-  if (decoded is! Map) return const [];
-  final matches = decoded['matches'];
-  if (matches is! List) return const [];
+ScannerResult parseGrypeDetailed(String text) {
+  final decoded = _decodeDetailed(text, 'Grype output');
+  final issues = [...decoded.issues];
+  final map = decoded.decoded;
+  if (map is! Map || map['matches'] is! List) {
+    if (issues.isEmpty) {
+      issues.add(
+        const ScanIssue(
+          'intel-unreadable',
+          'Grype output had no matches list; findings are unknown',
+        ),
+      );
+    }
+    return ScannerResult(const [], issues);
+  }
+  final matches = map['matches'] as List;
+  if (matches.length > 5000) {
+    issues.add(_capIssue('Grype matches', matches.length, 5000));
+  }
   final out = <ScannerFinding>[];
+  var dropped = 0;
   for (final m in matches.take(5000)) {
-    if (m is! Map) continue;
+    if (m is! Map) {
+      dropped++;
+      continue;
+    }
     final vuln = m['vulnerability'];
     final artifact = m['artifact'];
-    if (vuln is! Map || artifact is! Map) continue;
+    if (vuln is! Map || artifact is! Map) {
+      dropped++;
+      continue;
+    }
     final id = sanitizeField(vuln['id'], cap: 80);
     final name = sanitizeField(artifact['name']);
     final version = sanitizeField(artifact['version'], cap: 64);
-    if (id.isEmpty || name.isEmpty) continue;
+    if (id.isEmpty || name.isEmpty) {
+      dropped++;
+      continue;
+    }
     out.add(
       ScannerFinding(
         'grype',
@@ -507,25 +727,60 @@ List<ScannerFinding> parseGrype(String text) {
       ),
     );
   }
-  return out;
+  if (dropped > 0) issues.add(_droppedIssue('Grype match', dropped));
+  return ScannerResult(out, issues);
 }
 
-List<ScannerFinding> parseTrivy(String text) {
-  final decoded = _decodeBounded(text);
-  if (decoded is! Map) return const [];
-  final results = decoded['Results'];
-  if (results is! List) return const [];
+/// Data-only view of [parseGrypeDetailed].
+List<ScannerFinding> parseGrype(String text) =>
+    parseGrypeDetailed(text).findings;
+
+ScannerResult parseTrivyDetailed(String text) {
+  final decoded = _decodeDetailed(text, 'Trivy output');
+  final issues = [...decoded.issues];
+  final map = decoded.decoded;
+  if (map is! Map || map['Results'] is! List) {
+    if (issues.isEmpty) {
+      issues.add(
+        const ScanIssue(
+          'intel-unreadable',
+          'Trivy output had no Results list; findings are unknown',
+        ),
+      );
+    }
+    return ScannerResult(const [], issues);
+  }
+  final results = map['Results'] as List;
+  if (results.length > 1000) {
+    issues.add(_capIssue('Trivy results', results.length, 1000));
+  }
   final out = <ScannerFinding>[];
+  var dropped = 0;
+  var capped = 0;
   for (final r in results.take(1000)) {
-    if (r is! Map) continue;
+    if (r is! Map) {
+      dropped++;
+      continue;
+    }
     final vulns = r['Vulnerabilities'];
-    if (vulns is! List) continue;
+    if (vulns == null) continue; // target with no vulns reported
+    if (vulns is! List) {
+      dropped++;
+      continue;
+    }
+    if (vulns.length > 5000) capped++;
     for (final v in vulns.take(5000)) {
-      if (v is! Map) continue;
+      if (v is! Map) {
+        dropped++;
+        continue;
+      }
       final id = sanitizeField(v['VulnerabilityID'], cap: 80);
       final name = sanitizeField(v['PkgName']);
       final version = sanitizeField(v['InstalledVersion'], cap: 64);
-      if (id.isEmpty || name.isEmpty) continue;
+      if (id.isEmpty || name.isEmpty) {
+        dropped++;
+        continue;
+      }
       out.add(
         ScannerFinding(
           'trivy',
@@ -539,37 +794,95 @@ List<ScannerFinding> parseTrivy(String text) {
       );
     }
   }
-  return out;
+  if (capped > 0) {
+    issues.add(_capIssue('Trivy vulnerabilities per target', 5001, 5000));
+  }
+  if (dropped > 0) issues.add(_droppedIssue('Trivy entry', dropped));
+  return ScannerResult(out, issues);
 }
 
-List<ScannerFinding> parseOsvScanner(String text) {
-  final decoded = _decodeBounded(text);
-  if (decoded is! Map) return const [];
-  final results = decoded['results'];
-  if (results is! List) return const [];
+/// Data-only view of [parseTrivyDetailed].
+List<ScannerFinding> parseTrivy(String text) =>
+    parseTrivyDetailed(text).findings;
+
+ScannerResult parseOsvScannerDetailed(String text) {
+  final decoded = _decodeDetailed(text, 'OSV-Scanner output');
+  final issues = [...decoded.issues];
+  final map = decoded.decoded;
+  if (map is! Map || map['results'] is! List) {
+    if (issues.isEmpty) {
+      issues.add(
+        const ScanIssue(
+          'intel-unreadable',
+          'OSV-Scanner output had no results list; findings are unknown',
+        ),
+      );
+    }
+    return ScannerResult(const [], issues);
+  }
+  final results = map['results'] as List;
+  if (results.length > 1000) {
+    issues.add(_capIssue('OSV-Scanner results', results.length, 1000));
+  }
   final out = <ScannerFinding>[];
+  var dropped = 0;
+  var capped = 0;
   for (final r in results.take(1000)) {
-    if (r is! Map) continue;
+    if (r is! Map) {
+      dropped++;
+      continue;
+    }
     final packages = r['packages'];
-    if (packages is! List) continue;
-    for (final p in packages.take(5000)) {
-      if (p is! Map) continue;
-      final pkg = p['package'];
-      final vulns = p['vulnerabilities'];
-      if (pkg is! Map || vulns is! List) continue;
+    if (packages is! List) {
+      dropped++;
+      continue;
+    }
+    if (packages.length > 5000) capped++;
+    for (final pkgEntry in packages.take(5000)) {
+      if (pkgEntry is! Map) {
+        dropped++;
+        continue;
+      }
+      final pkg = pkgEntry['package'];
+      final vulns = pkgEntry['vulnerabilities'];
+      if (pkg is! Map || vulns is! List) {
+        dropped++;
+        continue;
+      }
       final name = sanitizeField(pkg['name']);
       final version = sanitizeField(pkg['version'], cap: 64);
       final eco = sanitizeField(pkg['ecosystem'], cap: 32).toLowerCase();
+      if (vulns.length > 100) capped++;
       for (final v in vulns.take(100)) {
-        if (v is! Map) continue;
+        if (v is! Map) {
+          dropped++;
+          continue;
+        }
         final id = sanitizeField(v['id'], cap: 80);
-        if (id.isEmpty || name.isEmpty) continue;
+        if (id.isEmpty || name.isEmpty) {
+          dropped++;
+          continue;
+        }
         out.add(ScannerFinding('osv-scanner', '$eco:$name@$version', id, 0));
       }
     }
   }
-  return out;
+  if (capped > 0) {
+    issues.add(
+      const ScanIssue(
+        'intel-cap',
+        'OSV-Scanner output exceeded per-result caps '
+            '(5000 packages / 100 vulnerabilities); results are incomplete',
+      ),
+    );
+  }
+  if (dropped > 0) issues.add(_droppedIssue('OSV-Scanner entry', dropped));
+  return ScannerResult(out, issues);
 }
+
+/// Data-only view of [parseOsvScannerDetailed].
+List<ScannerFinding> parseOsvScanner(String text) =>
+    parseOsvScannerDetailed(text).findings;
 
 // ---- Test-case library: known vulns + simulated malicious packages ----
 

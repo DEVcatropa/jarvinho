@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'rollback.dart';
 import 'task_runner.dart';
 
 /// Environment keys a sandbox command may inherit. Everything else —
@@ -216,7 +217,7 @@ class ProcessSandboxExecutor implements SandboxExecutor {
 /// before and after opening; a residual read race remains possible on
 /// platforms without openat/O_NOFOLLOW in Dart and is documented in
 /// docs/AUDIT_ROADMAP.md.
-class FileWorkspace implements TaskWorkspace {
+class FileWorkspace implements DeletableWorkspace {
   FileWorkspace(this.root);
   final String root;
 
@@ -297,6 +298,23 @@ class FileWorkspace implements TaskWorkspace {
       return false;
     } finally {
       if (await tmp.exists()) await tmp.delete();
+    }
+  }
+
+  /// Deletes a file we created (rollback of a creating patch, #30),
+  /// with the same symlink confinement as reads/writes. Only a
+  /// regular file is deleted; directories and links are refused.
+  @override
+  Future<bool> deleteFile(String path) async {
+    final target = await _resolve(path);
+    if (target == null) return false;
+    try {
+      final type = await FileSystemEntity.type(target, followLinks: false);
+      if (type != FileSystemEntityType.file) return false;
+      await File(target).delete();
+      return !await File(target).exists();
+    } catch (_) {
+      return false;
     }
   }
 }
