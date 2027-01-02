@@ -1471,6 +1471,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personality: sarcastic and natural by default (change in code/settings)'**
   String get settingsPersonality;
+
+  /// No description provided for @mcpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP connectors'**
+  String get mcpTitle;
+
+  /// No description provided for @mcpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an MCP server (GitHub, Google, Gmail, WhatsApp, Android…) by its HTTP address. I test it automatically and list its tools. Servers that only run as local programs (stdio) cannot run on a phone.'**
+  String get mcpIntro;
+
+  /// No description provided for @mcpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mcpName;
+
+  /// No description provided for @mcpAddTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add and test automatically'**
+  String get mcpAddTest;
+
+  /// No description provided for @mcpOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected! Tools found:'**
+  String get mcpOk;
+
+  /// No description provided for @mcpFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect.'**
+  String get mcpFailed;
 }
 
 class _AppLocalizationsDelegate

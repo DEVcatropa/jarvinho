@@ -230,6 +230,12 @@
     "setupDone": "Fertig! KI eingerichtet und getestet.",
     "setupFailed": "Das hat noch nicht geklappt.",
     "settingsNaturalVoice": "Natürliche Stimme automatisch.",
-    "settingsPersonality": "Persönlichkeit sarkastisch"
+    "settingsPersonality": "Persönlichkeit sarkastisch",
+    "mcpTitle": "MCP-Connectoren",
+    "mcpIntro": "HTTP-MCP-Server hinzufügen; ich teste automatisch.",
+    "mcpName": "Name",
+    "mcpAddTest": "Hinzufügen und testen",
+    "mcpOk": "Verbunden! Tools:",
+    "mcpFailed": "Verbindung fehlgeschlagen."
   }
 }

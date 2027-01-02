@@ -234,5 +234,11 @@
   "setupDone": "¡Listo! Tu IA está configurada y probada.",
   "setupFailed": "Todavía no funcionó.",
   "settingsNaturalVoice": "Voz natural automática.",
-  "settingsPersonality": "Personalidad sarcástica"
+  "settingsPersonality": "Personalidad sarcástica",
+  "mcpTitle": "Conectores MCP",
+  "mcpIntro": "Añade un servidor MCP por HTTP; lo pruebo automáticamente.",
+  "mcpName": "Nombre",
+  "mcpAddTest": "Añadir y probar",
+  "mcpOk": "¡Conectado! Herramientas:",
+  "mcpFailed": "No pude conectar."
 }

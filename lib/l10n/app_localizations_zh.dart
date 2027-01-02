@@ -757,4 +757,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsPersonality => '性格：讽刺自然';
+
+  @override
+  String get mcpTitle => 'MCP 连接器';
+
+  @override
+  String get mcpIntro => '添加 HTTP MCP 服务器，我会自动测试。';
+
+  @override
+  String get mcpName => '名称';
+
+  @override
+  String get mcpAddTest => '添加并测试';
+
+  @override
+  String get mcpOk => '已连接！工具：';
+
+  @override
+  String get mcpFailed => '无法连接。';
 }

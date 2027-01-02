@@ -790,4 +790,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsPersonality =>
       'Personality: sarcastic and natural by default (change in code/settings)';
+
+  @override
+  String get mcpTitle => 'MCP connectors';
+
+  @override
+  String get mcpIntro =>
+      'Add an MCP server (GitHub, Google, Gmail, WhatsApp, Android…) by its HTTP address. I test it automatically and list its tools. Servers that only run as local programs (stdio) cannot run on a phone.';
+
+  @override
+  String get mcpName => 'Name';
+
+  @override
+  String get mcpAddTest => 'Add and test automatically';
+
+  @override
+  String get mcpOk => 'Connected! Tools found:';
+
+  @override
+  String get mcpFailed => 'Could not connect.';
 }

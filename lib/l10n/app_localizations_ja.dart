@@ -771,4 +771,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsPersonality => '性格：皮肉っぽく自然';
+
+  @override
+  String get mcpTitle => 'MCPコネクタ';
+
+  @override
+  String get mcpIntro => 'HTTP MCPサーバーを追加。自動でテストします。';
+
+  @override
+  String get mcpName => '名前';
+
+  @override
+  String get mcpAddTest => '追加してテスト';
+
+  @override
+  String get mcpOk => '接続しました！ツール：';
+
+  @override
+  String get mcpFailed => '接続できませんでした。';
 }

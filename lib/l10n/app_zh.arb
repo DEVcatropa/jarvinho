@@ -234,5 +234,11 @@
   "setupDone": "完成！AI 已设置并测试。",
   "setupFailed": "还不行。",
   "settingsNaturalVoice": "自动选择自然语音。",
-  "settingsPersonality": "性格：讽刺自然"
+  "settingsPersonality": "性格：讽刺自然",
+  "mcpTitle": "MCP 连接器",
+  "mcpIntro": "添加 HTTP MCP 服务器，我会自动测试。",
+  "mcpName": "名称",
+  "mcpAddTest": "添加并测试",
+  "mcpOk": "已连接！工具：",
+  "mcpFailed": "无法连接。"
 }

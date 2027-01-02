@@ -234,5 +234,11 @@
   "setupDone": "完了！AIの設定とテストができました。",
   "setupFailed": "まだうまくいきませんでした。",
   "settingsNaturalVoice": "自然な音声を自動選択。",
-  "settingsPersonality": "性格：皮肉っぽく自然"
+  "settingsPersonality": "性格：皮肉っぽく自然",
+  "mcpTitle": "MCPコネクタ",
+  "mcpIntro": "HTTP MCPサーバーを追加。自動でテストします。",
+  "mcpName": "名前",
+  "mcpAddTest": "追加してテスト",
+  "mcpOk": "接続しました！ツール：",
+  "mcpFailed": "接続できませんでした。"
 }
