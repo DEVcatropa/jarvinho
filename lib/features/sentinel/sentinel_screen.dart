@@ -47,52 +47,105 @@ class _SentinelScreenState extends State<SentinelScreen> {
 
   Future<void> _analyze({required bool online}) async {
     final inventory = parseManifest(_filename, _input.text);
+    // Optional outdated paste: only parsed (and only able to make the
+    // report incomplete) when the user actually supplied it.
+    final outdated = _outdated.text.trim().isEmpty
+        ? const OutdatedResult([])
+        : parsePubOutdatedDetailed(_outdated.text);
     setState(() {
       _inventory = inventory;
       _findings = const [];
+      _alerts = const [];
       // Backlog #31: report from Sentinel inventory + optional
-      // `pub outdated --json`; offline it says so instead of "safe".
+      // `pub outdated --json`; offline/incomplete it says so instead
+      // of "safe".
       _report = buildDependencyReport(
         inventory,
-        outdated: parsePubOutdated(_outdated.text),
+        outdated: outdated.rows,
+        scanIssues: outdated.issues,
       );
-      _status = '${inventory.components.length} component(s) inventoried.';
-      _busy = online;
+      _status = inventory.isComplete
+          ? '${inventory.components.length} component(s) inventoried.'
+          : '${inventory.components.length} component(s) inventoried. '
+                '${inventory.incompleteBanner}';
+      _busy = online && inventory.components.isNotEmpty;
     });
-    if (!online || inventory.components.isEmpty) return;
+    if (!online) return;
+    if (inventory.components.isEmpty) {
+      // Nothing to check is UNKNOWN, never a clean bill of health.
+      setState(() {
+        _status = summarizeFindings(
+          const [],
+          issues: [
+            ...inventory.issues,
+            ...outdated.issues,
+            if (inventory.isComplete)
+              const ScanIssue(
+                'nothing-to-check',
+                'no components were inventoried, so no vulnerability '
+                    'check could run',
+              ),
+          ],
+        );
+        _busy = false;
+      });
+      return;
+    }
     try {
       final intel = ThreatIntel(client: widget.app.client);
-      var vulns = await intel.queryOsv(inventory);
-      try {
-        vulns = applyKev(vulns, await intel.fetchKevIds());
-      } catch (_) {
-        // KEV enrichment is best-effort; OSV result stands alone.
-      }
+      final osv = await intel.queryOsvDetailed(inventory);
+      final kev = await intel.fetchKevDetailed();
+      final vulns = applyKev(osv.vulns, kev.ids);
+      final issues = [...inventory.issues, ...osv.issues, ...outdated.issues];
       final findings = prioritizeAll(inventory, vulns, codeText: _code.text);
       final monitor = _monitor;
-      final alerts = monitor.record(inventory, findings);
-      await widget.app.store.prefs.setString(
-        'sentinelHistory',
-        monitor.encode(),
+      final alerts = monitor.record(
+        inventory,
+        findings,
+        issues: [...osv.issues, ...kev.issues],
       );
+      // Only a complete scan may advance persisted history; an
+      // incomplete one leaves the last complete baseline untouched.
+      if (issues.isEmpty && kev.isComplete) {
+        await widget.app.store.prefs.setString(
+          'sentinelHistory',
+          monitor.encode(),
+        );
+      }
       if (!mounted) return;
       setState(() {
         _findings = findings;
         _report = buildDependencyReport(
           inventory,
           findings: findings,
-          outdated: parsePubOutdated(_outdated.text),
-          advisoryChecked: true,
+          outdated: outdated.rows,
+          advisoryChecked: osv.isComplete,
+          scanIssues: [...osv.issues, ...kev.issues, ...outdated.issues],
         );
-        _alerts = alerts;
-        _status = summarizeFindings(findings);
+        _alerts = [
+          if (monitor.historyUnreadable)
+            const MonitorAlert(
+              'incomplete-scan',
+              'Saved scan history could not be read back whole; '
+                  'change alerts start from a new baseline and do not '
+                  'prove earlier findings resolved.',
+            ),
+          ...alerts,
+        ];
+        _status = summarizeFindings(
+          findings,
+          issues: issues,
+          kevChecked: kev.isComplete,
+        );
         _busy = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _status =
-            'Threat-intel check failed (${e.runtimeType}). Inventory and SBOM still work offline.';
+            'INCOMPLETE/UNKNOWN: threat-intel check failed '
+            '(${e.runtimeType}); vulnerability status is unknown, '
+            'not clean. Inventory and SBOM still work offline.';
         _busy = false;
       });
     }
