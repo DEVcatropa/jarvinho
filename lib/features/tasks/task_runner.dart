@@ -413,8 +413,11 @@ class SupervisedTaskRunner {
 
   /// Ceiling of operations this runner may ever perform. Default is
   /// read-only: execute/write are denied unless the caller raises the
-  /// ceiling AND authorizes them per task in [run]. Delete/network are
-  /// never granted by default and no step here performs them.
+  /// ceiling AND authorizes them per task in [run]. Delete is never
+  /// granted by default: rollback may delete a file the patch itself
+  /// created only when [Operation.delete] is in the effective set;
+  /// write + execute alone never delete. Network is never granted
+  /// by default and no step here performs it.
   final Set<Operation> permissions;
 
   /// Replay protection for sensitive steps (backlog #8). When wired, a
@@ -438,6 +441,26 @@ class SupervisedTaskRunner {
   final _writeLock = AsyncMutex();
 
   void _phase(TaskUiPhase phase) => onPhase?.call(phase);
+
+  /// Authorization set for a rollback: [effective] unchanged, except
+  /// that deleting a patch-created file also honours the permission
+  /// audit — a revoked `task_runner.rollback`/`Operation.delete`
+  /// strips delete (default-deny), and the use/denial is recorded.
+  Future<Set<Operation>> _rollbackAuthorized(
+    Set<Operation> effective,
+    List<FileSnapshot> snapshots,
+  ) async {
+    final deletesCreated = snapshots.any((snap) => snap.before == null);
+    if (!deletesCreated) return effective;
+    const tool = 'task_runner.rollback';
+    if (!effective.contains(Operation.delete) ||
+        (permissionAudit?.isRevoked(tool, Operation.delete) ?? false)) {
+      await permissionAudit?.recordDenied(tool, Operation.delete);
+      return effective.difference({Operation.delete});
+    }
+    await permissionAudit?.recordUse(tool, Operation.delete);
+    return effective;
+  }
 
   void _log(
     List<AuditEvent> audit,
@@ -860,12 +883,19 @@ class SupervisedTaskRunner {
       // after CHANGE steps applied patches in this run reverts those
       // patches — only files still holding exactly what we wrote; a
       // file changed by the user in the meantime is left untouched.
+      // Deleting a file the patch created additionally requires
+      // Operation.delete in the effective set (default-deny: write +
+      // execute alone never delete); see rollbackSnapshots.
       if (step.kind == StepKind.runTest &&
           results[i]!.state != VerificationState.approved &&
           results[i]!.state != VerificationState.notExecuted &&
           appliedSnapshots.isNotEmpty &&
           workspace != null) {
-        final report = await rollbackSnapshots(workspace!, appliedSnapshots);
+        final report = await rollbackSnapshots(
+          workspace!,
+          appliedSnapshots,
+          authorized: await _rollbackAuthorized(effective, appliedSnapshots),
+        );
         _log(audit, 'executed', step, report.summary);
         final r = results[i]!;
         results[i] = StepResult.of(
@@ -1381,7 +1411,11 @@ class SupervisedTaskRunner {
         result.state != VerificationState.notExecuted &&
         fixSnapshots.isNotEmpty &&
         workspace != null) {
-      final report = await rollbackSnapshots(workspace!, fixSnapshots);
+      final report = await rollbackSnapshots(
+        workspace!,
+        fixSnapshots,
+        authorized: await _rollbackAuthorized(effective, fixSnapshots),
+      );
       _log(audit, 'executed', step, report.summary);
       output = '$output\n${report.summary}';
       evidence = '$evidence ${report.summary}';

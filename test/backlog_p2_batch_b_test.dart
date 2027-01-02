@@ -249,11 +249,16 @@ void main() {
           'b.dart': 'user edited after us',
           'new.dart': 'created by us',
         });
-        final report = await rollbackSnapshots(ws, const [
-          FileSnapshot('a.dart', before: 'original', after: 'ours'),
-          FileSnapshot('b.dart', before: 'original b', after: 'ours b'),
-          FileSnapshot('new.dart', before: null, after: 'created by us'),
-        ]);
+        final report = await rollbackSnapshots(
+          ws,
+          const [
+            FileSnapshot('a.dart', before: 'original', after: 'ours'),
+            FileSnapshot('b.dart', before: 'original b', after: 'ours b'),
+            FileSnapshot('new.dart', before: null, after: 'created by us'),
+          ],
+          // Deleting the patch-created file needs Operation.delete.
+          authorized: const {Operation.delete},
+        );
         expect(ws.files['a.dart'], 'original');
         // Pre-existing / later user change is never touched.
         expect(ws.files['b.dart'], 'user edited after us');
@@ -355,6 +360,7 @@ void main() {
       executor: executor,
       workspace: ws,
       confirmPatch: (_) async => approve,
+      authorized: const {Operation.read, Operation.write, Operation.execute},
       availableTests: const ['test/a_test.dart'],
     );
 

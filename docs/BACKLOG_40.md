@@ -201,39 +201,39 @@ Selecionar agentes conforme complexidade.
 - **Aceitação:** tarefa simples não aciona equipe inteira (custo/latência).
 - **Implementação:** roteador por complexidade. **[parcial: #38, #64]**
 
-### 29. Git inteligente (29) **[implementado: análise determinística de diff (resumo/riscos/commit sugerido), marcadores de conflito, mergeable do GitHub e sobreposição de hunks entre diffs]**
+### 29. Git inteligente (29) **[implementado: análise determinística de diff de PR (resumo/riscos/commit sugerido, marcadores, mergeable, sobreposição de hunks) + análise local somente leitura de `git status/diff` na tela Dev tools]**
 Analisar diffs, detectar conflitos, sugerir commits.
 - **Aceitação:** diff analisado com resumo e riscos; conflito detectado
   antes de merge.
 - **Implementação:** sobre integração GitHub existente.
 
-### 30. Rollback automático (30) **[implementado: snapshot pré-patch + restauração seletiva — só arquivo ainda com o conteúdo que escrevemos; mudança do usuário nunca é tocada; automático quando teste falha]**
+### 30. Rollback automático (30) **[implementado: snapshot pré-patch + restauração seletiva — só arquivo ainda com o conteúdo que escrevemos; mudança do usuário nunca é tocada; automático quando teste falha; apagar arquivo criado pelo patch exige `Operation.delete`/consentimento explícito — default-deny]**
 Reverter alteração quando verificação falhar, respeitando mudanças preexistentes.
 - **Aceitação:** patch que quebra teste é revertido; arquivo com mudança
   prévia do usuário não é tocado.
 - **Implementação:** snapshot pré-patch + restauração seletiva.
 
-### 31. Análise de dependências (31) **[implementado: relatório sobre o Sentinel — vulnerável/incompatível/desatualizada/abandonada/typosquat, risco + ação sugerida; `pub outdated --json`; não verificado = unknown, nunca "seguro"]**
+### 31. Análise de dependências (31) **[implementado: relatório sobre o Sentinel — vulnerável/incompatível/desatualizada/abandonada/typosquat, risco + ação sugerida; `pub outdated --json`; restrições do pubspec + alcançabilidade da versão corrigida; não verificado = unknown, nunca "seguro"]**
 Bibliotecas vulneráveis, incompatíveis ou abandonadas.
 - **Aceitação:** relatório lista dependência, risco e ação sugerida.
 - **Implementação:** `pub outdated` + base de advisories.
 
-### 32. Testes direcionados (32) **[implementado: seleção por import/espelho de nome/área com motivos, fallback suíte completa, gate final sempre tudo; `tool/select_tests.dart`]**
+### 32. Testes direcionados (32) **[implementado: seleção por import direto/transitivo, espelho de nome e área, com motivos; fallback suíte completa, gate final sempre tudo; `tool/select_tests.dart`]**
 Só testes relevantes no desenvolvimento; suíte completa antes da entrega.
 - **Aceitação:** seleção por arquivos alterados; gate final roda tudo.
 - **Implementação:** mapeamento arquivo→teste.
 
-### 33. Correção de bugs (33) **[implementado: fluxo reproduzir→causa provável→patch com diff aprovado→regressão+testes direcionados→rollback em falha; sem teste de regressão recusa]**
+### 33. Correção de bugs (33) **[implementado: fluxo reproduzir→causa provável→patch com diff aprovado→regressão+testes direcionados→rollback em falha; sem teste de regressão ou sem autorização write+execute recusa; delete no rollback exige `Operation.delete`/consentimento]**
 Causa provável, patch proposto, validação.
 - **Aceitação:** fluxo completo com diff aprovado e teste de regressão.
 - **Implementação:** Developer agent + item 5.
 
-### 34. Análise arquitetural (34) **[implementado: métricas locais (tamanho/complexidade/fan-in/fan-out/duplicação) + candidatos a refatoração; `tool/architecture_report.dart`, `docs/ARCHITECTURE.md`]**
+### 34. Análise arquitetural (34) **[implementado: métricas locais (tamanho/complexidade/fan-in/fan-out/duplicação/ciclos de import/layering core→feature) + candidatos a refatoração; `tool/architecture_report.dart`, `docs/ARCHITECTURE.md`]**
 Duplicação, acoplamento, componentes complexos demais.
 - **Aceitação:** relatório com métricas e candidatos a refatoração.
 - **Implementação:** análise estática local.
 
-### 35. Documentação automática (35) **[implementado: `tool/check_api_docs.dart` sinaliza API pública nova/alterada sem doc ou removida sem changelog; ligação no CI pendente — integração GitHub retorna 403 em workflow, dono do repo aplica]**
+### 35. Documentação automática (35) **[implementado: checagem docs/API — API pública nova/alterada sem doc ou removida sem changelog é sinalizada; rascunho de documentação revisável; `tool/check_api_docs.dart` (ligação no CI pendente — integração GitHub retorna 403 em workflow, dono do repo aplica)]**
 Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.

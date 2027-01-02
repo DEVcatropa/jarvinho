@@ -29,7 +29,19 @@ Future<void> main(List<String> args) async {
       sources[path] = await entity.readAsString();
     }
   }
-  final selection = selectTargetedTests(changed, tests, testSources: sources);
+  final librarySources = <String, String>{};
+  await for (final entity in Directory('lib').list(recursive: true)) {
+    if (entity is File && entity.path.endsWith('.dart')) {
+      librarySources[entity.path.replaceAll('\\', '/')] = await entity
+          .readAsString();
+    }
+  }
+  final selection = selectTargetedTests(
+    changed,
+    tests,
+    testSources: sources,
+    librarySources: librarySources,
+  );
   if (selection.fullSuite) {
     stdout.writeln(
       'full suite required: ${selection.fullSuiteReason}\n'

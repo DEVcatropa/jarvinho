@@ -1,5 +1,5 @@
 import '../../core/llm/llm_provider.dart';
-import '../../core/security.dart' show capText, redactSecrets;
+import '../../core/security.dart' show Operation, capText, redactSecrets;
 import 'rollback.dart';
 import 'task_runner.dart';
 import 'test_selection.dart';
@@ -86,6 +86,15 @@ String probableCauseFromOutput(String output) {
 /// test plus targeted tests (#32), and roll back selectively when
 /// verification fails. Without a regression test command the flow
 /// refuses to start — a fix without a failing-first test is a guess.
+///
+/// Authorization is default-deny and per operation: [authorized]
+/// must contain [Operation.execute] to run any test and
+/// [Operation.write] to apply the patch. Rolling back a patch that
+/// created a file deletes that file, which additionally requires
+/// [Operation.delete] in [authorized] or a [confirmDeletion]
+/// callback returning true for that path — consent naming the
+/// deletion. Approving the patch diff is not deletion consent, and
+/// write + execute alone never delete.
 class BugFixFlow {
   /// Creates a bug-fix flow over [workspace] and [executor].
   BugFixFlow({
@@ -93,6 +102,8 @@ class BugFixFlow {
     required this.executor,
     required this.workspace,
     required this.confirmPatch,
+    this.confirmDeletion,
+    this.authorized = const {Operation.read},
     this.availableTests = const [],
     this.testSources = const {},
   });
@@ -109,6 +120,16 @@ class BugFixFlow {
   /// Approves the exact patch diff; false/null-approval changes nothing.
   final Future<bool> Function(FilePatch patch) confirmPatch;
 
+  /// Explicitly consents to deleting [path] (a file the patch
+  /// created) during rollback. Null means no deletion consent:
+  /// rollback then keeps the created file unless [authorized]
+  /// contains [Operation.delete].
+  final Future<bool> Function(String path)? confirmDeletion;
+
+  /// Operations authorized for this fix. Default read-only:
+  /// nothing runs or changes until execute/write are granted.
+  final Set<Operation> authorized;
+
   /// Test files available for targeted selection after the fix.
   final List<String> availableTests;
 
@@ -123,6 +144,15 @@ class BugFixFlow {
     required String language,
     CancellationToken? token,
   }) async {
+    if (!authorized.contains(Operation.execute)) {
+      return const BugFixReport(
+        stage: BugFixStage.inconclusive,
+        probableCause: 'execute not authorized',
+        evidence:
+            'refused: Operation.execute not authorized for this fix; '
+            'nothing run, nothing changed',
+      );
+    }
     if (!isAllowedCommand(regressionCommand) ||
         !regressionCommand.contains('test')) {
       return const BugFixReport(
@@ -242,6 +272,17 @@ class BugFixFlow {
         testsRun: testsRun,
       );
     }
+    if (!authorized.contains(Operation.write)) {
+      return BugFixReport(
+        stage: BugFixStage.notApproved,
+        probableCause: cause,
+        evidence:
+            'Operation.write not authorized for this fix; patch '
+            'proposed only, file unchanged hash=${contentHash(patch.before)}',
+        patch: patch,
+        testsRun: testsRun,
+      );
+    }
     if (!await confirmPatch(patch)) {
       return BugFixReport(
         stage: BugFixStage.notApproved,
@@ -297,7 +338,21 @@ class BugFixFlow {
       testsRun.add(command);
       final result = await executor.run(command, token: token);
       if (result.state != VerificationState.approved) {
-        final rollback = await rollbackSnapshots(workspace, [snapshot]);
+        // Deleting a patch-created file needs Operation.delete or
+        // explicit consent naming that deletion; diff approval and
+        // write+execute authorization do not cover it.
+        var deletionConsented = false;
+        if (!existedBefore &&
+            !authorized.contains(Operation.delete) &&
+            confirmDeletion != null) {
+          deletionConsented = await confirmDeletion!(patch.path);
+        }
+        final rollback = await rollbackSnapshots(
+          workspace,
+          [snapshot],
+          authorized: authorized,
+          deletionConsented: deletionConsented,
+        );
         return BugFixReport(
           stage: BugFixStage.rolledBack,
           probableCause: cause,

@@ -24,6 +24,7 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
   final _root = TextEditingController();
   bool _allowWrite = false;
   bool _allowExecute = false;
+  bool _allowDelete = false;
   bool _busy = false;
   CancellationToken? _token;
   TaskReport? _report;
@@ -97,6 +98,7 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
         Operation.read,
         if (_allowWrite) Operation.write,
         if (_allowExecute) Operation.execute,
+        if (_allowDelete) Operation.delete,
       };
       final runner = SupervisedTaskRunner(
         provider,
@@ -256,6 +258,22 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
               _s(
                 'Allow writing files (diff approval still required)',
                 'Permitir escrever arquivos (diff ainda precisa de aprovação)',
+              ),
+            ),
+          ),
+          CheckboxListTile(
+            value: _allowDelete,
+            onChanged: _busy
+                ? null
+                : (v) => setState(() => _allowDelete = v ?? false),
+            title: Text(
+              _s(
+                'Allow rollback to delete files the patch itself '
+                    'created (off by default; write + execute alone '
+                    'never delete)',
+                'Permitir que o rollback apague arquivos criados pelo '
+                    'próprio patch (desligado por padrão; escrever + '
+                    'executar sozinhos nunca apagam)',
               ),
             ),
           ),

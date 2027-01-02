@@ -14,6 +14,11 @@ import 'sentinel.dart';
 /// check is reported as `unknown`, never as "up to date" or "safe".
 /// Nothing here installs, upgrades or edits anything; actions are
 /// suggestions for a human (or the supervised task runner) to approve.
+///
+/// Ported from the devtools branch (#86): pubspec constraint parsing
+/// and fixed-version reachability, so a vulnerable dependency whose
+/// fix sits outside its current constraint is reported as such
+/// instead of suggesting an upgrade the solver would refuse.
 
 /// One row of `pub outdated --json` (also accepted: a plain JSON list of
 /// `{package|name, current, upgradable, resolvable, latest}` objects with
@@ -182,6 +187,62 @@ int _major(String v) {
   return m == null ? 0 : int.parse(m.group(1)!);
 }
 
+/// Direct dependency constraints from a `pubspec.yaml`, e.g.
+/// `http: ^1.2.0`. Only simple one-line constraints are read; SDK/path
+/// dependencies are recorded with an empty constraint. Input is
+/// untrusted text: names/constraints are sanitized and capped.
+Map<String, String> parsePubspecConstraints(String pubspecYaml) {
+  final out = <String, String>{};
+  var inDeps = false;
+  for (final raw in pubspecYaml.split('\n')) {
+    if (RegExp(r'^(dependencies|dev_dependencies):\s*$').hasMatch(raw)) {
+      inDeps = true;
+      continue;
+    }
+    if (inDeps && RegExp(r'^\S').hasMatch(raw)) inDeps = false;
+    if (!inDeps) continue;
+    final m = RegExp(r'^  ([a-zA-Z0-9_]+):\s*(.*)$').firstMatch(raw);
+    if (m == null) continue;
+    var constraint = m.group(2)!.trim();
+    if (constraint.length >= 2 &&
+        ((constraint.startsWith('"') && constraint.endsWith('"')) ||
+            (constraint.startsWith("'") && constraint.endsWith("'")))) {
+      constraint = constraint.substring(1, constraint.length - 1);
+    }
+    out[m.group(1)!] = sanitizeField(constraint, cap: 64);
+    if (out.length >= maxComponents) break;
+  }
+  return out;
+}
+
+/// Whether [version] satisfies a simple pub constraint: caret
+/// (`^1.2.3`, with 0.x pinning the minor), exact, `any`, or a
+/// `>=a <b` range. Unknown constraint shapes return null (unknown)
+/// instead of guessing.
+bool? constraintAllows(String constraint, String version) {
+  final c = constraint.trim();
+  if (c.isEmpty) return null;
+  if (c == 'any') return true;
+  if (c.startsWith('^')) {
+    final base = c.substring(1).trim();
+    if (compareVersions(version, base) < 0) return false;
+    int part(String v, int i) {
+      final parts = v.split('.');
+      return i < parts.length ? int.tryParse(parts[i]) ?? 0 : 0;
+    }
+
+    if (part(base, 0) > 0) return part(version, 0) == part(base, 0);
+    return part(version, 0) == 0 && part(version, 1) == part(base, 1);
+  }
+  final range = RegExp(r'^>=\s*(\S+)\s+<\s*(\S+)$').firstMatch(c);
+  if (range != null) {
+    return compareVersions(version, range.group(1)!) >= 0 &&
+        compareVersions(version, range.group(2)!) < 0;
+  }
+  if (RegExp(r'^[0-9]').hasMatch(c)) return compareVersions(version, c) == 0;
+  return null;
+}
+
 enum DependencyRisk {
   malicious,
   vulnerable,
@@ -202,6 +263,7 @@ class DependencyReportEntry {
     required this.reasons,
     this.outdated,
     this.findings = const [],
+    this.constraint,
   });
   final Component component;
   final DependencyRisk risk;
@@ -211,6 +273,9 @@ class DependencyReportEntry {
   final List<String> reasons;
   final OutdatedInfo? outdated;
   final List<Finding> findings;
+
+  /// Pubspec constraint for direct dependencies, when supplied.
+  final String? constraint;
 
   String get line =>
       '${component.name} ${component.version} — ${risk.name}: $action';
@@ -258,11 +323,16 @@ class DependencyReport with ScanCompleteness {
 
 /// Builds the #31 report from Sentinel's own outputs: [inventory] from
 /// parseManifest, [findings] from prioritizeAll, plus optional
-/// [outdated] rows and last-published dates for the abandoned heuristic.
+/// [outdated] rows, pubspec [constraints] (see
+/// [parsePubspecConstraints]) and last-published dates for the
+/// abandoned heuristic. When a vulnerability's fixed version falls
+/// outside the current constraint, the action says to widen the
+/// constraint first — the upgrade alone would not resolve.
 DependencyReport buildDependencyReport(
   Inventory inventory, {
   List<Finding> findings = const [],
   List<OutdatedInfo> outdated = const [],
+  Map<String, String> constraints = const {},
   Map<String, DateTime> lastPublished = const {},
   bool advisoryChecked = false,
   DateTime? now,
@@ -303,9 +373,23 @@ DependencyReport buildDependencyReport(
     } else if (own.isNotEmpty) {
       final top = own.first;
       risk = DependencyRisk.vulnerable;
-      action = top.vulnerability.fixedVersion != null
-          ? 'Upgrade ${c.name} ${c.version} -> ${top.vulnerability.fixedVersion} (fixes ${top.vulnerability.id}), then re-scan and run tests.'
-          : 'No fixed version for ${top.vulnerability.id} in ${c.name} ${c.version}: pin, replace or mitigate; do not upgrade blindly.';
+      final fixed = top.vulnerability.fixedVersion;
+      final constraint = constraints[c.name];
+      final reachable = fixed == null || constraint == null
+          ? null
+          : constraintAllows(constraint, fixed);
+      if (fixed != null && reachable == false) {
+        reasons.add('fixed version $fixed is outside constraint "$constraint"');
+        action =
+            'Widen the constraint for ${c.name} ("$constraint") to '
+            'allow $fixed, then upgrade ${c.version} -> $fixed '
+            '(fixes ${top.vulnerability.id}) under supervision, '
+            're-scan and run tests.';
+      } else {
+        action = fixed != null
+            ? 'Upgrade ${c.name} ${c.version} -> $fixed (fixes ${top.vulnerability.id}), then re-scan and run tests.'
+            : 'No fixed version for ${top.vulnerability.id} in ${c.name} ${c.version}: pin, replace or mitigate; do not upgrade blindly.';
+      }
     } else if (o != null &&
         o.resolvable != null &&
         o.latest != null &&
@@ -369,6 +453,7 @@ DependencyReport buildDependencyReport(
         reasons: reasons,
         outdated: o,
         findings: own,
+        constraint: constraints[c.name],
       ),
     );
   }

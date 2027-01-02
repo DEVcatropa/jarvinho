@@ -8,6 +8,7 @@ import '../orchestrator/orchestrator_screen.dart';
 import '../prompts/prompt_library_screen.dart';
 import '../setup/provider_setup_screen.dart';
 import '../mcp/mcp_screen.dart';
+import '../devtools/devtools_screen.dart';
 import '../tasks/task_execution_screen.dart';
 import '../sentinel/sentinel_screen.dart';
 
@@ -36,6 +37,7 @@ class HomeMenuScreen extends StatelessWidget {
       (Icons.extension_outlined, t.mcpTitle, () => push(McpScreen(app: app))),
       (Icons.task_alt_outlined, 'Task execution', () => push(TaskExecutionScreen(app: app))),
       (Icons.shield_outlined, 'Sentinel', () => push(SentinelScreen(app: app))),
+      (Icons.handyman_outlined, 'Dev tools', () => push(DevToolsScreen(app: app))),
       (Icons.settings_outlined, t.navSettings, () => onOpenTab(4)),
     ];
     return Scaffold(
