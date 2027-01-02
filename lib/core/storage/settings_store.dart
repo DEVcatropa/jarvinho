@@ -21,6 +21,8 @@ enum SpeechSpeed {
 }
 
 /// Secrets kept only in secure storage. Each one goes only to its own provider.
+enum Personality { normal, sarcastic, funny }
+
 enum Secret { anthropicKey, openaiKey, geminiKey, compatibleKey, githubToken }
 
 /// Non-secret settings. Keys and tokens never live here.
@@ -36,6 +38,7 @@ class AppSettings {
     this.repos = const [],
     this.beginnerMode = true,
     this.seenWelcome = false,
+    this.personality = Personality.sarcastic,
   });
 
   final ProviderKind provider;
@@ -59,6 +62,7 @@ class AppSettings {
 
   /// The first-run welcome/guide has been shown and dismissed.
   final bool seenWelcome;
+  final Personality personality;
 
   static String defaultModelFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => 'demo',
@@ -96,6 +100,7 @@ class AppSettings {
     List<String>? repos,
     bool? beginnerMode,
     bool? seenWelcome,
+    Personality? personality,
   }) => AppSettings(
     provider: provider ?? this.provider,
     model: model ?? this.model,
@@ -107,6 +112,7 @@ class AppSettings {
     repos: repos ?? this.repos,
     beginnerMode: beginnerMode ?? this.beginnerMode,
     seenWelcome: seenWelcome ?? this.seenWelcome,
+    personality: personality ?? this.personality,
   );
 }
 
@@ -139,6 +145,7 @@ class SettingsStore {
       repos: (_prefs.getStringList('repos') ?? []).where(repoPattern.hasMatch).toList(),
       beginnerMode: _prefs.getBool('beginnerMode') ?? true,
       seenWelcome: _prefs.getBool('seenWelcome') ?? false,
+      personality: Personality.values.asNameMap()[_prefs.getString('personality')] ?? Personality.sarcastic,
     );
   }
 
@@ -157,6 +164,7 @@ class SettingsStore {
     await _prefs.setStringList('repos', s.repos);
     await _prefs.setBool('beginnerMode', s.beginnerMode);
     await _prefs.setBool('seenWelcome', s.seenWelcome);
+    await _prefs.setString('personality', s.personality.name);
   }
 
   Future<String?> readSecret(Secret s) => _secure.read(key: s.name);

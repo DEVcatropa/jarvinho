@@ -790,6 +790,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsNaturalVoice =>
       'Voz natural: a melhor voz do aparelho é escolhida automaticamente. Para uma voz em português melhor no Android, instale a voz pt-BR do Google.';
+
+  @override
+  String get settingsPersonality =>
+      'Personalidade: sarcástico e natural por padrão';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

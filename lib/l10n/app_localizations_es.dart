@@ -788,4 +788,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsNaturalVoice => 'Voz natural automática.';
+
+  @override
+  String get settingsPersonality => 'Personalidad sarcástica';
 }

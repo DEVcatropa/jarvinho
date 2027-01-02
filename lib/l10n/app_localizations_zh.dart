@@ -754,4 +754,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsNaturalVoice => '自动选择自然语音。';
+
+  @override
+  String get settingsPersonality => '性格：讽刺自然';
 }

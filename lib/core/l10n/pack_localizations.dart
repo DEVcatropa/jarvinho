@@ -695,4 +695,7 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get settingsNaturalVoice => _s('settingsNaturalVoice', super.settingsNaturalVoice);
+
+  @override
+  String get settingsPersonality => _s('settingsPersonality', super.settingsPersonality);
 }
