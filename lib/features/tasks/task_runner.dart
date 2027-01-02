@@ -879,7 +879,6 @@ class SupervisedTaskRunner {
           idempotencyKey: '$taskId:step$i:epoch$epoch',
         ),
       };
-      _phase(TaskUiPhase.verifying);
       // Automatic selective rollback (#30): a test step that fails
       // after CHANGE steps applied patches in this run reverts those
       // patches — only files still holding exactly what we wrote; a
@@ -908,6 +907,7 @@ class SupervisedTaskRunner {
         );
         appliedSnapshots.clear();
       }
+      _phase(TaskUiPhase.verifying);
       await persist(results);
     }
     _phase(TaskUiPhase.verifying);

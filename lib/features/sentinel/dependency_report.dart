@@ -48,45 +48,109 @@ class OutdatedInfo {
   final String kind; // direct, dev, transitive (pub outdated)
 }
 
-/// Parses `pub outdated --json` output. Malformed/untrusted input yields
-/// an empty list, never a crash; names/versions are sanitized and capped
-/// like every other Sentinel input.
-List<OutdatedInfo> parsePubOutdated(String text) {
+/// `pub outdated` rows with explicit completeness: malformed,
+/// truncated, capped or dropped input is incomplete/unknown, never
+/// "everything up to date".
+class OutdatedResult with ScanCompleteness {
+  const OutdatedResult(this.rows, [this.issues = const []]);
+  final List<OutdatedInfo> rows;
+  @override
+  final List<ScanIssue> issues;
+}
+
+/// Parses `pub outdated --json` output with completeness. Malformed/
+/// untrusted input yields no rows plus issues, never a crash and
+/// never a silent empty (= up-to-date) result; names/versions are
+/// sanitized and capped like every other Sentinel input.
+OutdatedResult parsePubOutdatedDetailed(String text) {
+  final issues = <ScanIssue>[
+    if (text.length > maxManifestChars)
+      const ScanIssue(
+        'truncated-input',
+        'pub outdated output exceeded $maxManifestChars chars and '
+            'was truncated; freshness data is incomplete',
+      ),
+  ];
   final body = text.length > maxManifestChars
       ? text.substring(0, maxManifestChars)
       : text;
+  Object? decoded;
   try {
-    final decoded = jsonDecode(body);
-    final rows = decoded is Map ? decoded['packages'] : decoded;
-    if (rows is! List) return const [];
-    String? versionOf(Object? v) {
-      final raw = v is Map ? v['version'] : v;
-      final s = sanitizeField(raw, cap: 64);
-      return s.isEmpty ? null : s;
-    }
-
-    final out = <OutdatedInfo>[];
-    for (final row in rows) {
-      if (row is! Map) continue;
-      final name = sanitizeField(row['package'] ?? row['name']);
-      if (name.isEmpty) continue;
-      out.add(
-        OutdatedInfo(
-          name: name,
-          current: versionOf(row['current']),
-          upgradable: versionOf(row['upgradable']),
-          resolvable: versionOf(row['resolvable']),
-          latest: versionOf(row['latest']),
-          kind: sanitizeField(row['kind'], cap: 32),
-        ),
-      );
-      if (out.length >= maxComponents) break;
-    }
-    return out;
+    decoded = jsonDecode(body);
   } catch (_) {
-    return const [];
+    return OutdatedResult(const [], [
+      ...issues,
+      const ScanIssue(
+        'malformed-outdated',
+        'pub outdated output was not valid JSON (malformed or '
+            'truncated); freshness is unknown',
+      ),
+    ]);
   }
+  final rows = decoded is Map ? decoded['packages'] : decoded;
+  if (rows is! List) {
+    return OutdatedResult(const [], [
+      ...issues,
+      const ScanIssue(
+        'malformed-outdated',
+        'pub outdated output had no packages list; freshness is unknown',
+      ),
+    ]);
+  }
+  if (rows.length > maxComponents) {
+    issues.add(
+      ScanIssue(
+        'component-cap',
+        'pub outdated listed ${rows.length} packages; only the first '
+            '$maxComponents were read',
+      ),
+    );
+  }
+  String? versionOf(Object? v) {
+    final raw = v is Map ? v['version'] : v;
+    final s = sanitizeField(raw, cap: 64);
+    return s.isEmpty ? null : s;
+  }
+
+  final out = <OutdatedInfo>[];
+  var dropped = 0;
+  for (final row in rows.take(maxComponents)) {
+    if (row is! Map) {
+      dropped++;
+      continue;
+    }
+    final name = sanitizeField(row['package'] ?? row['name']);
+    if (name.isEmpty) {
+      dropped++;
+      continue;
+    }
+    out.add(
+      OutdatedInfo(
+        name: name,
+        current: versionOf(row['current']),
+        upgradable: versionOf(row['upgradable']),
+        resolvable: versionOf(row['resolvable']),
+        latest: versionOf(row['latest']),
+        kind: sanitizeField(row['kind'], cap: 32),
+      ),
+    );
+  }
+  if (dropped > 0) {
+    issues.add(
+      ScanIssue(
+        'dropped-entries',
+        '$dropped pub outdated row(s) had no package name and were '
+            'omitted; freshness data is incomplete',
+      ),
+    );
+  }
+  return OutdatedResult(out, issues);
 }
+
+/// Data-only view of [parsePubOutdatedDetailed] for callers that do
+/// not render a verdict.
+List<OutdatedInfo> parsePubOutdated(String text) =>
+    text.trim().isEmpty ? const [] : parsePubOutdatedDetailed(text).rows;
 
 /// Numeric version comparison (semver-ish): compares dot-separated
 /// numeric parts, ignores pre-release/build suffixes for ordering but
@@ -217,9 +281,19 @@ class DependencyReportEntry {
       '${component.name} ${component.version} — ${risk.name}: $action';
 }
 
-class DependencyReport {
-  const DependencyReport(this.entries, {required this.checkedOnline});
+class DependencyReport with ScanCompleteness {
+  const DependencyReport(
+    this.entries, {
+    required this.checkedOnline,
+    this.issues = const [],
+  });
   final List<DependencyReportEntry> entries;
+
+  /// Every incompleteness behind this report (manifest parse,
+  /// threat intel, outdated data). Non-empty = INCOMPLETE/UNKNOWN:
+  /// no entry may claim upToDate and the summary says so.
+  @override
+  final List<ScanIssue> issues;
 
   /// False when no advisory/outdated source was consulted: entries then
   /// rest on local heuristics only and must not read as "all safe".
@@ -228,7 +302,12 @@ class DependencyReport {
   int countOf(DependencyRisk r) => entries.where((e) => e.risk == r).length;
 
   String get summary {
-    if (entries.isEmpty) return 'No dependencies inventoried.';
+    if (entries.isEmpty) {
+      return isComplete
+          ? 'No dependencies inventoried.'
+          : '$incompleteBanner No dependencies could be inventoried, '
+                'which is unknown — not a clean result.';
+    }
     final parts = [
       for (final r in DependencyRisk.values)
         if (countOf(r) > 0) '${r.name}=${countOf(r)}',
@@ -236,7 +315,9 @@ class DependencyReport {
     final basis = checkedOnline
         ? 'advisory/outdated data consulted'
         : 'local heuristics only — vulnerabilities and freshness NOT checked';
-    return '${entries.length} dependencies (${parts.join(', ')}); $basis.';
+    final banner = isComplete ? '' : '$incompleteBanner ';
+    return '$banner${entries.length} dependencies '
+        '(${parts.join(', ')}); $basis.';
   }
 }
 
@@ -255,7 +336,13 @@ DependencyReport buildDependencyReport(
   Map<String, DateTime> lastPublished = const {},
   bool advisoryChecked = false,
   DateTime? now,
+
+  /// Incompleteness from threat-intel/outdated lookups. Merged with
+  /// [Inventory.issues]; when non-empty the report is
+  /// INCOMPLETE/UNKNOWN and no entry is upToDate.
+  List<ScanIssue> scanIssues = const [],
 }) {
+  final issues = [...inventory.issues, ...scanIssues];
   final outdatedByName = {for (final o in outdated) o.name: o};
   final findingsByKey = <String, List<Finding>>{};
   for (final f in findings) {
@@ -340,11 +427,19 @@ DependencyReport buildDependencyReport(
       action =
           'Upgrade ${c.name} $current -> $target within current constraints, then run tests.';
       reasons.add('current=$current upgradable=$target latest=${o.latest}');
-    } else if (o != null || advisoryChecked) {
+    } else if ((o != null || advisoryChecked) && issues.isEmpty) {
       risk = DependencyRisk.upToDate;
       action = advisoryChecked
           ? 'No action: no advisory and no newer version reported for ${c.name} $current.'
           : 'No newer version reported for ${c.name} $current (advisories not checked).';
+    } else if (o != null || advisoryChecked) {
+      // Data was consulted but the scan is incomplete: claiming
+      // upToDate would launder unknown into clean.
+      risk = DependencyRisk.unknown;
+      action =
+          'Unknown: the scan was incomplete, so ${c.name} $current '
+          'cannot be called up to date or advisory-free. Re-run with '
+          'a complete manifest and reachable threat intel.';
     } else {
       risk = DependencyRisk.unknown;
       action =
@@ -369,5 +464,6 @@ DependencyReport buildDependencyReport(
   return DependencyReport(
     entries,
     checkedOnline: advisoryChecked || outdated.isNotEmpty,
+    issues: issues,
   );
 }

@@ -287,8 +287,12 @@ void main() {
         stats,
         pricing: const {'anthropic': ProviderPricing(3, currency: 'USD')},
       );
+      // Complex task (#28 routing): full team, so the cost report
+      // covers coordinator + specialist + verifier calls.
       final result = await orch.run(
-        'implemente uma funcao',
+        'implemente código: primeiro refatore a arquitetura do módulo '
+        'x.dart. Depois integre com o banco de dados. Em seguida migre os '
+        'testes. Também documente tudo.',
         language: 'Portugues',
       );
       expect(result.costReport.totalCalls, greaterThanOrEqualTo(3));

@@ -196,7 +196,7 @@ Informar quando não há evidência suficiente.
 - **Aceitação:** resposta sem evidência declara incerteza; calibração medida.
 - **Implementação:** campo de confiança ligado a evidências, não a "tom".
 
-### 28. Especialistas dinâmicos (28) **[não duplicado no PR consolidado de devtools: fica com o trabalho de cognição (#89)]**
+### 28. Especialistas dinâmicos (28) **[implementado: roteador por complexidade com sinais auditáveis — simples só especialista, padrão +verificador, complexo equipe completa]**
 Selecionar agentes conforme complexidade.
 - **Aceitação:** tarefa simples não aciona equipe inteira (custo/latência).
 - **Implementação:** roteador por complexidade. **[parcial: #38, #64]**
@@ -233,7 +233,7 @@ Duplicação, acoplamento, componentes complexos demais.
 - **Aceitação:** relatório com métricas e candidatos a refatoração.
 - **Implementação:** análise estática local.
 
-### 35. Documentação automática (35) **[implementado: checagem docs/API — API pública nova/alterada sem doc ou removida sem changelog é sinalizada; rascunho de documentação revisável; `tool/check_api_docs.dart` (wiring no CI ainda requer push humano do workflow)]**
+### 35. Documentação automática (35) **[implementado: checagem docs/API — API pública nova/alterada sem doc ou removida sem changelog é sinalizada; rascunho de documentação revisável; `tool/check_api_docs.dart` (ligação no CI pendente — integração GitHub retorna 403 em workflow, dono do repo aplica)]**
 Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.

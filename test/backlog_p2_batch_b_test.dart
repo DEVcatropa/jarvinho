@@ -4,11 +4,13 @@ import 'package:jarvinho/features/analysis/api_docs.dart';
 import 'package:jarvinho/features/analysis/architecture.dart';
 import 'package:jarvinho/features/github/diff_analysis.dart';
 import 'package:jarvinho/features/github/pr_summary.dart';
+import 'package:jarvinho/features/orchestrator/orchestrator.dart';
 import 'package:jarvinho/features/tasks/bug_fix.dart';
 import 'package:jarvinho/features/tasks/rollback.dart';
 import 'package:jarvinho/features/tasks/task_graph.dart';
 import 'package:jarvinho/features/tasks/task_runner.dart';
 import 'package:jarvinho/features/tasks/test_selection.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeProvider implements LlmProvider {
   _FakeProvider(this.replies);
@@ -115,6 +117,47 @@ void main() {
       expect(report.results[0].state, VerificationState.rejected);
       expect(report.results[1].state, VerificationState.notExecuted);
       expect(report.results[1].output, contains('blocked'));
+    });
+  });
+
+  group('#28 complexity routing', () {
+    test('simple task does not wake the whole team', () async {
+      SharedPreferences.setMockInitialValues({});
+      final stats = LearningStats(await SharedPreferences.getInstance());
+      final provider = _FakeProvider(['oi!']);
+      final orch = AgentOrchestrator({'anthropic': provider}, stats);
+      final result = await orch.run('oi', language: 'Português');
+      expect(result.complexity, TaskComplexity.simple);
+      expect(result.rolesUsed, [RobotRole.specialist]);
+      expect(provider.calls, 1);
+      expect(result.verified, isFalse);
+      expect(result.verificationState, VerificationState.notExecuted);
+    });
+
+    test('code task gets verifier; complex gets coordinator too', () async {
+      SharedPreferences.setMockInitialValues({});
+      final stats = LearningStats(await SharedPreferences.getInstance());
+      final provider = _FakeProvider(['answer', 'VERDICT: OK']);
+      final orch = AgentOrchestrator({'anthropic': provider}, stats);
+      final standard = await orch.run(
+        'implemente uma função',
+        language: 'Português',
+      );
+      expect(standard.complexity, TaskComplexity.standard);
+      expect(standard.rolesUsed, contains(RobotRole.verifier));
+      expect(standard.rolesUsed, isNot(contains(RobotRole.coordinator)));
+      expect(standard.verified, isTrue);
+
+      final complexTask =
+          'Refatore a arquitetura de segurança e depois migre o banco '
+          'de dados. Primeiro analise lib/features/tasks/task_runner.dart '
+          'e também lib/features/orchestrator/orchestrator.dart. '
+          'Em seguida implemente a integração completa com testes. '
+          '${'Detalhe adicional do escopo. ' * 20}';
+      final assessment = assessComplexity(complexTask);
+      expect(assessment.level, TaskComplexity.complex);
+      expect(assessment.signals, isNotEmpty);
+      expect(assessment.roles, hasLength(3));
     });
   });
 
