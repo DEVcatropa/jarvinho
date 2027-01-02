@@ -121,7 +121,7 @@ class McpClient {
     await _rpc('initialize', {
       'protocolVersion': '2024-11-05',
       'capabilities': {},
-      'clientInfo': {'name': 'jarvinho', 'version': '0.5.0'},
+      'clientInfo': {'name': 'jarvinho', 'version': '0.6.0'},
     });
     final result = await _rpc('tools/list');
     final tools = <McpTool>[];
