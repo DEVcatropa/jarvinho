@@ -32,3 +32,7 @@ Things we especially want to hear about:
 - We publish a GitHub Security Advisory once a fix is out, and credit you if you want.
 
 Jarvinho is a volunteer project with no bug bounty. Thank you for helping keep its users safe.
+
+## Defensive security lab
+
+Running a training lab of your own? See [docs/SECURITY_LAB.md](docs/SECURITY_LAB.md) for the defensive, authorized-only architecture: one HTTPS edge, an isolated internal network with no egress, OAuth2/OIDC + MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.
