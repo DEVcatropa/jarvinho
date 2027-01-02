@@ -13,15 +13,51 @@ enum RobotRole { coordinator, specialist, verifier }
 TaskSkill classifyTask(String task) {
   final t = task.toLowerCase();
   bool has(List<String> words) => words.any(t.contains);
-  if (has(['owasp', 'vulnerab', 'segurança', 'security', 'pentest', 'xss', 'injection', 'invas'])) {
+  if (has([
+    'owasp',
+    'vulnerab',
+    'segurança',
+    'security',
+    'pentest',
+    'xss',
+    'injection',
+    'invas',
+  ])) {
     return TaskSkill.security;
   }
-  if (has(['teste', 'test ', 'unit test', 'cobertura', 'coverage'])) return TaskSkill.test;
-  if (has(['revise', 'review', 'revisão', 'code review', 'pull request', 'pr '])) return TaskSkill.review;
-  if (has(['explique', 'explain', 'o que é', 'what is', 'como funciona', 'how does'])) {
+  if (has(['teste', 'test ', 'unit test', 'cobertura', 'coverage'])) {
+    return TaskSkill.test;
+  }
+  if (has([
+    'revise',
+    'review',
+    'revisão',
+    'code review',
+    'pull request',
+    'pr ',
+  ])) {
+    return TaskSkill.review;
+  }
+  if (has([
+    'explique',
+    'explain',
+    'o que é',
+    'what is',
+    'como funciona',
+    'how does',
+  ])) {
     return TaskSkill.explain;
   }
-  if (has(['código', 'code', 'função', 'function', 'bug', 'implement', 'program', 'script'])) {
+  if (has([
+    'código',
+    'code',
+    'função',
+    'function',
+    'bug',
+    'implement',
+    'program',
+    'script',
+  ])) {
     return TaskSkill.code;
   }
   return TaskSkill.general;
@@ -29,11 +65,46 @@ TaskSkill classifyTask(String task) {
 
 /// Default skill strength per provider kind name (0..1), heuristic.
 const skillProfiles = <String, Map<TaskSkill, double>>{
-  'anthropic': {TaskSkill.code: .95, TaskSkill.review: .95, TaskSkill.security: .9, TaskSkill.explain: .9, TaskSkill.test: .9, TaskSkill.general: .9},
-  'openai': {TaskSkill.code: .9, TaskSkill.review: .85, TaskSkill.security: .85, TaskSkill.explain: .9, TaskSkill.test: .85, TaskSkill.general: .9},
-  'gemini': {TaskSkill.code: .85, TaskSkill.review: .8, TaskSkill.security: .8, TaskSkill.explain: .85, TaskSkill.test: .8, TaskSkill.general: .85},
-  'ollama': {TaskSkill.code: .6, TaskSkill.review: .55, TaskSkill.security: .5, TaskSkill.explain: .6, TaskSkill.test: .55, TaskSkill.general: .6},
-  'compatible': {TaskSkill.code: .7, TaskSkill.review: .7, TaskSkill.security: .65, TaskSkill.explain: .7, TaskSkill.test: .65, TaskSkill.general: .7},
+  'anthropic': {
+    TaskSkill.code: .95,
+    TaskSkill.review: .95,
+    TaskSkill.security: .9,
+    TaskSkill.explain: .9,
+    TaskSkill.test: .9,
+    TaskSkill.general: .9,
+  },
+  'openai': {
+    TaskSkill.code: .9,
+    TaskSkill.review: .85,
+    TaskSkill.security: .85,
+    TaskSkill.explain: .9,
+    TaskSkill.test: .85,
+    TaskSkill.general: .9,
+  },
+  'gemini': {
+    TaskSkill.code: .85,
+    TaskSkill.review: .8,
+    TaskSkill.security: .8,
+    TaskSkill.explain: .85,
+    TaskSkill.test: .8,
+    TaskSkill.general: .85,
+  },
+  'ollama': {
+    TaskSkill.code: .6,
+    TaskSkill.review: .55,
+    TaskSkill.security: .5,
+    TaskSkill.explain: .6,
+    TaskSkill.test: .55,
+    TaskSkill.general: .6,
+  },
+  'compatible': {
+    TaskSkill.code: .7,
+    TaskSkill.review: .7,
+    TaskSkill.security: .65,
+    TaskSkill.explain: .7,
+    TaskSkill.test: .65,
+    TaskSkill.general: .7,
+  },
   'demo': {TaskSkill.general: .1},
 };
 
@@ -73,20 +144,45 @@ class LearningStats {
       final decoded = jsonDecode(raw) as Map;
       return {
         for (final e in decoded.entries)
-          e.key as String: {for (final f in (e.value as Map).entries) f.key as String: f.value as num},
+          e.key as String: {
+            for (final f in (e.value as Map).entries)
+              f.key as String: f.value as num,
+          },
       };
     } catch (_) {
       return {};
     }
   }
 
-  Future<void> record(String provider, TaskSkill skill, {required bool ok, required int latencyMs}) async {
+  Future<void> record(
+    String provider,
+    TaskSkill skill, {
+    required bool ok,
+    required int latencyMs,
+    double? quality,
+    double cost = 0,
+  }) async {
     final stats = _load();
     final k = '$provider:${skill.name}';
-    final entry = stats[k] ?? {'ok': 0, 'fail': 0, 'ms': 0, 'n': 0};
+    final entry =
+        stats[k] ??
+        {
+          'ok': 0,
+          'fail': 0,
+          'ms': 0,
+          'n': 0,
+          'quality': 0,
+          'qualityN': 0,
+          'cost': 0,
+        };
     entry[ok ? 'ok' : 'fail'] = (entry[ok ? 'ok' : 'fail'] ?? 0) + 1;
     entry['ms'] = (entry['ms'] ?? 0) + latencyMs;
     entry['n'] = (entry['n'] ?? 0) + 1;
+    if (quality != null) {
+      entry['quality'] = (entry['quality'] ?? 0) + quality.clamp(0, 1);
+      entry['qualityN'] = (entry['qualityN'] ?? 0) + 1;
+    }
+    entry['cost'] = (entry['cost'] ?? 0) + cost;
     stats[k] = entry;
     await _prefs.setString(_key, jsonEncode(stats));
   }
@@ -98,32 +194,93 @@ class LearningStats {
     final rate = (e['ok'] ?? 0) / e['n']!;
     final avgMs = (e['ms'] ?? 0) / e['n']!;
     final speed = avgMs <= 5000 ? 0.05 : (avgMs >= 60000 ? -0.05 : 0.0);
-    return ((rate - 0.5) * 0.3 + speed).clamp(-0.2, 0.2);
+    final qn = e['qualityN'] ?? 0;
+    final quality = qn == 0 ? 0.0 : (((e['quality'] ?? 0) / qn) - 0.5) * 0.3;
+    final avgCost = (e['cost'] ?? 0) / e['n']!;
+    final costPenalty = avgCost > 10000 ? -0.05 : 0.0;
+    return ((rate - 0.5) * 0.3 + speed + quality + costPenalty).clamp(
+      -0.3,
+      0.3,
+    );
   }
 }
 
 class OrchestratedResult {
-  const OrchestratedResult(this.skill, this.plan, this.answer, this.verification, this.providerUsed);
+  const OrchestratedResult(
+    this.skill,
+    this.plan,
+    this.answer,
+    this.verification,
+    this.providerUsed, {
+    this.verified = false,
+    this.attempts = 1,
+    this.issues = const [],
+    this.selfVerified = false,
+  });
   final TaskSkill skill;
   final String plan;
   final String answer;
   final String verification;
   final String providerUsed;
+
+  /// True only when an explicit verifier verdict said OK — never assumed.
+  final bool verified;
+  final int attempts;
+  final List<String> issues;
+
+  /// Verifier was the same provider as the specialist (only one configured).
+  final bool selfVerified;
+}
+
+/// Structured verifier verdict parsed from `VERDICT: OK` or
+/// `VERDICT: ISSUES` followed by `- problem` lines.
+({bool ok, List<String> issues}) parseVerdict(String text) {
+  final upper = text.toUpperCase();
+  if (upper.contains('VERDICT: OK') || upper.trim() == 'OK') {
+    return (ok: true, issues: const []);
+  }
+  final issues = [
+    for (final line in text.split('\n'))
+      if (line.trim().startsWith('-') || line.trim().startsWith('•'))
+        line.trim().substring(1).trim(),
+  ].where((l) => l.isNotEmpty).toList();
+  return (
+    ok: false,
+    issues: issues.isEmpty ? ['verifier did not approve'] : issues,
+  );
 }
 
 /// Coordinator plans, specialist executes, verifier checks — all through the
 /// chosen provider (roles are prompt roles; different providers per role
 /// when several are configured: best skill executes, another verifies).
 class AgentOrchestrator {
-  AgentOrchestrator(this.providers, this.stats);
+  AgentOrchestrator(
+    this.providers,
+    this.stats, {
+    this.maxAttempts = 2,
+    this.maxCalls = 12,
+    this.keyRotators = const {},
+    this.providerForKey,
+  });
   final Map<String, LlmProvider> providers; // kind name -> provider
   final LearningStats stats;
+  final int maxAttempts;
+  final int maxCalls;
+
+  /// Optional per-provider key rotation: keys are tried in order, the
+  /// provider is rebuilt per key by [providerForKey].
+  final Map<String, KeyRotator> keyRotators;
+  final LlmProvider Function(String provider, String key)? providerForKey;
+  int _calls = 0;
 
   String pickProvider(TaskSkill skill) {
     var best = providers.keys.first;
     var bestScore = -1.0;
     for (final name in providers.keys) {
-      final base = skillProfiles[name]?[skill] ?? skillProfiles[name]?[TaskSkill.general] ?? 0.5;
+      final base =
+          skillProfiles[name]?[skill] ??
+          skillProfiles[name]?[TaskSkill.general] ??
+          0.5;
       final score = base + stats.bonus(name, skill);
       if (score > bestScore) {
         bestScore = score;
@@ -133,39 +290,113 @@ class AgentOrchestrator {
     return best;
   }
 
-  Future<String> _ask(String providerName, TaskSkill skill, String prompt) async {
-    final sw = Stopwatch()..start();
-    try {
-      final reply = await providers[providerName]!.complete([ChatMessage('user', prompt)]);
-      await stats.record(providerName, skill, ok: true, latencyMs: sw.elapsedMilliseconds);
-      return reply;
-    } catch (_) {
-      await stats.record(providerName, skill, ok: false, latencyMs: sw.elapsedMilliseconds);
-      rethrow;
-    }
+  Future<String> _ask(
+    String providerName,
+    TaskSkill skill,
+    String prompt,
+  ) async {
+    // Provider failover through KeyRotator: preferred provider first, then
+    // the rest by score. Inside a provider, its keys rotate on failure.
+    final order = [
+      providerName,
+      ...providers.keys.where((k) => k != providerName),
+    ];
+    return KeyRotator(order).run((name) async {
+      if (++_calls > maxCalls) {
+        throw LlmException('Orchestrator call budget exhausted');
+      }
+      final sw = Stopwatch()..start();
+      try {
+        final rotator = keyRotators[name];
+        final reply = rotator != null && providerForKey != null
+            ? await rotator.run(
+                (key) => providerForKey!(
+                  name,
+                  key,
+                ).complete([ChatMessage('user', prompt)]),
+              )
+            : await providers[name]!.complete([ChatMessage('user', prompt)]);
+        await stats.record(
+          name,
+          skill,
+          ok: true,
+          latencyMs: sw.elapsedMilliseconds,
+          cost: prompt.length + reply.length.toDouble(),
+        );
+        return reply;
+      } catch (_) {
+        await stats.record(
+          name,
+          skill,
+          ok: false,
+          latencyMs: sw.elapsedMilliseconds,
+        );
+        rethrow;
+      }
+    });
   }
 
-  Future<OrchestratedResult> run(String task, {required String language}) async {
+  Future<OrchestratedResult> run(
+    String task, {
+    required String language,
+  }) async {
+    _calls = 0;
     final skill = classifyTask(task);
     final specialist = pickProvider(skill);
     final others = providers.keys.where((k) => k != specialist).toList();
     final coordinator = others.isEmpty ? specialist : others.first;
-    final verifier = others.length > 1 ? others[1] : coordinator;
+    // Independent verifier: different from specialist (and coordinator if possible).
+    final verifier = others.length > 1
+        ? others[1]
+        : (others.isNotEmpty ? others.first : specialist);
     final plan = await _ask(
       coordinator,
       skill,
       'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task',
     );
-    final answer = await _ask(
+    var answer = await _ask(
       specialist,
       skill,
       'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task',
     );
-    final verification = await _ask(
-      verifier,
+    var verification = '';
+    var verdict = (ok: false, issues: <String>['not verified yet']);
+    var attempt = 0;
+    while (attempt < maxAttempts) {
+      attempt++;
+      verification = await _ask(
+        verifier,
+        skill,
+        'You are the verifier robot. Check this answer against the task. Reply first line exactly '
+        '"VERDICT: OK" if correct and complete, else "VERDICT: ISSUES" then one "- problem" line each. '
+        'In $language.\nTask: $task\nAnswer:\n$answer',
+      );
+      verdict = parseVerdict(verification);
+      await stats.record(
+        specialist,
+        skill,
+        ok: verdict.ok,
+        latencyMs: 0,
+        quality: verdict.ok ? 1 : 0.3,
+      );
+      if (verdict.ok || attempt >= maxAttempts) break;
+      answer = await _ask(
+        specialist,
+        skill,
+        'In $language, fix these problems and give the corrected full answer.\n'
+        'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nTask: $task\nPrevious answer:\n$answer',
+      );
+    }
+    return OrchestratedResult(
       skill,
-      'You are the verifier robot. In $language, check this answer against the task: say OK or list problems and fixes.\nTask: $task\nAnswer:\n$answer',
+      plan,
+      answer,
+      verification,
+      specialist,
+      verified: verdict.ok,
+      attempts: attempt,
+      issues: verdict.issues,
+      selfVerified: verifier == specialist,
     );
-    return OrchestratedResult(skill, plan, answer, verification, specialist);
   }
 }
