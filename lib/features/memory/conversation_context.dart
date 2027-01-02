@@ -128,7 +128,12 @@ List<String> extractPinned(
 List<String> mergePinned(List<String> previous, List<String> current) {
   final seen = <String>{};
   final out = <String>[];
-  for (final line in [...previous, ...current]) {
+  // Persisted pinned lines are re-cleaned here: a secret that reached
+  // storage (older build, hand-edited prefs) must not re-enter the
+  // summary unredacted just because it arrived via [previous].
+  for (final raw in [...previous, ...current]) {
+    final line = _clean(raw, 300);
+    if (line.length < 8) continue;
     final subject = line.split(':').first.trim().toLowerCase();
     final key = subject.length > 3 && line.contains(':')
         ? 'subject:$subject'
