@@ -133,6 +133,12 @@ class FileWorkspace implements TaskWorkspace {
       (_) => file.parent.path,
     );
     if (parent != rootPath && !parent.startsWith('$rootPath/')) return null;
+    // A symlinked file inside the root can still point outside it; the
+    // parent check above does not catch that. Refuse links outright.
+    if (await FileSystemEntity.type(file.path, followLinks: false) ==
+        FileSystemEntityType.link) {
+      return null;
+    }
     return file;
   }
 

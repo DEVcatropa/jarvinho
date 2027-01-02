@@ -303,6 +303,17 @@ void main() {
       expect(await ws.writeFile('../escape.dart', 'x'), isFalse);
       expect(await ws.readFile('.env'), isNull);
       expect(await File('${dir.parent.path}/escape.dart').exists(), isFalse);
+      // A symlinked file inside the root must not reach outside it.
+      final outside = await Directory.systemTemp.createTemp('jarvinho_out');
+      addTearDown(() => outside.delete(recursive: true));
+      await File('${outside.path}/secret.txt').writeAsString('outside');
+      await Link('${dir.path}/link.txt').create('${outside.path}/secret.txt');
+      expect(await ws.readFile('link.txt'), isNull);
+      expect(await ws.writeFile('link.txt', 'pwned'), isFalse);
+      expect(
+        await File('${outside.path}/secret.txt').readAsString(),
+        'outside',
+      );
     });
   });
   group('P0/P1: permissions, secrets, recovery, MCP, memory', () {
