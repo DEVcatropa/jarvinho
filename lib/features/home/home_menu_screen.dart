@@ -65,6 +65,9 @@ class HomeMenuScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 16),
+          const Text('Created by A.Catropa',
+              textAlign: TextAlign.center),
         ],
       ),
     );
