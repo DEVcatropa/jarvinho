@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_controller.dart';
 import 'core/storage/settings_store.dart';
 import 'features/chat/chat_screen.dart';
+import 'features/defense_lab/defense_lab_screen.dart';
 import 'features/github/github_screen.dart';
 import 'features/interview/interview_screen.dart';
 import 'features/settings/settings_screen.dart';
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
           InterviewScreen(app: widget.app),
           // Rebuilt when shown so it picks up new repos from Settings.
           _tab == 2 ? GithubScreen(key: UniqueKey(), app: widget.app) : const SizedBox(),
+          DefenseLabScreen(app: widget.app),
           SettingsScreen(app: widget.app),
         ],
       ),
@@ -81,6 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(icon: const Icon(Icons.chat_bubble_outline), label: t.navChat),
           NavigationDestination(icon: const Icon(Icons.record_voice_over_outlined), label: t.navInterview),
           NavigationDestination(icon: const Icon(Icons.hub_outlined), label: t.navGithub),
+          NavigationDestination(icon: const Icon(Icons.science_outlined), label: t.navLab),
           NavigationDestination(icon: const Icon(Icons.settings_outlined), label: t.navSettings),
         ],
       ),

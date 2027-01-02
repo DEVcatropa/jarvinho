@@ -517,4 +517,115 @@ class AppLocalizationsJa extends AppLocalizations {
   String voiceCommandPromptNotFound(String name) {
     return '「$name」というプロンプトは見つかりませんでした。プロンプトライブラリで名前を確認してください。';
   }
+
+  @override
+  String get navLab => '防御ラボ';
+
+  @override
+  String get labIntro =>
+      '防御トレーニングのコーナーです。一般的な脆弱性パターンの仕組みと修正方法を学べます。許可された使用のみ、合成データのみで、ペイロードは決して実行されません。';
+
+  @override
+  String get labAupTitle => '利用規約';
+
+  @override
+  String get labAupBody =>
+      'このラボは防御を学ぶためだけに、提供された合成データだけを使い、自分が所有しない、または書面の許可がないシステムに対しては決して使いません。ラボでの操作が下の監査リストに記録されることを理解しています。';
+
+  @override
+  String get labAupAccept => '同意します';
+
+  @override
+  String labAupAccepted(String date) {
+    return '$date に同意しました。このデバイスに保存されています。';
+  }
+
+  @override
+  String get labLocked => '上の利用規約に同意するとラボが使えます。';
+
+  @override
+  String get labSyntheticTitle => '合成データのみ';
+
+  @override
+  String get labSyntheticBody =>
+      '下のレコードはすべてこのデバイスで作られたものです。実際の個人データ、実際の認証情報、本番データをラボに入力しないでください。';
+
+  @override
+  String get labRegenerate => '合成データを再生成';
+
+  @override
+  String get labScenariosTitle => 'パターンシミュレーション';
+
+  @override
+  String get labScenariosBody =>
+      '各シナリオは脆弱性パターンを言葉で説明し、防御のオン／オフで何件の合成レコードに到達するかを数えます。パターンは決して実行されません。';
+
+  @override
+  String get labPatternLabel => 'パターン';
+
+  @override
+  String get labDefenseLabel => '防御';
+
+  @override
+  String get labDefenseToggle => '防御オン';
+
+  @override
+  String get labSimulate => 'シミュレーション';
+
+  @override
+  String labResultBlocked(int total) {
+    return 'ブロックされました：合成レコード $total 件中 0 件に到達。';
+  }
+
+  @override
+  String labResultExposed(int exposed, int total) {
+    return '露出：合成レコード $total 件中 $exposed 件に到達します。防御をオンにして再度シミュレーションしてください。';
+  }
+
+  @override
+  String get labIsolationTitle => '隔離チェック';
+
+  @override
+  String get labIsolationBody =>
+      '完全なラボと同じガードレール（docs/SECURITY_LAB.md）をここで確認します：規約同意、合成データ、ネットワークなし、ペイロードなし、監査オン。';
+
+  @override
+  String get labIsolationCheck => '隔離チェックを実行';
+
+  @override
+  String get labCheckAup => '利用規約に同意済み';
+
+  @override
+  String get labCheckSynthetic => '合成データのみ';
+
+  @override
+  String get labCheckNoNetwork => 'ラボはネットワークを使いません';
+
+  @override
+  String get labCheckNoPayloads => 'パターンは説明のみ、実行されません';
+
+  @override
+  String get labCheckAudit => '監査記録オン';
+
+  @override
+  String get labAuditTitle => '監査イベント';
+
+  @override
+  String get labAuditEmpty => 'ラボのイベントはまだありません。';
+
+  @override
+  String get labEventAup => '利用規約に同意';
+
+  @override
+  String get labEventSimulation => 'シミュレーション実行';
+
+  @override
+  String get labEventRegenerated => '合成データを再生成';
+
+  @override
+  String get labEventIsolation => '隔離チェック実行';
+
+  @override
+  String get labDocsNote =>
+      '自分の完全なラボを運用しますか？プロジェクトの docs/SECURITY_LAB.md にアーキテクチャがあります：HTTPS の入口（80/443 のみ）、外部接続のない隔離内部ネットワーク、MFA 付き OAuth2/OIDC、利用同意、合成データのみ、永続的な監査証跡。';
 }

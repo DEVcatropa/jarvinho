@@ -1021,6 +1021,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No prompt named \"{name}\" was found. Open the prompt library to see the names.'**
   String voiceCommandPromptNotFound(String name);
+
+  /// No description provided for @navLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Defense Lab'**
+  String get navLab;
+
+  /// No description provided for @labIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A defensive training corner: learn how common vulnerability patterns work and how the fix stops them. Authorized use only, synthetic data only, and nothing here ever runs a payload.'**
+  String get labIntro;
+
+  /// No description provided for @labAupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptable use'**
+  String get labAupTitle;
+
+  /// No description provided for @labAupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I will use this lab only to learn defense, only with the synthetic data provided, and never against systems I do not own or have written permission to test. I understand lab actions are recorded in the audit list below.'**
+  String get labAupBody;
+
+  /// No description provided for @labAupAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept'**
+  String get labAupAccept;
+
+  /// No description provided for @labAupAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted on {date}. Stored on this device.'**
+  String labAupAccepted(String date);
+
+  /// No description provided for @labLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the acceptable-use policy above to unlock the lab.'**
+  String get labLocked;
+
+  /// No description provided for @labSyntheticTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic data only'**
+  String get labSyntheticTitle;
+
+  /// No description provided for @labSyntheticBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every record below was invented on this device. Never type real personal data, real credentials or production data into the lab.'**
+  String get labSyntheticBody;
+
+  /// No description provided for @labRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate synthetic data'**
+  String get labRegenerate;
+
+  /// No description provided for @labScenariosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern simulation'**
+  String get labScenariosTitle;
+
+  /// No description provided for @labScenariosBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each scenario describes a vulnerability pattern in words and counts how many synthetic records it would reach, with the defense on or off. The pattern is never executed.'**
+  String get labScenariosBody;
+
+  /// No description provided for @labPatternLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get labPatternLabel;
+
+  /// No description provided for @labDefenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Defense'**
+  String get labDefenseLabel;
+
+  /// No description provided for @labDefenseToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Defense on'**
+  String get labDefenseToggle;
+
+  /// No description provided for @labSimulate.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate'**
+  String get labSimulate;
+
+  /// No description provided for @labResultBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked: 0 of {total} synthetic records reached.'**
+  String labResultBlocked(int total);
+
+  /// No description provided for @labResultExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposed: {exposed} of {total} synthetic records would be reached. Turn the defense on and simulate again.'**
+  String labResultExposed(int exposed, int total);
+
+  /// No description provided for @labIsolationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolation check'**
+  String get labIsolationTitle;
+
+  /// No description provided for @labIsolationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The same guardrails as a full lab (docs/SECURITY_LAB.md), checked here: accepted policy, synthetic data, no network, no payloads, audit on.'**
+  String get labIsolationBody;
+
+  /// No description provided for @labIsolationCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Run isolation check'**
+  String get labIsolationCheck;
+
+  /// No description provided for @labCheckAup.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptable-use policy accepted'**
+  String get labCheckAup;
+
+  /// No description provided for @labCheckSynthetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic data only'**
+  String get labCheckSynthetic;
+
+  /// No description provided for @labCheckNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No network use by the lab'**
+  String get labCheckNoNetwork;
+
+  /// No description provided for @labCheckNoPayloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns described, never executed'**
+  String get labCheckNoPayloads;
+
+  /// No description provided for @labCheckAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit recording on'**
+  String get labCheckAudit;
+
+  /// No description provided for @labAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit events'**
+  String get labAuditTitle;
+
+  /// No description provided for @labAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No lab events yet.'**
+  String get labAuditEmpty;
+
+  /// No description provided for @labEventAup.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptable-use policy accepted'**
+  String get labEventAup;
+
+  /// No description provided for @labEventSimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation run'**
+  String get labEventSimulation;
+
+  /// No description provided for @labEventRegenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthetic data regenerated'**
+  String get labEventRegenerated;
+
+  /// No description provided for @labEventIsolation.
+  ///
+  /// In en, this message translates to:
+  /// **'Isolation check run'**
+  String get labEventIsolation;
+
+  /// No description provided for @labDocsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.'**
+  String get labDocsNote;
 }
 
 class _AppLocalizationsDelegate

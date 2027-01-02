@@ -531,4 +531,116 @@ class AppLocalizationsEn extends AppLocalizations {
   String voiceCommandPromptNotFound(String name) {
     return 'No prompt named \"$name\" was found. Open the prompt library to see the names.';
   }
+
+  @override
+  String get navLab => 'Defense Lab';
+
+  @override
+  String get labIntro =>
+      'A defensive training corner: learn how common vulnerability patterns work and how the fix stops them. Authorized use only, synthetic data only, and nothing here ever runs a payload.';
+
+  @override
+  String get labAupTitle => 'Acceptable use';
+
+  @override
+  String get labAupBody =>
+      'I will use this lab only to learn defense, only with the synthetic data provided, and never against systems I do not own or have written permission to test. I understand lab actions are recorded in the audit list below.';
+
+  @override
+  String get labAupAccept => 'I accept';
+
+  @override
+  String labAupAccepted(String date) {
+    return 'Accepted on $date. Stored on this device.';
+  }
+
+  @override
+  String get labLocked =>
+      'Accept the acceptable-use policy above to unlock the lab.';
+
+  @override
+  String get labSyntheticTitle => 'Synthetic data only';
+
+  @override
+  String get labSyntheticBody =>
+      'Every record below was invented on this device. Never type real personal data, real credentials or production data into the lab.';
+
+  @override
+  String get labRegenerate => 'Regenerate synthetic data';
+
+  @override
+  String get labScenariosTitle => 'Pattern simulation';
+
+  @override
+  String get labScenariosBody =>
+      'Each scenario describes a vulnerability pattern in words and counts how many synthetic records it would reach, with the defense on or off. The pattern is never executed.';
+
+  @override
+  String get labPatternLabel => 'Pattern';
+
+  @override
+  String get labDefenseLabel => 'Defense';
+
+  @override
+  String get labDefenseToggle => 'Defense on';
+
+  @override
+  String get labSimulate => 'Simulate';
+
+  @override
+  String labResultBlocked(int total) {
+    return 'Blocked: 0 of $total synthetic records reached.';
+  }
+
+  @override
+  String labResultExposed(int exposed, int total) {
+    return 'Exposed: $exposed of $total synthetic records would be reached. Turn the defense on and simulate again.';
+  }
+
+  @override
+  String get labIsolationTitle => 'Isolation check';
+
+  @override
+  String get labIsolationBody =>
+      'The same guardrails as a full lab (docs/SECURITY_LAB.md), checked here: accepted policy, synthetic data, no network, no payloads, audit on.';
+
+  @override
+  String get labIsolationCheck => 'Run isolation check';
+
+  @override
+  String get labCheckAup => 'Acceptable-use policy accepted';
+
+  @override
+  String get labCheckSynthetic => 'Synthetic data only';
+
+  @override
+  String get labCheckNoNetwork => 'No network use by the lab';
+
+  @override
+  String get labCheckNoPayloads => 'Patterns described, never executed';
+
+  @override
+  String get labCheckAudit => 'Audit recording on';
+
+  @override
+  String get labAuditTitle => 'Audit events';
+
+  @override
+  String get labAuditEmpty => 'No lab events yet.';
+
+  @override
+  String get labEventAup => 'Acceptable-use policy accepted';
+
+  @override
+  String get labEventSimulation => 'Simulation run';
+
+  @override
+  String get labEventRegenerated => 'Synthetic data regenerated';
+
+  @override
+  String get labEventIsolation => 'Isolation check run';
+
+  @override
+  String get labDocsNote =>
+      'Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.';
 }

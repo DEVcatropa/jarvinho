@@ -42,6 +42,15 @@ void main() {
       expect(intentOf('mostra a equipe de robôs'), VoiceIntent.openOrchestrator);
     });
 
+    test('defense lab', () {
+      expect(intentOf('abre o laboratório'), VoiceIntent.openDefenseLab);
+      expect(intentOf('abre o laboratório de defesa'), VoiceIntent.openDefenseLab);
+      expect(intentOf('abre o lab'), VoiceIntent.openDefenseLab);
+      expect(intentOf('open lab'), VoiceIntent.openDefenseLab);
+      expect(intentOf('open the defense lab'), VoiceIntent.openDefenseLab);
+      expect(parseVoiceCommand('abre o laboratório da escola amanhã'), isNull);
+    });
+
     test('builds and interview', () {
       expect(intentOf('verifica os builds'), VoiceIntent.checkBuilds);
       expect(intentOf('como estão os builds?'), VoiceIntent.checkBuilds);
@@ -105,6 +114,7 @@ void main() {
       expect(intentOf('photograph the code'), VoiceIntent.openCamera);
       expect(intentOf('open the robot team'), VoiceIntent.openOrchestrator);
       expect(intentOf('open the orchestrator'), VoiceIntent.openOrchestrator);
+      expect(intentOf('open the defense lab'), VoiceIntent.openDefenseLab);
       expect(intentOf('stop speaking'), VoiceIntent.stopSpeaking);
       expect(intentOf('please stop talking'), VoiceIntent.stopSpeaking);
     });

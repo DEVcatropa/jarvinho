@@ -21,6 +21,7 @@
 /// | openOrchestrator      | Robot team (orchestrator) screen               |
 /// | checkBuilds           | GitHub tab, which shows the latest build run   |
 /// | startInterview        | Interview tab                                  |
+/// | openDefenseLab        | Defense Lab tab                                |
 /// | openSettings          | Settings tab                                   |
 /// | openGithub            | GitHub tab                                     |
 /// | openChat              | Chat tab                                       |
@@ -39,6 +40,7 @@ enum VoiceIntent {
   openOrchestrator,
   checkBuilds,
   startInterview,
+  openDefenseLab,
   openSettings,
   openGithub,
   openChat,
@@ -231,6 +233,13 @@ final _patterns = <(VoiceIntent, RegExp)>[
     VoiceIntent.startInterview,
     RegExp(
       r'^(?:inicia|iniciar|inicie|comeca|comecar|comece|start|begin)(?: (?:a|uma|the|an))? (?:entrevista|interview)$',
+    ),
+  ),
+  // Defense Lab.
+  (
+    VoiceIntent.openDefenseLab,
+    RegExp(
+      r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:laboratorio(?: de defesa)?|lab|defense lab)$',
     ),
   ),
   // Navigation between the home tabs.

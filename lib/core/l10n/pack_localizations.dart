@@ -469,4 +469,106 @@ class PackLocalizations extends AppLocalizationsEn {
   @override
   String voiceCommandPromptNotFound(String name) =>
       _s('voiceCommandPromptNotFound', super.voiceCommandPromptNotFound(name), {'name': name});
+
+  @override
+  String get navLab => _s('navLab', super.navLab);
+
+  @override
+  String get labIntro => _s('labIntro', super.labIntro);
+
+  @override
+  String get labAupTitle => _s('labAupTitle', super.labAupTitle);
+
+  @override
+  String get labAupBody => _s('labAupBody', super.labAupBody);
+
+  @override
+  String get labAupAccept => _s('labAupAccept', super.labAupAccept);
+
+  @override
+  String labAupAccepted(String date) =>
+      _s('labAupAccepted', super.labAupAccepted(date), {'date': date});
+
+  @override
+  String get labLocked => _s('labLocked', super.labLocked);
+
+  @override
+  String get labSyntheticTitle => _s('labSyntheticTitle', super.labSyntheticTitle);
+
+  @override
+  String get labSyntheticBody => _s('labSyntheticBody', super.labSyntheticBody);
+
+  @override
+  String get labRegenerate => _s('labRegenerate', super.labRegenerate);
+
+  @override
+  String get labScenariosTitle => _s('labScenariosTitle', super.labScenariosTitle);
+
+  @override
+  String get labScenariosBody => _s('labScenariosBody', super.labScenariosBody);
+
+  @override
+  String get labPatternLabel => _s('labPatternLabel', super.labPatternLabel);
+
+  @override
+  String get labDefenseLabel => _s('labDefenseLabel', super.labDefenseLabel);
+
+  @override
+  String get labDefenseToggle => _s('labDefenseToggle', super.labDefenseToggle);
+
+  @override
+  String get labSimulate => _s('labSimulate', super.labSimulate);
+
+  @override
+  String labResultBlocked(int total) =>
+      _s('labResultBlocked', super.labResultBlocked(total), {'total': total});
+
+  @override
+  String labResultExposed(int exposed, int total) =>
+      _s('labResultExposed', super.labResultExposed(exposed, total), {'exposed': exposed, 'total': total});
+
+  @override
+  String get labIsolationTitle => _s('labIsolationTitle', super.labIsolationTitle);
+
+  @override
+  String get labIsolationBody => _s('labIsolationBody', super.labIsolationBody);
+
+  @override
+  String get labIsolationCheck => _s('labIsolationCheck', super.labIsolationCheck);
+
+  @override
+  String get labCheckAup => _s('labCheckAup', super.labCheckAup);
+
+  @override
+  String get labCheckSynthetic => _s('labCheckSynthetic', super.labCheckSynthetic);
+
+  @override
+  String get labCheckNoNetwork => _s('labCheckNoNetwork', super.labCheckNoNetwork);
+
+  @override
+  String get labCheckNoPayloads => _s('labCheckNoPayloads', super.labCheckNoPayloads);
+
+  @override
+  String get labCheckAudit => _s('labCheckAudit', super.labCheckAudit);
+
+  @override
+  String get labAuditTitle => _s('labAuditTitle', super.labAuditTitle);
+
+  @override
+  String get labAuditEmpty => _s('labAuditEmpty', super.labAuditEmpty);
+
+  @override
+  String get labEventAup => _s('labEventAup', super.labEventAup);
+
+  @override
+  String get labEventSimulation => _s('labEventSimulation', super.labEventSimulation);
+
+  @override
+  String get labEventRegenerated => _s('labEventRegenerated', super.labEventRegenerated);
+
+  @override
+  String get labEventIsolation => _s('labEventIsolation', super.labEventIsolation);
+
+  @override
+  String get labDocsNote => _s('labDocsNote', super.labDocsNote);
 }
