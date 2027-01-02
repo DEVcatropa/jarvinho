@@ -14,10 +14,13 @@ import 'core/net/host_allowlist.dart';
 import 'core/storage/chat_history_store.dart';
 import 'core/storage/settings_store.dart';
 import 'core/voice/voice_service.dart';
+import 'core/security/idempotency.dart';
+import 'core/security/permission_audit.dart';
 import 'features/mcp/mcp_client.dart';
 import 'features/mcp/mcp_store.dart';
 import 'features/mcp/tool_loop.dart';
 import 'features/prompts/prompt_library.dart';
+import 'features/tasks/task_recovery.dart';
 import 'l10n/app_localizations.dart';
 
 /// Native names of the bundled languages, used to tell the AI which language to answer in.
@@ -40,7 +43,10 @@ class AppController extends ChangeNotifier {
     : settings = store.load(),
       history = ChatHistoryStore(store.prefs),
       prompts = PromptLibraryStore(store.prefs),
-      mcp = McpStore(store.prefs) {
+      mcp = McpStore(store.prefs),
+      idempotency = IdempotencyRegistry(store.prefs),
+      permissionAudit = PermissionAuditRegistry(store.prefs),
+      checkpoints = TaskCheckpointStore(store.prefs) {
     // The only user-typed host allowed is the server of the current provider.
     client = AllowlistClient(
         () => [?settings.userServerUrl, for (final s in mcp.servers()) s.url],
@@ -54,6 +60,12 @@ class AppController extends ChangeNotifier {
   final ChatHistoryStore history;
   final PromptLibraryStore prompts;
   final McpStore mcp;
+
+  /// Replay protection (#8), permission audit/revocation (#10) and task
+  /// recovery checkpoints (#17), all local-only.
+  final IdempotencyRegistry idempotency;
+  final PermissionAuditRegistry permissionAudit;
+  final TaskCheckpointStore checkpoints;
 
   /// Every network request of the app goes through this allowlisted client.
   late final http.Client client;

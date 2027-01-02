@@ -194,6 +194,59 @@ class _State extends State<McpScreen> {
                   if (mounted) setState(() {});
                 }),
         ],
+        const Divider(height: 32),
+        // Permission audit (#10): tool x operation x last use, revoke in
+        // one tap. Revocation is enforced by the tool loop immediately.
+        Text(Localizations.localeOf(context).languageCode == 'pt'
+            ? 'Auditoria de permissões'
+            : 'Permission audit',
+            style: Theme.of(context).textTheme.titleMedium),
+        if (widget.app.permissionAudit.isCorrupt)
+          ListTile(
+            leading: const Icon(Icons.warning_amber_outlined),
+            title: Text(Localizations.localeOf(context).languageCode == 'pt'
+                ? 'Registro de permissões corrompido: ferramentas bloqueadas até resetar.'
+                : 'Permission registry corrupt: tools blocked until reset.'),
+            trailing: TextButton(
+              onPressed: () async {
+                await widget.app.permissionAudit.resetCorrupt();
+                if (mounted) setState(() {});
+              },
+              child: const Text('Reset'),
+            ),
+          )
+        else if (widget.app.permissionAudit.report().isEmpty)
+          ListTile(title: Text(
+              Localizations.localeOf(context).languageCode == 'pt'
+                  ? 'Nenhum uso de ferramenta registrado ainda.'
+                  : 'No tool use recorded yet.'))
+        else
+          for (final e in widget.app.permissionAudit.report())
+            ListTile(
+              leading: Icon(e.revoked
+                  ? Icons.block_outlined
+                  : Icons.check_circle_outline),
+              title: Text('${e.tool} · ${e.operation.name}'),
+              subtitle: Text(
+                  '${Localizations.localeOf(context).languageCode == 'pt' ? 'último uso' : 'last use'}: '
+                  '${e.lastUsedAt?.toLocal().toString().split('.').first ?? '—'}'
+                  ' · ${e.useCount}x'
+                  '${e.deniedCount > 0 ? ' · ${e.deniedCount} denied' : ''}'
+                  '${e.revoked ? ' · REVOKED' : ''}'),
+              trailing: TextButton(
+                onPressed: () async {
+                  if (e.revoked) {
+                    await widget.app.permissionAudit.restore(e.tool, e.operation);
+                  } else {
+                    await widget.app.permissionAudit.revoke(e.tool, e.operation);
+                  }
+                  if (mounted) setState(() {});
+                },
+                child: Text(e.revoked
+                    ? (Localizations.localeOf(context).languageCode == 'pt' ? 'Restaurar' : 'Restore')
+                    : (Localizations.localeOf(context).languageCode == 'pt' ? 'Revogar' : 'Revoke')),
+              ),
+            ),
       ]));
   }
 }

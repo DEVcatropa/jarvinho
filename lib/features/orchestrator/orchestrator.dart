@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../tasks/task_runner.dart' show VerificationState;
 
@@ -111,7 +112,7 @@ const skillProfiles = <String, Map<TaskSkill, double>>{
 
 /// Rotates keys, failing over on error (rate limit etc.).
 class KeyRotator {
-  KeyRotator(this.keys);
+  KeyRotator(List<String> keys) : keys = List.unmodifiable(keys);
   final List<String> keys;
   int _index = 0;
   String get current => keys.isEmpty ? '' : keys[_index % keys.length];
@@ -300,13 +301,13 @@ class OrchestratedResult {
 /// when several are configured: best skill executes, another verifies).
 class AgentOrchestrator {
   AgentOrchestrator(
-    this.providers,
+    Map<String, LlmProvider> providers,
     this.stats, {
     this.maxAttempts = 2,
     this.maxCalls = 12,
     this.keyRotators = const {},
     this.providerForKey,
-  });
+  }) : providers = Map.unmodifiable(providers);
   final Map<String, LlmProvider> providers; // kind name -> provider
   final LearningStats stats;
   final int maxAttempts;
@@ -316,7 +317,6 @@ class AgentOrchestrator {
   /// provider is rebuilt per key by [providerForKey].
   final Map<String, KeyRotator> keyRotators;
   final LlmProvider Function(String provider, String key)? providerForKey;
-  int _calls = 0;
 
   double _score(String name, TaskSkill skill) =>
       (skillProfiles[name]?[skill] ??
@@ -345,6 +345,7 @@ class AgentOrchestrator {
     String providerName,
     TaskSkill skill,
     String prompt,
+    CallBudget budget,
   ) async {
     // Provider failover: preferred first, then the rest. Inside a
     // provider, its keys rotate on failure. The call budget is checked
@@ -355,10 +356,11 @@ class AgentOrchestrator {
     ];
     Object? last;
     for (final name in order) {
-      if (_calls >= maxCalls) {
+      // Budget belongs to this execution only (isolation, backlog #18):
+      // concurrent runs never consume each other's calls.
+      if (!budget.tryConsume()) {
         throw LlmException('Orchestrator call budget exhausted');
       }
-      _calls++;
       final sw = Stopwatch()..start();
       try {
         final rotator = keyRotators[name];
@@ -394,8 +396,13 @@ class AgentOrchestrator {
   Future<OrchestratedResult> run(
     String task, {
     required String language,
+    ExecutionContext? context,
   }) async {
-    _calls = 0;
+    final budget = CallBudget(
+      context == null
+          ? maxCalls
+          : (context.maxCalls < maxCalls ? context.maxCalls : maxCalls),
+    );
     if (providers.isEmpty) throw LlmException('No AI provider configured');
     final skill = classifyTask(task);
     final specialist = pickProvider(skill);
@@ -412,11 +419,13 @@ class AgentOrchestrator {
       coordinator,
       skill,
       'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task',
+      budget,
     );
     var answer = await _ask(
       specialist,
       skill,
       'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task',
+      budget,
     );
     var verification = '';
     var verdict = (
@@ -433,6 +442,7 @@ class AgentOrchestrator {
         'You are the verifier robot. Check this answer against the task. Reply first line exactly '
         '"VERDICT: OK" if correct and complete, else "VERDICT: ISSUES" then one "- problem" line each. '
         'In $language.\nTask: $task\nAnswer:\n$answer',
+        budget,
       );
       verdict = parseVerdict(verification);
       await stats.recordQuality(specialist, skill, verdict.ok ? 1 : 0.3);
@@ -442,6 +452,7 @@ class AgentOrchestrator {
         skill,
         'In $language, fix these problems and give the corrected full answer.\n'
         'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nTask: $task\nPrevious answer:\n$answer',
+        budget,
       );
     }
     return OrchestratedResult(

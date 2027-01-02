@@ -2,8 +2,12 @@ import 'dart:convert';
 
 import 'dart:async';
 
+import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security.dart';
+import '../../core/security/idempotency.dart';
+import '../../core/security/permission_audit.dart';
+import '../../core/security/sha256.dart';
 import 'mcp_client.dart';
 import 'mcp_store.dart';
 
@@ -40,13 +44,23 @@ class ToolLoopResult {
 class ToolUseLoop {
   ToolUseLoop(
     this.provider,
-    this.bindings, {
+    List<ToolBinding> bindings, {
     this.maxIterations = 5,
     this.toolTimeout = const Duration(seconds: 60),
     this.maxResultChars = 8000,
-    this.allowedOperations = const {Operation.read, Operation.network},
-  });
+    Set<Operation> allowedOperations = const {
+      Operation.read,
+      Operation.network,
+    },
+    this.permissionAudit,
+    this.idempotency,
+    this.context,
+  }) : bindings = List.unmodifiable(bindings),
+       allowedOperations = Set.unmodifiable(allowedOperations);
   final LlmProvider provider;
+
+  /// Copied at construction: later mutation of the caller's list cannot
+  /// add tools to this execution (isolation, backlog #18).
   final List<ToolBinding> bindings;
   final int maxIterations;
 
@@ -60,11 +74,33 @@ class ToolUseLoop {
   /// delete and execute tools need an explicit grant here.
   final Set<Operation> allowedOperations;
 
+  /// Permission audit + revocation (backlog #10): revoked tool+operation
+  /// pairs are excluded and every use/denial is recorded.
+  final PermissionAuditRegistry? permissionAudit;
+
+  /// Replay protection (backlog #8) for sensitive tool calls. When null,
+  /// an in-memory registry still blocks an identical sensitive call twice
+  /// inside this loop execution.
+  final IdempotencyRegistry? idempotency;
+
+  /// Immutable per-execution context (backlog #18); its permissions can
+  /// only narrow [allowedOperations], and its id scopes idempotency keys.
+  final ExecutionContext? context;
+
+  Set<Operation> get _effectiveOperations => context == null
+      ? allowedOperations
+      : allowedOperations.intersection(context!.permissions);
+
   List<ToolBinding> get _permitted => bindings
       .where(
         (b) =>
             b.permitted &&
-            allowedOperations.contains(classifyToolOperation(b.tool.name)),
+            _effectiveOperations.contains(classifyToolOperation(b.tool.name)) &&
+            !(permissionAudit?.isRevoked(
+                  b.qualifiedName,
+                  classifyToolOperation(b.tool.name),
+                ) ??
+                false),
       )
       .toList();
 
@@ -112,6 +148,8 @@ class ToolUseLoop {
     }
     final history = [...messages];
     final calls = <ToolCallRecord>[];
+    final registry = idempotency ?? IdempotencyRegistry.inMemory();
+    final scope = context?.id ?? ExecutionContext.fresh().id;
     final toolSystem =
         '${system ?? ''}\nYou can call tools. To call one, reply with ONLY '
         '{"tool":"Server.tool","arguments":{...}}. Available tools:\n$_catalog\n'
@@ -124,6 +162,10 @@ class ToolUseLoop {
           .where((b) => b.qualifiedName == request.tool)
           .firstOrNull;
       if (binding == null) {
+        await permissionAudit?.recordDenied(
+          request.tool,
+          classifyToolOperation(request.tool),
+        );
         calls.add(
           ToolCallRecord(request.tool, false, 'not permitted or unknown'),
         );
@@ -135,8 +177,51 @@ class ToolUseLoop {
         );
         continue;
       }
+      final operation = classifyToolOperation(binding.tool.name);
+      if (isSensitiveOperation(operation)) {
+        // Replay protection: identical sensitive call (same tool, same
+        // canonical arguments) twice in this execution scope is refused
+        // before executing; the model is told, the tool never runs.
+        // Key binds tool + exact arguments: same call again is a replay,
+        // a different call is a new operation.
+        final claimKey =
+            '${binding.qualifiedName}:${sha256OfString(canonicalJson(request.args))}';
+        final claim = await registry.claim(
+          scope: scope,
+          key: claimKey,
+          operation: operation,
+          fingerprint: canonicalJson(request.args),
+        );
+        if (claim != IdempotencyClaim.claimed) {
+          await permissionAudit?.recordDenied(binding.qualifiedName, operation);
+          calls.add(
+            ToolCallRecord(
+              request.tool,
+              false,
+              'replay refused (${claim.name})',
+            ),
+          );
+          history.add(
+            ChatMessage(
+              'user',
+              'Tool "${request.tool}" was already executed with these '
+                  'arguments in this task; replay refused. Answer without '
+                  'repeating it.',
+            ),
+          );
+          continue;
+        }
+      }
+      await permissionAudit?.recordUse(binding.qualifiedName, operation);
       try {
         final raw = await binding.call(request.args).timeout(toolTimeout);
+        if (isSensitiveOperation(operation)) {
+          await registry.complete(
+            scope: scope,
+            key:
+                '${binding.qualifiedName}:${sha256OfString(canonicalJson(request.args))}',
+          );
+        }
         // Untrusted, capped and secret-redacted before re-entering context.
         // A tool result can never authorize another operation: the next
         // call still needs enablement + operation grant above.
