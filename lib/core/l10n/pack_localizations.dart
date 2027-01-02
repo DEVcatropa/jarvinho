@@ -571,4 +571,92 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get labDocsNote => _s('labDocsNote', super.labDocsNote);
+
+  @override
+  String get guideTitle => _s('guideTitle', super.guideTitle);
+
+  @override
+  String get guideWelcomeTitle => _s('guideWelcomeTitle', super.guideWelcomeTitle);
+
+  @override
+  String get guideWelcomeBody => _s('guideWelcomeBody', super.guideWelcomeBody);
+
+  @override
+  String get guideWhatTitle => _s('guideWhatTitle', super.guideWhatTitle);
+
+  @override
+  String get guideWhatBody => _s('guideWhatBody', super.guideWhatBody);
+
+  @override
+  String get guideTabsTitle => _s('guideTabsTitle', super.guideTabsTitle);
+
+  @override
+  String get guideTabsBody => _s('guideTabsBody', super.guideTabsBody);
+
+  @override
+  String get guideFeaturesTitle => _s('guideFeaturesTitle', super.guideFeaturesTitle);
+
+  @override
+  String get guideFeaturesBody => _s('guideFeaturesBody', super.guideFeaturesBody);
+
+  @override
+  String get guideAiTitle => _s('guideAiTitle', super.guideAiTitle);
+
+  @override
+  String get guideAiBody => _s('guideAiBody', super.guideAiBody);
+
+  @override
+  String get guidePlainTitle => _s('guidePlainTitle', super.guidePlainTitle);
+
+  @override
+  String get guidePlainBody => _s('guidePlainBody', super.guidePlainBody);
+
+  @override
+  String get guideVoiceTitle => _s('guideVoiceTitle', super.guideVoiceTitle);
+
+  @override
+  String get guideVoiceBody => _s('guideVoiceBody', super.guideVoiceBody);
+
+  @override
+  String get guideGlossaryTitle => _s('guideGlossaryTitle', super.guideGlossaryTitle);
+
+  @override
+  String get guideGlossaryPr => _s('guideGlossaryPr', super.guideGlossaryPr);
+
+  @override
+  String get guideGlossaryBuild => _s('guideGlossaryBuild', super.guideGlossaryBuild);
+
+  @override
+  String get guideGlossaryCi => _s('guideGlossaryCi', super.guideGlossaryCi);
+
+  @override
+  String get guideGlossaryToken => _s('guideGlossaryToken', super.guideGlossaryToken);
+
+  @override
+  String get guideGlossaryRepo => _s('guideGlossaryRepo', super.guideGlossaryRepo);
+
+  @override
+  String get guideStart => _s('guideStart', super.guideStart);
+
+  @override
+  String get settingsBeginnerMode => _s('settingsBeginnerMode', super.settingsBeginnerMode);
+
+  @override
+  String get settingsBeginnerModeHint => _s('settingsBeginnerModeHint', super.settingsBeginnerModeHint);
+
+  @override
+  String get plainCodeDetected => _s('plainCodeDetected', super.plainCodeDetected);
+
+  @override
+  String get plainCodeExplain => _s('plainCodeExplain', super.plainCodeExplain);
+
+  @override
+  String plainCodeAsk(String code) =>
+      _s('plainCodeAsk', super.plainCodeAsk(code), {'code': code});
+
+  @override
+  String get plainCameraCodeAsk => _s('plainCameraCodeAsk', super.plainCameraCodeAsk);
+
+  @override
+  String get voiceCommandExplainCodeNeedText => _s('voiceCommandExplainCodeNeedText', super.voiceCommandExplainCodeNeedText);
 }

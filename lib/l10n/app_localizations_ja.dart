@@ -628,4 +628,107 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get labDocsNote =>
       '自分の完全なラボを運用しますか？プロジェクトの docs/SECURITY_LAB.md にアーキテクチャがあります：HTTPS の入口（80/443 のみ）、外部接続のない隔離内部ネットワーク、MFA 付き OAuth2/OIDC、利用同意、合成データのみ、永続的な監査証跡。';
+
+  @override
+  String get guideTitle => '初心者ガイド';
+
+  @override
+  String get guideWelcomeTitle => 'Jarvinho へようこそ';
+
+  @override
+  String get guideWelcomeBody =>
+      'Jarvinho は、選んだ AI とテキストや音声で話せる親しみやすいヘルパーです。この短いガイドですべてを分かりやすく説明します。? ボタンでいつでも開けます。';
+
+  @override
+  String get guideWhatTitle => 'このアプリでできること';
+
+  @override
+  String get guideWhatBody =>
+      '質問したり、コードやエラーを貼ったり、コードを撮影したり、GitHub プロジェクトを確認したり、面接練習ができます。回答は読み上げられます。キーはデバイス内に留まり、Jarvinho のサーバーはありません。';
+
+  @override
+  String get guideTabsTitle => '下のタブ';
+
+  @override
+  String get guideTabsBody =>
+      'チャット：AI と話します。面接：就職面接の練習。GitHub：プロジェクト、プルリクエスト、ビルドを確認。防御ラボ：合成データを使った安全なセキュリティ訓練。設定：AI、言語、音声を選択。';
+
+  @override
+  String get guideFeaturesTitle => 'チャットの便利なボタン';
+
+  @override
+  String get guideFeaturesBody =>
+      'カメラ：コードを撮影して質問。プロンプトライブラリ：用意された質問。比較：設定したすべての AI に同じ質問。ロボットチーム：複数の AI が計画・実行・確認。盾：セキュリティチェック。スピーカー：回答の読み上げオン／オフ。';
+
+  @override
+  String get guideAiTitle => 'AI、プロバイダー、API キー';
+
+  @override
+  String get guideAiBody =>
+      'AI は答える賢いプログラムです。プロバイダーはそれを運用する会社（Anthropic、OpenAI、Google など）か、Ollama を入れた自分のコンピューターです。API キーはアカウントが自分のものだと証明する秘密のパスワードです。デモモードには不要です。キーは誰にも共有しないでください。';
+
+  @override
+  String get guidePlainTitle => 'コードを分かりやすく';
+
+  @override
+  String get guidePlainBody =>
+      'コードを貼る、撮影する、または口述して「このコードを説明して」と言ってください。日常の言葉で答えます：何をするか、何が必要か、次にできること、難しい言葉の説明。設定の初心者モードで回答が分かりやすくなります。最初からオンです。';
+
+  @override
+  String get guideVoiceTitle => '音声コマンド';
+
+  @override
+  String get guideVoiceBody =>
+      'マイクをタップして、ポルトガル語か英語で言ってください：\n•「abre o guia」/「open guide」\n•「explica esse código」/「explain this code」\n•「explica esse erro」/「explain this error」\n•「abre as configurações」/「open settings」\n•「verifica os builds」/「check the builds」\n•「resume o PR 28」/「summarize PR 28」\n•「abre a câmera」/「open the camera」\n•「para de falar」/「stop speaking」\nそれ以外は通常のメッセージとして送られます。';
+
+  @override
+  String get guideGlossaryTitle => 'よく見る言葉';
+
+  @override
+  String get guideGlossaryPr =>
+      'PR（プルリクエスト）：プロジェクトへの変更提案で、取り込まれる前にレビューを待っているもの。';
+
+  @override
+  String get guideGlossaryBuild =>
+      'ビルド：コードを動くアプリやプログラムに変え、エラーなくコンパイルできるか確認すること。';
+
+  @override
+  String get guideGlossaryCi =>
+      'CI（継続的インテグレーション）：変更のたびに自動で走るチェック（テストやビルド）で、問題を早く見つけます。';
+
+  @override
+  String get guideGlossaryToken =>
+      'トークン：アプリが自分を証明するための秘密の鍵で、設定の GitHub トークンのようなもの。パスワードのように扱ってください。';
+
+  @override
+  String get guideGlossaryRepo =>
+      'リポジトリ（repo）：GitHub 上でプロジェクトが置かれるフォルダーで、コードと履歴を含みます。owner/name と書きます。';
+
+  @override
+  String get guideStart => 'Jarvinho を使い始める';
+
+  @override
+  String get settingsBeginnerMode => '初心者モード（分かりやすい言葉）';
+
+  @override
+  String get settingsBeginnerModeHint => '回答は日常の言葉を使い、専門用語を説明します。最初からオンです。';
+
+  @override
+  String get plainCodeDetected => 'コードのようです。';
+
+  @override
+  String get plainCodeExplain => '分かりやすく説明';
+
+  @override
+  String plainCodeAsk(String code) {
+    return 'このコードを完全な初心者に、日常の言葉で、次の見出しちょうどで説明してください：\n1. 何をするか\n2. 何を求める／必要とするか（入力、ファイル、権限、期待するもの）\n3. あなたができること／次のステップ\n4. 言葉の説明（上の専門用語の小さな用語集）\nコード内の秘密やプライベートな値を繰り返さないでください。\n\n$code';
+  }
+
+  @override
+  String get plainCameraCodeAsk =>
+      'この写真のコードを読み、完全な初心者に日常の言葉で、次の見出しちょうどで説明してください：1. 何をするか 2. 何を求める／必要とするか 3. あなたができること／次のステップ 4. 言葉の説明（小さな用語集）。秘密やプライベートな値を繰り返さないでください。';
+
+  @override
+  String get voiceCommandExplainCodeNeedText =>
+      'まずコードを貼るか口述してから、もう一度「このコードを説明して」と言ってください。';
 }

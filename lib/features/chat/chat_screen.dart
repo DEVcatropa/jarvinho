@@ -13,6 +13,8 @@ import '../../core/security/site_check.dart';
 import '../../core/voice/voice_commands.dart';
 import '../../l10n/app_localizations.dart';
 import 'explain_error.dart';
+import 'plain_code.dart';
+import '../guide/guide_screen.dart';
 import '../compare/compare_screen.dart';
 import '../prompts/prompt_library_screen.dart';
 import '../orchestrator/orchestrator_screen.dart';
@@ -106,9 +108,10 @@ class _ChatScreenState extends State<ChatScreen> {
     final photo = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: 1600, imageQuality: 85);
     if (photo == null || !mounted) return;
     final bytes = await photo.readAsBytes();
-    setState(() { _messages.add(ChatMessage('user', t.cameraCodeAsk, imageBase64: base64Encode(bytes))); _busy = true; });
+    final ask = widget.app.settings.beginnerMode ? t.plainCameraCodeAsk : t.cameraCodeAsk;
+    setState(() { _messages.add(ChatMessage('user', ask, imageBase64: base64Encode(bytes))); _busy = true; });
     _persist(); _scrollToBottom();
-    await _complete(t.cameraCodeAsk);
+    await _complete(ask);
   }
 
   Future<void> _securityCheck() async {
@@ -132,6 +135,17 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty) return;
     final t = AppLocalizations.of(context);
     _input.text = explainErrorPrompt(t.explainErrorAsk, text);
+    await _send();
+  }
+
+  // Sends the pasted/dictated code wrapped in the plain-language
+  // prompt, through the normal send flow: spoken if voice is on.
+  Future<void> _explainCode() async {
+    if (_busy) return;
+    final text = _input.text.trim();
+    if (text.isEmpty) return;
+    final t = AppLocalizations.of(context);
+    _input.text = plainCodePrompt(t.plainCodeAsk, text);
     await _send();
   }
 
@@ -365,6 +379,13 @@ class _ChatScreenState extends State<ChatScreen> {
         widget.onOpenTab?.call(1);
       case VoiceIntent.openDefenseLab:
         widget.onOpenTab?.call(3);
+      case VoiceIntent.openGuide:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => GuideScreen(app: widget.app)),
+        );
+      case VoiceIntent.explainCode:
+        _explainCodeByVoice(note);
     }
   }
 
@@ -384,6 +405,23 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
     _explainError();
+  }
+
+  /// "Explica esse código": explains the code in the input box, or
+  /// the last message when that is the pasted/dictated code.
+  void _explainCodeByVoice(void Function(String) note) {
+    if (_busy) return;
+    final t = AppLocalizations.of(context);
+    if (_input.text.trim().isEmpty) {
+      final last = _messages.isEmpty ? null : _messages.last;
+      if (last != null && looksLikeCode(last.text)) {
+        _input.text = last.text;
+      } else {
+        note(t.voiceCommandExplainCodeNeedText);
+        return;
+      }
+    }
+    _explainCode();
   }
 
   /// "Usa o prompt revisão de código": loads the named prompt into the
@@ -410,6 +448,14 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         title: Text(t.appTitle),
         actions: [
+          IconButton(
+            tooltip: t.guideTitle,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => GuideScreen(app: widget.app)),
+            ),
+          ),
           IconButton(
             tooltip: t.compareModels,
             icon: const Icon(Icons.compare_arrows),
@@ -577,6 +623,32 @@ class _ChatScreenState extends State<ChatScreen> {
                             onPressed: _explainError,
                             icon: const Icon(Icons.bug_report_outlined),
                             label: Text(t.explainError),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                // Beginner mode: offer a plain-words explanation when
+                // the input looks like code (errors keep priority).
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _input,
+                  builder: (context, value, _) {
+                    if (_busy ||
+                        !widget.app.settings.beginnerMode ||
+                        looksLikeError(value.text) ||
+                        !looksLikeCode(value.text)) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 8, 0),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(t.plainCodeDetected)),
+                          FilledButton.tonalIcon(
+                            onPressed: _explainCode,
+                            icon: const Icon(Icons.translate_outlined),
+                            label: Text(t.plainCodeExplain),
                           ),
                         ],
                       ),

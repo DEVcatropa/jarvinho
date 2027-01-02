@@ -643,4 +643,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get labDocsNote =>
       'Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.';
+
+  @override
+  String get guideTitle => 'Beginner guide';
+
+  @override
+  String get guideWelcomeTitle => 'Welcome to Jarvinho';
+
+  @override
+  String get guideWelcomeBody =>
+      'Jarvinho is a friendly helper that talks with the AI you choose, by text or voice. This short guide explains everything in plain words. You can reopen it any time with the ? button.';
+
+  @override
+  String get guideWhatTitle => 'What this app does';
+
+  @override
+  String get guideWhatBody =>
+      'Ask questions, paste code or an error, take a photo of code, check your GitHub projects and practice interviews. Answers can be read aloud. Your keys stay on your device; there is no Jarvinho server.';
+
+  @override
+  String get guideTabsTitle => 'The tabs at the bottom';
+
+  @override
+  String get guideTabsBody =>
+      'Chat: talk with the AI. Interview: practice job interviews. GitHub: see your projects, pull requests and builds. Defense Lab: safe security training with synthetic data. Settings: choose your AI, language and voice.';
+
+  @override
+  String get guideFeaturesTitle => 'Helpful buttons in Chat';
+
+  @override
+  String get guideFeaturesBody =>
+      'Camera: photograph code and ask about it. Prompt library: ready-made questions. Compare: ask every configured AI the same question. Robot team: several AIs plan, do and check a task. Shield: security check for your site or device. Speaker: read answers aloud or not.';
+
+  @override
+  String get guideAiTitle => 'AI, provider and API key';
+
+  @override
+  String get guideAiBody =>
+      'AI is the smart program that answers. A provider is the company that runs it (for example Anthropic, OpenAI or Google), or your own computer with Ollama. An API key is a secret password that proves the account is yours. Demo mode needs no key. Never share your key with anyone.';
+
+  @override
+  String get guidePlainTitle => 'Code in plain words';
+
+  @override
+  String get guidePlainBody =>
+      'Paste code, photograph it, or dictate it and say \"explain this code\". Jarvinho answers in everyday words: what it does, what it needs, what you can do next, and the hard words explained. Beginner mode in Settings keeps answers plain; it is on by default.';
+
+  @override
+  String get guideVoiceTitle => 'Voice commands';
+
+  @override
+  String get guideVoiceBody =>
+      'Tap the microphone and say, in Portuguese or English:\n• \"abre o guia\" / \"open guide\"\n• \"explica esse código\" / \"explain this code\"\n• \"explica esse erro\" / \"explain this error\"\n• \"abre as configurações\" / \"open settings\"\n• \"verifica os builds\" / \"check the builds\"\n• \"resume o PR 28\" / \"summarize PR 28\"\n• \"abre a câmera\" / \"open the camera\"\n• \"para de falar\" / \"stop speaking\"\nAnything else is sent as a normal message.';
+
+  @override
+  String get guideGlossaryTitle => 'Words you may see';
+
+  @override
+  String get guideGlossaryPr =>
+      'PR (pull request): a proposed change to a project, waiting for review before it becomes part of it.';
+
+  @override
+  String get guideGlossaryBuild =>
+      'Build: turning code into a working app or program, and checking it compiles without errors.';
+
+  @override
+  String get guideGlossaryCi =>
+      'CI (continuous integration): automatic checks that run on every change, like tests and builds, so problems are found early.';
+
+  @override
+  String get guideGlossaryToken =>
+      'Token: a secret key an app uses to prove who it is, like the GitHub token in Settings. Treat it like a password.';
+
+  @override
+  String get guideGlossaryRepo =>
+      'Repository (repo): the folder where a project lives on GitHub, with its code and history. Written as owner/name.';
+
+  @override
+  String get guideStart => 'Start using Jarvinho';
+
+  @override
+  String get settingsBeginnerMode => 'Beginner mode (plain language)';
+
+  @override
+  String get settingsBeginnerModeHint =>
+      'Answers use everyday words and explain technical terms. On by default.';
+
+  @override
+  String get plainCodeDetected => 'That looks like code.';
+
+  @override
+  String get plainCodeExplain => 'Explain in plain words';
+
+  @override
+  String plainCodeAsk(String code) {
+    return 'Explain this code to a complete beginner, in everyday words, with exactly these sections:\n1. What it does\n2. What it asks or needs (inputs, files, permissions, anything it expects)\n3. What you can do / next steps\n4. Words explained (a tiny glossary of the technical words above)\nDo not repeat secrets or private values from the code.\n\n$code';
+  }
+
+  @override
+  String get plainCameraCodeAsk =>
+      'Read the code in this photo and explain it to a complete beginner in everyday words, with exactly these sections: 1. What it does 2. What it asks or needs 3. What you can do / next steps 4. Words explained (tiny glossary). Do not repeat secrets or private values.';
+
+  @override
+  String get voiceCommandExplainCodeNeedText =>
+      'Paste or dictate the code first, then say \"explain this code\" again.';
 }

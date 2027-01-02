@@ -34,6 +34,8 @@ class AppSettings {
     this.localeCode,
     this.speechSpeed = SpeechSpeed.normal,
     this.repos = const [],
+    this.beginnerMode = true,
+    this.seenWelcome = false,
   });
 
   final ProviderKind provider;
@@ -50,6 +52,13 @@ class AppSettings {
   final String? localeCode;
   final SpeechSpeed speechSpeed;
   final List<String> repos;
+
+  /// Plain-language answers by default; experienced users can turn
+  /// this off in Settings for shorter, technical replies.
+  final bool beginnerMode;
+
+  /// The first-run welcome/guide has been shown and dismissed.
+  final bool seenWelcome;
 
   static String defaultModelFor(ProviderKind p) => switch (p) {
     ProviderKind.demo => 'demo',
@@ -85,6 +94,8 @@ class AppSettings {
     String? Function()? localeCode,
     SpeechSpeed? speechSpeed,
     List<String>? repos,
+    bool? beginnerMode,
+    bool? seenWelcome,
   }) => AppSettings(
     provider: provider ?? this.provider,
     model: model ?? this.model,
@@ -94,6 +105,8 @@ class AppSettings {
     localeCode: localeCode != null ? localeCode() : this.localeCode,
     speechSpeed: speechSpeed ?? this.speechSpeed,
     repos: repos ?? this.repos,
+    beginnerMode: beginnerMode ?? this.beginnerMode,
+    seenWelcome: seenWelcome ?? this.seenWelcome,
   );
 }
 
@@ -124,6 +137,8 @@ class SettingsStore {
       localeCode: _prefs.getString('locale'),
       speechSpeed: SpeechSpeed.values.asNameMap()[_prefs.getString('speechSpeed')] ?? d.speechSpeed,
       repos: (_prefs.getStringList('repos') ?? []).where(repoPattern.hasMatch).toList(),
+      beginnerMode: _prefs.getBool('beginnerMode') ?? true,
+      seenWelcome: _prefs.getBool('seenWelcome') ?? false,
     );
   }
 
@@ -140,6 +155,8 @@ class SettingsStore {
     }
     await _prefs.setString('speechSpeed', s.speechSpeed.name);
     await _prefs.setStringList('repos', s.repos);
+    await _prefs.setBool('beginnerMode', s.beginnerMode);
+    await _prefs.setBool('seenWelcome', s.seenWelcome);
   }
 
   Future<String?> readSecret(Secret s) => _secure.read(key: s.name);

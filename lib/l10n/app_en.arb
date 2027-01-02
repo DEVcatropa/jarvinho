@@ -367,5 +367,41 @@
   "labEventSimulation": "Simulation run",
   "labEventRegenerated": "Synthetic data regenerated",
   "labEventIsolation": "Isolation check run",
-  "labDocsNote": "Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail."
+  "labDocsNote": "Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.",
+  "guideTitle": "Beginner guide",
+  "guideWelcomeTitle": "Welcome to Jarvinho",
+  "guideWelcomeBody": "Jarvinho is a friendly helper that talks with the AI you choose, by text or voice. This short guide explains everything in plain words. You can reopen it any time with the ? button.",
+  "guideWhatTitle": "What this app does",
+  "guideWhatBody": "Ask questions, paste code or an error, take a photo of code, check your GitHub projects and practice interviews. Answers can be read aloud. Your keys stay on your device; there is no Jarvinho server.",
+  "guideTabsTitle": "The tabs at the bottom",
+  "guideTabsBody": "Chat: talk with the AI. Interview: practice job interviews. GitHub: see your projects, pull requests and builds. Defense Lab: safe security training with synthetic data. Settings: choose your AI, language and voice.",
+  "guideFeaturesTitle": "Helpful buttons in Chat",
+  "guideFeaturesBody": "Camera: photograph code and ask about it. Prompt library: ready-made questions. Compare: ask every configured AI the same question. Robot team: several AIs plan, do and check a task. Shield: security check for your site or device. Speaker: read answers aloud or not.",
+  "guideAiTitle": "AI, provider and API key",
+  "guideAiBody": "AI is the smart program that answers. A provider is the company that runs it (for example Anthropic, OpenAI or Google), or your own computer with Ollama. An API key is a secret password that proves the account is yours. Demo mode needs no key. Never share your key with anyone.",
+  "guidePlainTitle": "Code in plain words",
+  "guidePlainBody": "Paste code, photograph it, or dictate it and say \"explain this code\". Jarvinho answers in everyday words: what it does, what it needs, what you can do next, and the hard words explained. Beginner mode in Settings keeps answers plain; it is on by default.",
+  "guideVoiceTitle": "Voice commands",
+  "guideVoiceBody": "Tap the microphone and say, in Portuguese or English:\n• \"abre o guia\" / \"open guide\"\n• \"explica esse código\" / \"explain this code\"\n• \"explica esse erro\" / \"explain this error\"\n• \"abre as configurações\" / \"open settings\"\n• \"verifica os builds\" / \"check the builds\"\n• \"resume o PR 28\" / \"summarize PR 28\"\n• \"abre a câmera\" / \"open the camera\"\n• \"para de falar\" / \"stop speaking\"\nAnything else is sent as a normal message.",
+  "guideGlossaryTitle": "Words you may see",
+  "guideGlossaryPr": "PR (pull request): a proposed change to a project, waiting for review before it becomes part of it.",
+  "guideGlossaryBuild": "Build: turning code into a working app or program, and checking it compiles without errors.",
+  "guideGlossaryCi": "CI (continuous integration): automatic checks that run on every change, like tests and builds, so problems are found early.",
+  "guideGlossaryToken": "Token: a secret key an app uses to prove who it is, like the GitHub token in Settings. Treat it like a password.",
+  "guideGlossaryRepo": "Repository (repo): the folder where a project lives on GitHub, with its code and history. Written as owner/name.",
+  "guideStart": "Start using Jarvinho",
+  "settingsBeginnerMode": "Beginner mode (plain language)",
+  "settingsBeginnerModeHint": "Answers use everyday words and explain technical terms. On by default.",
+  "plainCodeDetected": "That looks like code.",
+  "plainCodeExplain": "Explain in plain words",
+  "plainCodeAsk": "Explain this code to a complete beginner, in everyday words, with exactly these sections:\n1. What it does\n2. What it asks or needs (inputs, files, permissions, anything it expects)\n3. What you can do / next steps\n4. Words explained (a tiny glossary of the technical words above)\nDo not repeat secrets or private values from the code.\n\n{code}",
+  "@plainCodeAsk": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "plainCameraCodeAsk": "Read the code in this photo and explain it to a complete beginner in everyday words, with exactly these sections: 1. What it does 2. What it asks or needs 3. What you can do / next steps 4. Words explained (tiny glossary). Do not repeat secrets or private values.",
+  "voiceCommandExplainCodeNeedText": "Paste or dictate the code first, then say \"explain this code\" again."
 }

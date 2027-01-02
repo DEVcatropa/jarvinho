@@ -4,6 +4,7 @@ import '../../app_controller.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/storage/settings_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../guide/guide_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app});
@@ -293,6 +294,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
             ],
+          ),
+          const Divider(height: 32),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: app.settings.beginnerMode,
+            title: Text(t.settingsBeginnerMode),
+            subtitle: Text(t.settingsBeginnerModeHint),
+            onChanged: (v) =>
+                widget.app.saveSettings(widget.app.settings.copyWith(beginnerMode: v)),
+          ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.menu_book_outlined),
+            label: Text(t.guideTitle),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => GuideScreen(app: widget.app)),
+            ),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

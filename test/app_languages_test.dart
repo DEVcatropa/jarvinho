@@ -18,7 +18,7 @@ void main() {
 
   for (final e in settingsLabel.entries) {
     testWidgets('app renders in ${e.key}', (tester) async {
-      SharedPreferences.setMockInitialValues({'locale': e.key});
+      SharedPreferences.setMockInitialValues({'locale': e.key, 'seenWelcome': true});
       FlutterSecureStorage.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final app = AppController(SettingsStore(prefs));
@@ -30,7 +30,7 @@ void main() {
   }
 
   testWidgets('a downloaded pack is used, with English fallback', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'seenWelcome': true});
     FlutterSecureStorage.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final app = AppController(SettingsStore(prefs));

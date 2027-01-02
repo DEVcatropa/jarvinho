@@ -175,7 +175,10 @@ class AppController extends ChangeNotifier {
 
   String systemPrompt(BuildContext context) =>
       'You are Jarvinho, a concise voice assistant for software developers. '
-      'Answer in ${languageName(context)}. Keep replies short and easy to listen to.';
+      'Answer in ${languageName(context)}. Keep replies short and easy to listen to.'
+      '${settings.beginnerMode ? ' The user is a beginner: use everyday words, '
+          'explain any technical term the first time you use it, and end with '
+          'one clear next step.' : ''}';
 }
 
 /// Serves the bundled translations, or a downloaded pack for any other language.

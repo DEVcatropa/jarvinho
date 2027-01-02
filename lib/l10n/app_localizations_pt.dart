@@ -646,6 +646,110 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get labDocsNote =>
       'Vai rodar um laboratório completo seu? O docs/SECURITY_LAB.md do projeto descreve a arquitetura: uma borda HTTPS (só portas 80/443), rede interna isolada sem saída para a internet, OAuth2/OIDC com MFA, aceite de uso, só dados sintéticos e auditoria persistente.';
+
+  @override
+  String get guideTitle => 'Guia para iniciantes';
+
+  @override
+  String get guideWelcomeTitle => 'Bem-vindo ao Jarvinho';
+
+  @override
+  String get guideWelcomeBody =>
+      'O Jarvinho é um ajudante simpático que conversa com a IA que você escolher, por texto ou voz. Este guia curto explica tudo em palavras simples. Você pode reabri-lo quando quiser pelo botão ?.';
+
+  @override
+  String get guideWhatTitle => 'O que este aplicativo faz';
+
+  @override
+  String get guideWhatBody =>
+      'Faça perguntas, cole código ou um erro, tire foto de código, veja seus projetos no GitHub e treine entrevistas. As respostas podem ser lidas em voz alta. Suas chaves ficam no seu aparelho; não há servidor do Jarvinho.';
+
+  @override
+  String get guideTabsTitle => 'As abas na parte de baixo';
+
+  @override
+  String get guideTabsBody =>
+      'Conversa: fale com a IA. Entrevista: treine entrevistas de emprego. GitHub: veja seus projetos, pull requests e builds. Laboratório de Defesa: treino seguro de segurança com dados sintéticos. Configurações: escolha sua IA, idioma e voz.';
+
+  @override
+  String get guideFeaturesTitle => 'Botões úteis na Conversa';
+
+  @override
+  String get guideFeaturesBody =>
+      'Câmera: fotografe código e pergunte sobre ele. Biblioteca de prompts: perguntas prontas. Comparar: pergunte o mesmo a todas as IAs configuradas. Equipe de robôs: várias IAs planejam, fazem e conferem uma tarefa. Escudo: checagem de segurança do seu site ou aparelho. Alto-falante: ler respostas em voz alta ou não.';
+
+  @override
+  String get guideAiTitle => 'IA, provedor e chave de API';
+
+  @override
+  String get guideAiBody =>
+      'IA é o programa inteligente que responde. Provedor é a empresa que o mantém (por exemplo Anthropic, OpenAI ou Google), ou seu próprio computador com Ollama. Chave de API é uma senha secreta que prova que a conta é sua. O modo demo não precisa de chave. Nunca compartilhe sua chave.';
+
+  @override
+  String get guidePlainTitle => 'Código em palavras simples';
+
+  @override
+  String get guidePlainBody =>
+      'Cole código, fotografe ou dite e diga \"explica esse código\". O Jarvinho responde em palavras do dia a dia: o que faz, do que precisa, o que você pode fazer depois e as palavras difíceis explicadas. O modo iniciante nas Configurações mantém as respostas simples; ele já vem ligado.';
+
+  @override
+  String get guideVoiceTitle => 'Comandos de voz';
+
+  @override
+  String get guideVoiceBody =>
+      'Toque no microfone e diga, em português ou inglês:\n• \"abre o guia\" / \"open guide\"\n• \"explica esse código\" / \"explain this code\"\n• \"explica esse erro\" / \"explain this error\"\n• \"abre as configurações\" / \"open settings\"\n• \"verifica os builds\" / \"check the builds\"\n• \"resume o PR 28\" / \"summarize PR 28\"\n• \"abre a câmera\" / \"open the camera\"\n• \"para de falar\" / \"stop speaking\"\nQualquer outra coisa é enviada como mensagem normal.';
+
+  @override
+  String get guideGlossaryTitle => 'Palavras que você pode ver';
+
+  @override
+  String get guideGlossaryPr =>
+      'PR (pull request): uma mudança proposta para um projeto, esperando revisão antes de fazer parte dele.';
+
+  @override
+  String get guideGlossaryBuild =>
+      'Build: transformar código em aplicativo ou programa que funciona, conferindo se compila sem erros.';
+
+  @override
+  String get guideGlossaryCi =>
+      'CI (integração contínua): checagens automáticas a cada mudança, como testes e builds, para achar problemas cedo.';
+
+  @override
+  String get guideGlossaryToken =>
+      'Token: uma chave secreta que um aplicativo usa para provar quem ele é, como o token do GitHub nas Configurações. Trate como senha.';
+
+  @override
+  String get guideGlossaryRepo =>
+      'Repositório (repo): a pasta onde um projeto vive no GitHub, com código e histórico. Escrito como dono/nome.';
+
+  @override
+  String get guideStart => 'Começar a usar o Jarvinho';
+
+  @override
+  String get settingsBeginnerMode => 'Modo iniciante (linguagem simples)';
+
+  @override
+  String get settingsBeginnerModeHint =>
+      'As respostas usam palavras do dia a dia e explicam termos técnicos. Já vem ligado.';
+
+  @override
+  String get plainCodeDetected => 'Isso parece código.';
+
+  @override
+  String get plainCodeExplain => 'Explicar em palavras simples';
+
+  @override
+  String plainCodeAsk(String code) {
+    return 'Explique este código para um iniciante total, em palavras do dia a dia, exatamente com estas seções:\n1. O que ele faz\n2. O que ele pede ou precisa (entradas, arquivos, permissões, o que ele espera)\n3. O que você pode fazer / próximos passos\n4. Palavras explicadas (um glossário pequeno das palavras técnicas acima)\nNão repita segredos nem valores privados do código.\n\n$code';
+  }
+
+  @override
+  String get plainCameraCodeAsk =>
+      'Leia o código nesta foto e explique para um iniciante total em palavras do dia a dia, exatamente com estas seções: 1. O que ele faz 2. O que ele pede ou precisa 3. O que você pode fazer / próximos passos 4. Palavras explicadas (glossário pequeno). Não repita segredos nem valores privados.';
+
+  @override
+  String get voiceCommandExplainCodeNeedText =>
+      'Cole ou dite o código primeiro e depois diga \"explica esse código\" de novo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

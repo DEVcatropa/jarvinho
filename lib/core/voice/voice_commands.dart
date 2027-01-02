@@ -22,6 +22,8 @@
 /// | checkBuilds           | GitHub tab, which shows the latest build run   |
 /// | startInterview        | Interview tab                                  |
 /// | openDefenseLab        | Defense Lab tab                                |
+/// | openGuide             | Beginner guide screen                          |
+/// | explainCode           | Plain-language explanation of pasted code      |
 /// | openSettings          | Settings tab                                   |
 /// | openGithub            | GitHub tab                                     |
 /// | openChat              | Chat tab                                       |
@@ -41,6 +43,8 @@ enum VoiceIntent {
   checkBuilds,
   startInterview,
   openDefenseLab,
+  openGuide,
+  explainCode,
   openSettings,
   openGithub,
   openChat,
@@ -241,6 +245,22 @@ final _patterns = <(VoiceIntent, RegExp)>[
     RegExp(
       r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:laboratorio(?: de defesa)?|lab|defense lab)$',
     ),
+  ),
+  // Beginner guide.
+  (
+    VoiceIntent.openGuide,
+    RegExp(
+      r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:guia|ajuda|guide|help)$',
+    ),
+  ),
+  // Explain this code in plain words.
+  (
+    VoiceIntent.explainCode,
+    RegExp(r'^(?:me )?(?:explica|explique)(?: (?:esse|este|o))? codigo(?: para mim| pra mim)?$'),
+  ),
+  (
+    VoiceIntent.explainCode,
+    RegExp(r'^explain(?: to me)? (?:this|the) code(?: to me)?(?: in plain words)?$'),
   ),
   // Navigation between the home tabs.
   (

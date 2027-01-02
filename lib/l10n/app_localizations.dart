@@ -1219,6 +1219,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Running a full lab of your own? docs/SECURITY_LAB.md in the project describes the architecture: one HTTPS edge (ports 80/443 only), an isolated internal network with no egress, OAuth2/OIDC with MFA, acceptable-use acceptance, synthetic data only and a persistent audit trail.'**
   String get labDocsNote;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner guide'**
+  String get guideTitle;
+
+  /// No description provided for @guideWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Jarvinho'**
+  String get guideWelcomeTitle;
+
+  /// No description provided for @guideWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Jarvinho is a friendly helper that talks with the AI you choose, by text or voice. This short guide explains everything in plain words. You can reopen it any time with the ? button.'**
+  String get guideWelcomeBody;
+
+  /// No description provided for @guideWhatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What this app does'**
+  String get guideWhatTitle;
+
+  /// No description provided for @guideWhatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask questions, paste code or an error, take a photo of code, check your GitHub projects and practice interviews. Answers can be read aloud. Your keys stay on your device; there is no Jarvinho server.'**
+  String get guideWhatBody;
+
+  /// No description provided for @guideTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The tabs at the bottom'**
+  String get guideTabsTitle;
+
+  /// No description provided for @guideTabsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat: talk with the AI. Interview: practice job interviews. GitHub: see your projects, pull requests and builds. Defense Lab: safe security training with synthetic data. Settings: choose your AI, language and voice.'**
+  String get guideTabsBody;
+
+  /// No description provided for @guideFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful buttons in Chat'**
+  String get guideFeaturesTitle;
+
+  /// No description provided for @guideFeaturesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: photograph code and ask about it. Prompt library: ready-made questions. Compare: ask every configured AI the same question. Robot team: several AIs plan, do and check a task. Shield: security check for your site or device. Speaker: read answers aloud or not.'**
+  String get guideFeaturesBody;
+
+  /// No description provided for @guideAiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI, provider and API key'**
+  String get guideAiTitle;
+
+  /// No description provided for @guideAiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is the smart program that answers. A provider is the company that runs it (for example Anthropic, OpenAI or Google), or your own computer with Ollama. An API key is a secret password that proves the account is yours. Demo mode needs no key. Never share your key with anyone.'**
+  String get guideAiBody;
+
+  /// No description provided for @guidePlainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code in plain words'**
+  String get guidePlainTitle;
+
+  /// No description provided for @guidePlainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code, photograph it, or dictate it and say \"explain this code\". Jarvinho answers in everyday words: what it does, what it needs, what you can do next, and the hard words explained. Beginner mode in Settings keeps answers plain; it is on by default.'**
+  String get guidePlainBody;
+
+  /// No description provided for @guideVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice commands'**
+  String get guideVoiceTitle;
+
+  /// No description provided for @guideVoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone and say, in Portuguese or English:\n• \"abre o guia\" / \"open guide\"\n• \"explica esse código\" / \"explain this code\"\n• \"explica esse erro\" / \"explain this error\"\n• \"abre as configurações\" / \"open settings\"\n• \"verifica os builds\" / \"check the builds\"\n• \"resume o PR 28\" / \"summarize PR 28\"\n• \"abre a câmera\" / \"open the camera\"\n• \"para de falar\" / \"stop speaking\"\nAnything else is sent as a normal message.'**
+  String get guideVoiceBody;
+
+  /// No description provided for @guideGlossaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you may see'**
+  String get guideGlossaryTitle;
+
+  /// No description provided for @guideGlossaryPr.
+  ///
+  /// In en, this message translates to:
+  /// **'PR (pull request): a proposed change to a project, waiting for review before it becomes part of it.'**
+  String get guideGlossaryPr;
+
+  /// No description provided for @guideGlossaryBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build: turning code into a working app or program, and checking it compiles without errors.'**
+  String get guideGlossaryBuild;
+
+  /// No description provided for @guideGlossaryCi.
+  ///
+  /// In en, this message translates to:
+  /// **'CI (continuous integration): automatic checks that run on every change, like tests and builds, so problems are found early.'**
+  String get guideGlossaryCi;
+
+  /// No description provided for @guideGlossaryToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Token: a secret key an app uses to prove who it is, like the GitHub token in Settings. Treat it like a password.'**
+  String get guideGlossaryToken;
+
+  /// No description provided for @guideGlossaryRepo.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository (repo): the folder where a project lives on GitHub, with its code and history. Written as owner/name.'**
+  String get guideGlossaryRepo;
+
+  /// No description provided for @guideStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using Jarvinho'**
+  String get guideStart;
+
+  /// No description provided for @settingsBeginnerMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner mode (plain language)'**
+  String get settingsBeginnerMode;
+
+  /// No description provided for @settingsBeginnerModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers use everyday words and explain technical terms. On by default.'**
+  String get settingsBeginnerModeHint;
+
+  /// No description provided for @plainCodeDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'That looks like code.'**
+  String get plainCodeDetected;
+
+  /// No description provided for @plainCodeExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain in plain words'**
+  String get plainCodeExplain;
+
+  /// No description provided for @plainCodeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain this code to a complete beginner, in everyday words, with exactly these sections:\n1. What it does\n2. What it asks or needs (inputs, files, permissions, anything it expects)\n3. What you can do / next steps\n4. Words explained (a tiny glossary of the technical words above)\nDo not repeat secrets or private values from the code.\n\n{code}'**
+  String plainCodeAsk(String code);
+
+  /// No description provided for @plainCameraCodeAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the code in this photo and explain it to a complete beginner in everyday words, with exactly these sections: 1. What it does 2. What it asks or needs 3. What you can do / next steps 4. Words explained (tiny glossary). Do not repeat secrets or private values.'**
+  String get plainCameraCodeAsk;
+
+  /// No description provided for @voiceCommandExplainCodeNeedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or dictate the code first, then say \"explain this code\" again.'**
+  String get voiceCommandExplainCodeNeedText;
 }
 
 class _AppLocalizationsDelegate

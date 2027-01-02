@@ -51,6 +51,17 @@ void main() {
       expect(parseVoiceCommand('abre o laboratório da escola amanhã'), isNull);
     });
 
+    test('guide and plain code', () {
+      expect(intentOf('abre o guia'), VoiceIntent.openGuide);
+      expect(intentOf('abre a ajuda'), VoiceIntent.openGuide);
+      expect(intentOf('open guide'), VoiceIntent.openGuide);
+      expect(intentOf('open the help'), VoiceIntent.openGuide);
+      expect(intentOf('explica esse código'), VoiceIntent.explainCode);
+      expect(intentOf('explain this code'), VoiceIntent.explainCode);
+      expect(intentOf('explain the code in plain words'), VoiceIntent.explainCode);
+      expect(parseVoiceCommand('explica esse código do banco para mim amanhã'), isNull);
+    });
+
     test('builds and interview', () {
       expect(intentOf('verifica os builds'), VoiceIntent.checkBuilds);
       expect(intentOf('como estão os builds?'), VoiceIntent.checkBuilds);
