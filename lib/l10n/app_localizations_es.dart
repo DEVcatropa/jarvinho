@@ -749,4 +749,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get voiceCommandExplainCodeNeedText =>
       'Pega o dicta primero el código y luego di \"explica este código\" otra vez.';
+
+  @override
+  String get menuTitle => '¿Qué puedo hacer por ti?';
+
+  @override
+  String get menuSubtitle =>
+      'Toca una cosa, o di \"abre el menú\" cuando quieras.';
 }

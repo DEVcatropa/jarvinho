@@ -7,6 +7,7 @@ import 'features/chat/chat_screen.dart';
 import 'features/defense_lab/defense_lab_screen.dart';
 import 'features/guide/guide_screen.dart';
 import 'features/github/github_screen.dart';
+import 'features/home/home_menu_screen.dart';
 import 'features/interview/interview_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'l10n/app_localizations.dart';
@@ -61,6 +62,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  bool _menu = true;
 
   @override
   Widget build(BuildContext context) {
@@ -74,11 +76,22 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
     }
+    if (_menu) {
+      return HomeMenuScreen(
+        app: widget.app,
+        onOpenTab: (tab) => setState(() { _tab = tab; _menu = false; }),
+      );
+    }
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        tooltip: t.menuTitle,
+        onPressed: () => setState(() => _menu = true),
+        child: const Icon(Icons.menu),
+      ),
       body: IndexedStack(
         index: _tab,
         children: [
-          ChatScreen(app: widget.app, onOpenTab: (tab) => setState(() => _tab = tab)),
+          ChatScreen(app: widget.app, onOpenTab: (tab) => setState(() => _tab = tab), onOpenMenu: () => setState(() => _menu = true)),
           InterviewScreen(app: widget.app),
           // Rebuilt when shown so it picks up new repos from Settings.
           _tab == 2 ? GithubScreen(key: UniqueKey(), app: widget.app) : const SizedBox(),

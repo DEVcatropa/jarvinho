@@ -659,4 +659,10 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get voiceCommandExplainCodeNeedText => _s('voiceCommandExplainCodeNeedText', super.voiceCommandExplainCodeNeedText);
+
+  @override
+  String get menuTitle => _s('menuTitle', super.menuTitle);
+
+  @override
+  String get menuSubtitle => _s('menuSubtitle', super.menuSubtitle);
 }

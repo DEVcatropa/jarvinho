@@ -44,6 +44,7 @@ enum VoiceIntent {
   startInterview,
   openDefenseLab,
   openGuide,
+  openMenu,
   explainCode,
   openSettings,
   openGithub,
@@ -252,6 +253,11 @@ final _patterns = <(VoiceIntent, RegExp)>[
     RegExp(
       r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:guia|ajuda|guide|help)$',
     ),
+  ),
+  // Home menu.
+  (
+    VoiceIntent.openMenu,
+    RegExp(r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:menu|home)$'),
   ),
   // Explain this code in plain words.
   (

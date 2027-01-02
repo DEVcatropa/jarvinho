@@ -750,6 +750,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get voiceCommandExplainCodeNeedText =>
       'Cole ou dite o código primeiro e depois diga \"explica esse código\" de novo.';
+
+  @override
+  String get menuTitle => 'O que posso fazer por você?';
+
+  @override
+  String get menuSubtitle =>
+      'Toque em uma coisa, ou diga \"abre o menu\" quando quiser.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

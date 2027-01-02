@@ -1393,6 +1393,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste or dictate the code first, then say \"explain this code\" again.'**
   String get voiceCommandExplainCodeNeedText;
+
+  /// No description provided for @menuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What can I do for you?'**
+  String get menuTitle;
+
+  /// No description provided for @menuSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap one thing, or say \"open menu\" anytime.'**
+  String get menuSubtitle;
 }
 
 class _AppLocalizationsDelegate

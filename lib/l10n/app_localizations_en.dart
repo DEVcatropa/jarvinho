@@ -747,4 +747,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get voiceCommandExplainCodeNeedText =>
       'Paste or dictate the code first, then say \"explain this code\" again.';
+
+  @override
+  String get menuTitle => 'What can I do for you?';
+
+  @override
+  String get menuSubtitle => 'Tap one thing, or say \"open menu\" anytime.';
 }
