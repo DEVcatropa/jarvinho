@@ -33,52 +33,11 @@ class McpClient {
   }
 }
 
-/// A preset template people can add with one tap. [url] is prefilled when
-/// the service has a public hosted MCP endpoint; the token/API key is
-/// always filled by the user and sent only as a Bearer header, never in
-/// the URL. [tools] names what the preset is expected to expose, so the
-/// screen can show them before the automatic connection test runs.
-class McpPreset {
-  const McpPreset(this.name, {this.url = '', this.tools = const [], this.apiKeyUrl = ''});
-  final String name;
-  final String url;
-  final List<String> tools;
-
-  /// Where the user creates an API key, when the service needs one.
-  final String apiKeyUrl;
-  bool get isFirecrawl => name == 'Firecrawl';
-}
-
-/// Firecrawl hosted MCP endpoint (documented at firecrawl.dev): the API
-/// key goes in the Authorization Bearer header. Without a key, scrape,
-/// search and parse work on a rate-limited free tier; crawl and map
-/// need a key.
-const firecrawlMcpUrl = 'https://mcp.firecrawl.dev/v2/mcp';
-const firecrawlApiKeysUrl = 'https://www.firecrawl.dev/app/api-keys';
-const firecrawlTools = [
-  'firecrawl_scrape',
-  'firecrawl_search',
-  'firecrawl_crawl',
-  'firecrawl_map',
-  'firecrawl_parse',
-];
-
-/// Arguments for the Firecrawl tools surfaced in the app. Kept pure and
-/// small so they are unit-testable without a network or an API key.
-Map<String, dynamic> firecrawlScrapeArgs(String url) =>
-    {'url': url.trim(), 'formats': ['markdown']};
-Map<String, dynamic> firecrawlSearchArgs(String query) =>
-    {'query': query.trim(), 'limit': 5};
-Map<String, dynamic> firecrawlCrawlArgs(String url) =>
-    {'url': url.trim(), 'limit': 10};
-
-/// Preset templates people can add; URL/token filled by the user, except
-/// Firecrawl, whose hosted endpoint is prefilled.
-const mcpPresets = [
-  McpPreset('Firecrawl', url: firecrawlMcpUrl, tools: firecrawlTools, apiKeyUrl: firecrawlApiKeysUrl),
-  McpPreset('GitHub'),
-  McpPreset('Google'),
-  McpPreset('Gmail'),
-  McpPreset('WhatsApp'),
-  McpPreset('Android'),
-];
+/// Preset templates people can add; URL/token filled by the user.
+/// Codex Security runs as a local stdio MCP server (`codex-security --mcp`,
+/// npm `@openai/codex-security`); there is no public HTTP endpoint, and stdio
+/// cannot run on a phone. The preset is a template: point it at your own
+/// HTTP MCP bridge exposing Codex Security, URL + token filled by the user.
+/// See docs/CODEX_SECURITY.md.
+const codexSecurityPreset = 'Codex Security';
+const mcpPresets = ['GitHub', 'Google', 'Gmail', 'WhatsApp', 'Android', codexSecurityPreset];
