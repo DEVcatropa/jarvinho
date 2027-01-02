@@ -9,6 +9,8 @@ import 'package:jarvinho/core/llm/ollama_provider.dart';
 import 'package:jarvinho/core/llm/gemini_provider.dart';
 import 'package:jarvinho/core/llm/openai_provider.dart';
 import 'package:jarvinho/core/llm/demo_provider.dart';
+import 'package:jarvinho/core/llm/deepseek_provider.dart';
+import 'package:jarvinho/core/storage/settings_store.dart';
 import 'package:jarvinho/core/net/host_allowlist.dart';
 
 const msgs = [ChatMessage('user', 'hi')];
@@ -313,6 +315,25 @@ void main() {
         p.complete(msgs),
         throwsA(isA<LlmException>().having((e) => e.message, 'message', contains('not an allowed host'))),
       );
+    });
+  });
+
+  group('DeepSeekProvider', () {
+    test('posts to api.deepseek.com with deepseek-chat by default', () async {
+      late http.Request sent;
+      final client = MockClient((req) async {
+        sent = req;
+        return http.Response(jsonEncode({'choices': [{'message': {'content': 'Ola'}}]}), 200);
+      });
+      final p = DeepSeekProvider(apiKey: 'sk-ds', client: client);
+      expect(await p.complete(msgs), 'Ola');
+      expect(sent.url.toString(), 'https://api.deepseek.com/chat/completions');
+      expect(sent.headers['authorization'], 'Bearer sk-ds');
+      expect(jsonDecode(sent.body)['model'], 'deepseek-chat');
+      expect(DeepSeekProvider.defaultModel, 'deepseek-chat');
+      expect(AppSettings.defaultModelFor(ProviderKind.deepseek), 'deepseek-chat');
+      expect(AppSettings.modelsFor(ProviderKind.deepseek), contains('deepseek-chat'));
+      expect(fixedHosts, contains('api.deepseek.com'));
     });
   });
 }

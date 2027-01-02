@@ -47,7 +47,10 @@ class _State extends State<McpScreen> {
     }
     try {
       final tools = await McpClient(_url.text.trim(), token: _token.text.trim(),
-          client: widget.app.client, allowLanHttp: widget.app.settings.allowLanHttp).listTools();
+          // Allowlisted client only for known preset hosts; user servers
+          // use a plain client (host allowlist would block them).
+          client: const [firecrawlMcpUrl, malwarebytesMcpUrl, privacyHawkMcpUrl].contains(_url.text.trim()) ? widget.app.client : null,
+          allowLanHttp: widget.app.settings.allowLanHttp).listTools();
       final server = McpServer(id: _url.text.trim(),
           name: _name.text.trim().isEmpty ? 'MCP' : _name.text.trim(),
           url: _url.text.trim(), tools: tools);
@@ -127,6 +130,17 @@ class _State extends State<McpScreen> {
         Wrap(spacing: 8, children: [for (final p in mcpPresets)
           ActionChip(label: Text(p.name),
               onPressed: () => setState(() => _applyPreset(p)))]),
+        if (_preset != null && !firecrawl) ...[
+          const SizedBox(height: 8),
+          Text(_preset!.isMalwarebytes ? t.malwarebytesHelp
+              : _preset!.isPrivacyHawk ? t.privacyHawkHelp
+              : _preset!.isDaybreak ? t.daybreakHelp : ''),
+          if (_preset!.tools.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 4, children: [for (final tool in _preset!.tools)
+              Chip(label: Text(tool))]),
+          ],
+        ],
         if (firecrawl) ...[
           const SizedBox(height: 8),
           Text(t.firecrawlHelp),

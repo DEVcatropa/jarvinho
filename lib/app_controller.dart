@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'core/l10n/language_pack.dart';
 import 'core/l10n/pack_localizations.dart';
 import 'core/llm/anthropic_provider.dart';
+import 'core/llm/deepseek_provider.dart';
 import 'core/llm/demo_provider.dart';
 import 'core/llm/gemini_provider.dart';
 import 'core/llm/llm_provider.dart';
@@ -138,6 +139,10 @@ class AppController extends ChangeNotifier {
     switch (kind) {
       case ProviderKind.demo:
         return (kind: kind, model: model, provider: DemoProvider(demoReply));
+      case ProviderKind.deepseek:
+        final key = await store.readSecret(Secret.deepseekKey);
+        if (key == null || key.isEmpty) return null;
+        return (kind: kind, model: model, provider: DeepSeekProvider(apiKey: key, model: model, client: client));
       case ProviderKind.anthropic:
         final key = await store.readSecret(Secret.anthropicKey);
         if (key == null || key.isEmpty) return null;
@@ -171,7 +176,8 @@ class AppController extends ChangeNotifier {
     final configured = await configuredProviders(demoReply: demoReply);
     final hosted = [
       for (final c in configured)
-        if (c.kind == ProviderKind.anthropic ||
+        if (c.kind == ProviderKind.deepseek ||
+            c.kind == ProviderKind.anthropic ||
             c.kind == ProviderKind.openai ||
             c.kind == ProviderKind.gemini)
           c,
