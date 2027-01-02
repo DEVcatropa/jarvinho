@@ -208,7 +208,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final bindings = await app.toolBindings();
         reply = bindings.isEmpty
             ? await provider.complete(history, system: sys)
-            : (await ToolUseLoop(provider, bindings).run(history, system: sys)).answer;
+            : (await ToolUseLoop(provider, bindings, permissionAudit: app.permissionAudit, idempotency: app.idempotency).run(history, system: sys)).answer;
       }
       if (provider != null) {
         role = 'assistant';

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'process_executor.dart';
+import 'task_recovery.dart';
 import 'task_runner.dart';
 
 /// Supervised task execution (PC Mode): the user authorizes operations
@@ -26,6 +27,16 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
   CancellationToken? _token;
   TaskReport? _report;
   String? _error;
+  TaskCheckpoint? _resumable;
+  String? _resumeTaskId;
+
+  @override
+  void initState() {
+    super.initState();
+    // Recovery (#17): offer to resume an interrupted task. Permissions
+    // are never restored — the checkboxes below must be re-authorized.
+    _resumable = widget.app.checkpoints.latestIncomplete();
+  }
 
   @override
   void dispose() {
@@ -86,6 +97,9 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
         ProcessSandboxExecutor(workingDirectory: root.isEmpty ? null : root),
         workspace: root.isEmpty ? null : FileWorkspace(root),
         permissions: authorized,
+        idempotency: widget.app.idempotency,
+        checkpoints: widget.app.checkpoints,
+        permissionAudit: widget.app.permissionAudit,
         confirm: (step) => _confirmDialog('Sensitive step', step.title),
         confirmPatch: (patch) => _confirmDialog(
           'Approve patch: ${patch.path}',
@@ -97,7 +111,10 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
         language: language,
         token: token,
         authorized: authorized,
+        resumeTaskId: _resumeTaskId,
       );
+      _resumeTaskId = null;
+      _resumable = widget.app.checkpoints.latestIncomplete();
       if (mounted) setState(() => _report = report);
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
@@ -134,6 +151,34 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
                   'escrever vêm desligados; todo diff precisa da sua aprovação.',
             ),
           ),
+          if (_resumable != null) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.restore),
+                title: Text(
+                  _s(
+                    'Interrupted task found',
+                    'Tarefa interrompida encontrada',
+                  ),
+                ),
+                subtitle: Text(
+                  '${_resumable!.task}\n'
+                  '${_resumable!.verifiedCount}/${_resumable!.steps.length} '
+                  '${_s('steps verified; resume skips them. Re-authorize operations below.', 'passos verificados; retomar pula esses passos. Reautorize as operações abaixo.')}',
+                ),
+                trailing: FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _task.text = _resumable!.task;
+                          _resumeTaskId = _resumable!.taskId;
+                        }),
+                  child: Text(_s('Resume', 'Retomar')),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           TextField(
             controller: _task,

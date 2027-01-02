@@ -81,19 +81,19 @@ Prefixo não basta: sem metacaracteres, sem dotfiles, só caminhos relativos seg
 - **Aceitação:** `ls\nrm`, `cat .env`, `$(...)`, `--output=` recusados.
 - **Implementação:** validação token a token. **[parcial: #70]**
 
-### 8. Proteção contra replay (36–40 grupo segurança)
+### 8. Proteção contra replay (36–40 grupo segurança) **[implementado: registro de idempotency persistido com hash, claim antes de executar]**
 Impedir repetição acidental de operação sensível.
 - **Aceitação:** mesma operação sensível executada 2× com mesmo id é
   recusada/confirmada; idempotency key por operação.
 - **Implementação:** registro local de operações executadas com hash.
 
-### 9. Modelo de ameaças (36)
+### 9. Modelo de ameaças (36) **[implementado: docs/THREAT_MODEL.md + checklist no template de PR]**
 Mapear riscos antes de habilitar nova capacidade.
 - **Aceitação:** doc de ameaças por capacidade (ferramenta, rede, arquivo,
   execução) revisado antes de cada PR que amplia superfície.
 - **Implementação:** `docs/THREAT_MODEL.md` + checklist no template de PR.
 
-### 10. Auditoria de permissões (37)
+### 10. Auditoria de permissões (37) **[implementado: registro ferramenta × operação × último uso, revogar na tela MCP]**
 Revisar periodicamente quais ferramentas acessam quais recursos.
 - **Aceitação:** tela/relatório lista ferramenta × operação × último uso;
   revogar em um toque.
@@ -136,13 +136,13 @@ Preservar contexto; não repetir ação já executada.
   passos concluídos (registro de passos).
 - **Implementação:** checkpoint de tarefa + fallback. **[parcial: #64]**
 
-### 17. Plano de recuperação (40)
+### 17. Plano de recuperação (40) **[implementado: checkpoint por passo com integridade, retomar do último verificado]**
 Recuperar tarefa interrompida sem duplicar operações.
 - **Aceitação:** matar o app no meio; ao voltar, tarefa oferece retomar
   do último passo verificado.
 - **Implementação:** estado de tarefa persistido por passo.
 
-### 18. Isolamento de tarefas (39)
+### 18. Isolamento de tarefas (39) **[implementado: ExecutionContext imutável, audit/budget por execução]**
 Cada execução com contexto e limites próprios.
 - **Aceitação:** variáveis/permissões de uma tarefa não vazam para outra.
 - **Implementação:** contexto imutável por execução no orquestrador.
@@ -152,7 +152,7 @@ Registrar solicitado/autorizado/executado/verificado, sem dado sensível.
 - **Aceitação:** trilha auditável por tarefa; teste garante ausência de segredo.
 - **Implementação:** log estruturado local com redação (item 3).
 
-### 20. Testes de regressão por correção
+### 20. Testes de regressão por correção **[implementado: checklist no template de PR]**
 Cada correção com teste que reproduz a falha original.
 - **Aceitação:** PR de correção sem teste de regressão é recusado na revisão.
 - **Implementação:** checklist no template de PR.
@@ -163,7 +163,7 @@ Horas de execução, quedas de conexão, reinicializações.
   memória/handles.
 - **Implementação:** testes com fakes de tempo/rede.
 
-### 22. Atualizações seguras
+### 22. Atualizações seguras **[implementado: SHA-256 verificado, recusa em divergência, rollback em docs/SAFE_UPDATES.md]**
 Integridade, compatibilidade e rollback.
 - **Aceitação:** APK com hash divergente é recusado; rollback documentado.
 - **Implementação:** verificar SHA-256 da release. **[parcial: #56]**

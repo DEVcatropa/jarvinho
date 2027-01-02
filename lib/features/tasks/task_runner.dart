@@ -1,6 +1,10 @@
 import 'dart:async';
 
+import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
+import '../../core/security/idempotency.dart';
+import '../../core/security/permission_audit.dart';
+import 'task_recovery.dart';
 
 export '../../core/cancellation.dart'
     show CancellationToken, CancelledException;
@@ -438,8 +442,11 @@ class SupervisedTaskRunner {
     this.maxFixRounds = 2,
     this.commandTimeout = const Duration(minutes: 5),
     this.maxDuration = const Duration(minutes: 15),
-    this.permissions = const {Operation.read},
-  });
+    Set<Operation> permissions = const {Operation.read},
+    this.idempotency,
+    this.checkpoints,
+    this.permissionAudit,
+  }) : permissions = Set.unmodifiable(permissions);
   final LlmProvider provider;
   final SandboxExecutor executor;
 
@@ -460,10 +467,26 @@ class SupervisedTaskRunner {
   /// ceiling AND authorizes them per task in [run]. Delete/network are
   /// never granted by default and no step here performs them.
   final Set<Operation> permissions;
-  final _writeLock = AsyncMutex();
-  final _audit = <AuditEvent>[];
 
-  void _log(String event, TaskStep step, String detail) => _audit.add(
+  /// Replay protection for sensitive steps (backlog #8). When wired, a
+  /// patch/command claim is persisted before execution and the same claim
+  /// can never execute twice. Null keeps the old behaviour for callers
+  /// that have no local storage (tests, proposals only).
+  final IdempotencyRegistry? idempotency;
+
+  /// Step-state persistence for recovery (backlog #17).
+  final TaskCheckpointStore? checkpoints;
+
+  /// Tool x operation x last-use audit + revocation (backlog #10).
+  final PermissionAuditRegistry? permissionAudit;
+  final _writeLock = AsyncMutex();
+
+  void _log(
+    List<AuditEvent> audit,
+    String event,
+    TaskStep step,
+    String detail,
+  ) => audit.add(
     AuditEvent(
       event,
       capText(redactSecrets(step.title), 120),
@@ -533,6 +556,17 @@ class SupervisedTaskRunner {
     return steps.take(8).toList();
   }
 
+  /// Runs [task]. Isolation (#18): each call gets its own audit log and
+  /// effective permission set — concurrent runs on the same runner never
+  /// share or clear each other's state. [context] further restricts
+  /// permissions (intersection only).
+  ///
+  /// Recovery (#17): with [checkpoints] wired, step state is persisted
+  /// after planning and after every step. Passing [resumeTaskId] resumes
+  /// that checkpoint: verified steps are skipped (never re-executed),
+  /// the rest run as a new attempt epoch, and permissions must be
+  /// re-authorized here — they are never restored from storage. A missing
+  /// or tampered checkpoint refuses the resume and executes nothing.
   Future<TaskReport> run(
     String task, {
     required String language,
@@ -542,89 +576,201 @@ class SupervisedTaskRunner {
     /// named here AND allowed by the [permissions] ceiling; the
     /// default authorizes reading only.
     Set<Operation> authorized = const {Operation.read},
+    ExecutionContext? context,
+    String? resumeTaskId,
   }) async {
-    final effective = permissions.intersection(authorized);
-    _audit.clear();
+    final audit = <AuditEvent>[];
+    var effective = permissions.intersection(authorized);
+    if (context != null) {
+      effective = effective.intersection(context.permissions);
+    }
+    final taskId = resumeTaskId ?? context?.id ?? ExecutionContext.fresh().id;
     final deadline = DateTime.now().add(maxDuration);
     List<TaskStep> steps;
-    try {
-      steps = await plan(task, language: language, token: token);
-    } on CancelledException {
-      const step = TaskStep('plan', StepKind.read);
-      _log('denied', step, 'cancelled during planning');
-      return TaskReport(
-        [
-          StepResult.of(
-            step,
-            VerificationState.notExecuted,
-            'cancelled during planning; nothing executed',
+    var priorStates = <int, CheckpointStep>{};
+    if (resumeTaskId != null) {
+      final checkpoint = checkpoints?.load(resumeTaskId);
+      if (checkpoint == null) {
+        const step = TaskStep('resume', StepKind.read);
+        _log(audit, 'denied', step, 'checkpoint missing or tampered');
+        return TaskReport(
+          [
+            StepResult.of(
+              step,
+              VerificationState.rejected,
+              'resume refused: checkpoint missing or failed integrity '
+              'check; nothing executed',
+            ),
+          ],
+          'conclusion: rejected; resume refused',
+          auditLog: audit,
+        );
+      }
+      steps = [
+        for (final cs in checkpoint.steps)
+          TaskStep(
+            cs.title,
+            StepKind.values.asNameMap()[cs.kind] ?? StepKind.sensitive,
+            command: cs.command,
+            path: cs.path,
           ),
-        ],
-        'conclusion: notExecuted; cancelled',
-        auditLog: List.of(_audit),
+      ];
+      priorStates = {for (final cs in checkpoint.steps) cs.index: cs};
+      _log(
+        audit,
+        'requested',
+        const TaskStep('resume', StepKind.read),
+        'resuming ${checkpoint.verifiedCount}/${steps.length} verified steps',
       );
-    } catch (e) {
-      // Provider failure: nothing executed, nothing to repeat.
-      const step = TaskStep('plan', StepKind.read);
-      _log('denied', step, 'provider failure during planning');
-      return TaskReport(
-        [
-          StepResult.of(
-            step,
-            VerificationState.inconclusive,
-            'planning failed: ${redactSecrets('$e')}',
-          ),
-        ],
-        'conclusion: inconclusive; planning failed',
-        auditLog: List.of(_audit),
-      );
+    } else {
+      try {
+        steps = await plan(task, language: language, token: token);
+      } on CancelledException {
+        const step = TaskStep('plan', StepKind.read);
+        _log(audit, 'denied', step, 'cancelled during planning');
+        return TaskReport(
+          [
+            StepResult.of(
+              step,
+              VerificationState.notExecuted,
+              'cancelled during planning; nothing executed',
+            ),
+          ],
+          'conclusion: notExecuted; cancelled',
+          auditLog: audit,
+        );
+      } catch (e) {
+        // Provider failure: nothing executed, nothing to repeat.
+        const step = TaskStep('plan', StepKind.read);
+        _log(audit, 'denied', step, 'provider failure during planning');
+        return TaskReport(
+          [
+            StepResult.of(
+              step,
+              VerificationState.inconclusive,
+              'planning failed: ${redactSecrets('$e')}',
+            ),
+          ],
+          'conclusion: inconclusive; planning failed',
+          auditLog: audit,
+        );
+      }
     }
-    final results = <StepResult>[];
-    for (final step in steps) {
-      _log('requested', step, step.kind.name);
+
+    Future<void> persist(List<StepResult?> results, {bool done = false}) async {
+      final store = checkpoints;
+      if (store == null) return;
+      final ok = await store.save(
+        TaskCheckpoint(
+          taskId: taskId,
+          task: task,
+          updatedAt: DateTime.now(),
+          completed: done,
+          steps: [
+            for (var i = 0; i < steps.length; i++)
+              CheckpointStep(
+                index: i,
+                title: steps[i].title,
+                kind: steps[i].kind.name,
+                path: steps[i].path,
+                command: steps[i].command,
+                state:
+                    results[i]?.state.name ??
+                    priorStates[i]?.state ??
+                    VerificationState.notExecuted.name,
+                evidence: results[i]?.evidence ?? priorStates[i]?.evidence,
+                attempts:
+                    (priorStates[i]?.attempts ?? 0) +
+                    (results[i] == null ? 0 : 1),
+              ),
+          ],
+        ),
+      );
+      if (!ok) {
+        _log(
+          audit,
+          'denied',
+          const TaskStep('checkpoint', StepKind.read),
+          'checkpoint could not be persisted; recovery not guaranteed',
+        );
+      }
+    }
+
+    final results = List<StepResult?>.filled(steps.length, null);
+    await persist(results);
+    for (var i = 0; i < steps.length; i++) {
+      final step = steps[i];
+      final prior = priorStates[i];
+      if (prior != null && prior.verified) {
+        // Recovery: a step verified in a previous run is never repeated.
+        _log(audit, 'verified', step, 'skipped on resume (already verified)');
+        results[i] = StepResult.of(
+          step,
+          VerificationState.approved,
+          'skipped on resume: verified in a previous run, not re-executed',
+          phase: ExecutionPhase.execution,
+          evidence: prior.evidence,
+        );
+        continue;
+      }
+      _log(audit, 'requested', step, step.kind.name);
       final needed = switch (step.kind) {
         StepKind.read => Operation.read,
         StepKind.proposeChange => Operation.write,
         StepKind.runTest => Operation.execute,
         StepKind.sensitive => Operation.delete,
       };
+      final auditTool = 'task_runner.${step.kind.name}';
+      if (permissionAudit?.isRevoked(auditTool, needed) ?? false) {
+        await permissionAudit?.recordDenied(auditTool, needed);
+        _log(audit, 'denied', step, 'operation revoked in permission audit');
+        results[i] = StepResult.of(
+          step,
+          VerificationState.notExecuted,
+          'operation ${needed.name} revoked for $auditTool; step not executed',
+        );
+        await persist(results);
+        continue;
+      }
       if (!effective.contains(needed)) {
+        await permissionAudit?.recordDenied(auditTool, needed);
         _log(
+          audit,
           'denied',
           step,
           'operation ${needed.name} not authorized for this task',
         );
-        results.add(
-          StepResult.of(
-            step,
-            VerificationState.notExecuted,
-            'operation ${needed.name} not authorized for this task; step not executed',
-          ),
+        results[i] = StepResult.of(
+          step,
+          VerificationState.notExecuted,
+          'operation ${needed.name} not authorized for this task; step not executed',
         );
+        await persist(results);
         continue;
       }
       if (DateTime.now().isAfter(deadline)) {
-        _log('denied', step, 'total time budget exhausted');
-        results.add(
-          StepResult.of(
-            step,
-            VerificationState.timeout,
-            'total time budget exhausted before execution',
-          ),
+        _log(audit, 'denied', step, 'total time budget exhausted');
+        results[i] = StepResult.of(
+          step,
+          VerificationState.timeout,
+          'total time budget exhausted before execution',
         );
+        await persist(results);
         continue;
       }
       if (token?.isCancelled ?? false) {
-        results.add(
-          StepResult.of(
-            step,
-            VerificationState.notExecuted,
-            'cancelled before execution',
-          ),
+        results[i] = StepResult.of(
+          step,
+          VerificationState.notExecuted,
+          'cancelled before execution',
         );
+        await persist(results);
         continue;
       }
-      results.add(switch (step.kind) {
+      await permissionAudit?.recordUse(auditTool, needed);
+      // Attempt epoch distinguishes intentional resume from replay.
+      final epoch = (prior?.attempts ?? 0) + 1;
+      results[i] = switch (step.kind) {
         StepKind.read => await _read(step),
         StepKind.proposeChange => await _change(
           task,
@@ -632,6 +778,8 @@ class SupervisedTaskRunner {
           language,
           token,
           effective,
+          audit,
+          idempotencyKey: '$taskId:step$i:epoch$epoch',
         ),
         StepKind.sensitive => await _sensitive(step),
         StepKind.runTest => await _runTestWithFixes(
@@ -640,26 +788,35 @@ class SupervisedTaskRunner {
           language,
           token,
           effective,
+          audit,
+          idempotencyKey: '$taskId:step$i:epoch$epoch',
         ),
-      });
+      };
+      await persist(results);
     }
+    final finalResults = [for (final r in results) r!];
     // Deterministic, evidence-based summary: an LLM narrative must never
     // upgrade a state it did not verify.
     final counts = <VerificationState, int>{};
-    for (final r in results) {
+    for (final r in finalResults) {
       counts[r.state] = (counts[r.state] ?? 0) + 1;
     }
     final summary =
-        'conclusion: ${TaskReport(results, '').conclusion.name}; '
+        'conclusion: ${TaskReport(finalResults, '').conclusion.name}; '
         '${counts.entries.map((e) => '${e.key.name}=${e.value}').join(', ')}';
-    for (final r in results) {
+    for (final r in finalResults) {
       _log(
+        audit,
         r.state == VerificationState.approved ? 'verified' : 'executed',
         r.step,
         '${r.state.name} ${r.evidence ?? ''}',
       );
     }
-    return TaskReport(results, summary, auditLog: List.of(_audit));
+    await persist(
+      results,
+      done: finalResults.every((r) => r.state == VerificationState.approved),
+    );
+    return TaskReport(finalResults, summary, auditLog: audit);
   }
 
   /// Provider call that never throws: failure is inconclusive, and the
@@ -712,7 +869,9 @@ class SupervisedTaskRunner {
     String language,
     CancellationToken? token,
     Set<Operation> effective,
-  ) async {
+    List<AuditEvent> audit, {
+    required String idempotencyKey,
+  }) async {
     final ws = workspace, path = step.path;
     if (ws == null || path == null) {
       return StepResult.of(
@@ -757,6 +916,8 @@ class SupervisedTaskRunner {
       FilePatch(path, before, proposal.content),
       effective,
       token,
+      audit,
+      idempotencyKey: idempotencyKey,
     );
   }
 
@@ -767,12 +928,14 @@ class SupervisedTaskRunner {
     FilePatch patch,
     Set<Operation> effective,
     CancellationToken? token,
-  ) async {
+    List<AuditEvent> audit, {
+    required String idempotencyKey,
+  }) async {
     // Defense in depth: applying a patch is a write, whoever asked.
     // The fix-round path reaches here from a TEST step, so the step's
     // own operation check is not enough.
     if (!effective.contains(Operation.write)) {
-      _log('denied', step, 'patch write not authorized for this task');
+      _log(audit, 'denied', step, 'patch write not authorized for this task');
       return StepResult.of(
         step,
         VerificationState.notExecuted,
@@ -837,7 +1000,45 @@ class SupervisedTaskRunner {
         phase: ExecutionPhase.proposal,
       );
     }
-    _log('authorized', step, 'patch diff approved for ${patch.path}');
+    // Recovery: if a previous run already applied this exact patch (crash
+    // after write, before checkpoint), verify and report approved without
+    // writing again.
+    final currentBeforeClaim = await ws.readFile(patch.path) ?? '';
+    if (currentBeforeClaim == approvedAfter &&
+        approvedBefore != approvedAfter) {
+      return StepResult.of(
+        step,
+        VerificationState.approved,
+        'patch already applied and verified: ${patch.path}; not re-executed',
+        phase: ExecutionPhase.execution,
+        evidence:
+            '${patch.path} hash=${contentHash(patch.after)} '
+            'chars=${patch.after.length}',
+      );
+    }
+    // Replay protection (#8): claim persisted before the write. The same
+    // task/step/epoch applying the same patch twice is refused; a claim
+    // that cannot be persisted fails closed.
+    final registry = idempotency;
+    if (registry != null) {
+      final claim = await registry.claim(
+        scope: 'task_runner.patch',
+        key: idempotencyKey,
+        operation: Operation.write,
+        fingerprint: patch.integrity,
+      );
+      if (claim != IdempotencyClaim.claimed) {
+        _log(audit, 'denied', step, 'replay refused (${claim.name})');
+        return StepResult.of(
+          step,
+          VerificationState.rejected,
+          'replay refused: this patch operation was already claimed '
+          '(${claim.name}); file unchanged',
+          phase: ExecutionPhase.proposal,
+        );
+      }
+    }
+    _log(audit, 'authorized', step, 'patch diff approved for ${patch.path}');
     // Re-validate inside the write lock: if the file changed since the
     // proposal (another task, the user, a swapped file), refuse instead
     // of overwriting someone else's work.
@@ -872,6 +1073,10 @@ class SupervisedTaskRunner {
             'got ${verified == null ? 'null' : 'hash=${contentHash(verified)}'}',
       );
     }
+    await idempotency?.complete(
+      scope: 'task_runner.patch',
+      key: idempotencyKey,
+    );
     return StepResult.of(
       step,
       VerificationState.approved,
@@ -907,7 +1112,9 @@ class SupervisedTaskRunner {
     String language,
     CancellationToken? token,
     Set<Operation> effective,
-  ) async {
+    List<AuditEvent> audit, {
+    required String idempotencyKey,
+  }) async {
     final command = step.command ?? '';
     if (!isAllowedCommand(command)) {
       return StepResult.of(
@@ -917,11 +1124,46 @@ class SupervisedTaskRunner {
         evidence: 'allowlist parser rejected command',
       );
     }
-    var result = await executor.run(
-      command,
-      token: token,
-      timeout: commandTimeout,
-    );
+    // Replay protection (#8) for command execution: one claim per
+    // task/step/epoch/round. Fix-round retests are new rounds; an
+    // accidental repeat of the same round is refused before running.
+    Future<ExecResult?> runClaimed(int round) async {
+      final registry = idempotency;
+      if (registry != null) {
+        final claim = await registry.claim(
+          scope: 'task_runner.command',
+          key: '$idempotencyKey:round$round',
+          operation: Operation.execute,
+          fingerprint: command,
+        );
+        if (claim != IdempotencyClaim.claimed) {
+          _log(audit, 'denied', step, 'command replay refused (${claim.name})');
+          return null;
+        }
+      }
+      final execResult = await executor.run(
+        command,
+        token: token,
+        timeout: commandTimeout,
+      );
+      await idempotency?.complete(
+        scope: 'task_runner.command',
+        key: '$idempotencyKey:round$round',
+      );
+      return execResult;
+    }
+
+    final firstResult = await runClaimed(0);
+    if (firstResult == null) {
+      return StepResult.of(
+        step,
+        VerificationState.rejected,
+        'replay refused: this command operation was already claimed; '
+        'command not run again',
+        evidence: 'idempotency claim refused for $command',
+      );
+    }
+    var result = firstResult;
     var rounds = 0;
     while (result.state == VerificationState.rejected &&
         rounds < maxFixRounds) {
@@ -1006,6 +1248,8 @@ class SupervisedTaskRunner {
         FilePatch(fix.path, before, fix.content),
         effective,
         token,
+        audit,
+        idempotencyKey: '$idempotencyKey:fix$rounds',
       );
       if (applied.state != VerificationState.approved) {
         // Never retest an unapplied fix and call the result meaningful.
@@ -1017,11 +1261,16 @@ class SupervisedTaskRunner {
           evidence: applied.evidence,
         );
       }
-      result = await executor.run(
-        command,
-        token: token,
-        timeout: commandTimeout,
-      );
+      final retest = await runClaimed(rounds);
+      if (retest == null) {
+        return StepResult.of(
+          step,
+          VerificationState.rejected,
+          'replay refused: retest already claimed; command not run again',
+          evidence: 'idempotency claim refused for $command',
+        );
+      }
+      result = retest;
     }
     return StepResult.of(
       step,

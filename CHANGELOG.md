@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
+
+- Replay protection: persisted, hashed idempotency-key registry; the same
+  sensitive operation (patch, command, MCP write/delete/execute tool call)
+  claimed twice is refused, including after restart; corrupt/full storage
+  fails closed.
+- Threat model: `docs/THREAT_MODEL.md` per capability, with a PR-template
+  checklist that must be reviewed before widening any surface.
+- Permission audit: persisted tool x operation x last-use registry with
+  one-tap revoke/restore in the MCP screen, enforced by the tool loop and
+  the task runner.
+- Recovery plan: task step state persisted per step with an integrity
+  hash; interrupted tasks offer resume from the last verified step,
+  verified steps are never re-executed, and permissions must be
+  re-authorized (never restored from storage).
+- Task isolation: immutable per-execution context (copied, unmodifiable,
+  restrict-only), per-run audit logs and orchestrator call budgets, so
+  concurrent tasks cannot leak permissions, variables or limits.
+- Regression-test checklist in the PR template (adversarial test required
+  for security fixes; no test removal/weakening).
+- Safe updates: release APK SHA-256 verified against the published
+  `.sha256` asset before bytes are handed back; mismatch, missing/malformed
+  checksum, disallowed host or oversize refuses the update; rollback
+  documented in `docs/SAFE_UPDATES.md`.
+
 ## 0.6.0 — 2027-01-02
 
 Security release: Jarvinho Sentinel and verified real execution.
