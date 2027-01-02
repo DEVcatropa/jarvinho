@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="docs/brand/mascote-jarvinho.svg" width="160" alt="Mascote do Jarvinho: um robô simpático e sarcástico piscando">
+  <img src="docs/brand/jarvinho-wordmark.svg" width="520" alt="Jarvinho: logo do robô piscando com o nome jarvinho estilizado">
 </p>
-
-<h1 align="center">Jarvinho</h1>
 
 <p align="center">
   <b>Um assistente de voz open source para quem programa — e para quem está começando.</b><br>
