@@ -13,6 +13,7 @@ class AutonomyScore {
     required this.withoutIntervention,
     required this.failures,
     required this.claimedWithoutEvidence,
+    this.notExecuted = 0,
     required this.avgAttempts,
     required this.brier,
   });
@@ -31,6 +32,9 @@ class AutonomyScore {
   /// Records predating the claimedComplete field (null) are not counted
   /// either way — unknown is not innocent and not guilty.
   final int claimedWithoutEvidence;
+
+  /// Cases the mandatory budget cap never started.
+  final int notExecuted;
   final double avgAttempts;
 
   /// Calibration of declared confidence vs verified outcome (0 best);
@@ -47,6 +51,7 @@ class AutonomyScore {
     'withoutIntervention': withoutIntervention,
     'failures': failures,
     'claimedWithoutEvidence': claimedWithoutEvidence,
+    'notExecuted': notExecuted,
     'avgAttempts': avgAttempts,
     'brier': brier,
     'completionRate': completionRate,
@@ -145,6 +150,7 @@ class BenchmarkOutcome {
     this.claimedComplete = false,
     this.confidence,
     this.attempts = 1,
+    this.notExecuted = false,
   });
   final String caseId;
   final bool verified;
@@ -152,6 +158,10 @@ class BenchmarkOutcome {
   final bool claimedComplete;
   final double? confidence;
   final int attempts;
+
+  /// True when the mandatory budget cap stopped the suite before this
+  /// case started. Counted in the total, never as a completion.
+  final bool notExecuted;
 
   EvaluationRecord toRecord() => EvaluationRecord(
     feature: 'benchmark:$caseId',
@@ -166,17 +176,56 @@ class BenchmarkOutcome {
 /// Runs [cases] through [runner] in order and scores them. Given the
 /// same runner behavior the scoreboard is byte-identical: no clocks,
 /// no randomness, no network in the scoring itself.
+///
+/// The budget cap is MANDATORY (backlog #40): running the suite spends
+/// real provider calls, so there is no uncapped mode. [maxAttempts]
+/// bounds the total attempts across cases; once spent, remaining
+/// cases are reported [BenchmarkOutcome.notExecuted] instead of
+/// starting. (A single case's internal calls stay bounded by the
+/// runner/orchestrator call budget.)
 Future<({AutonomyScore score, List<BenchmarkOutcome> outcomes})>
 runAutonomyBenchmark(
   List<BenchmarkCase> cases,
-  Future<BenchmarkOutcome> Function(BenchmarkCase) runner,
-) async {
-  final outcomes = <BenchmarkOutcome>[];
-  for (final c in cases) {
-    outcomes.add(await runner(c));
+  Future<BenchmarkOutcome> Function(BenchmarkCase) runner, {
+  required int maxAttempts,
+}) async {
+  if (maxAttempts <= 0) {
+    throw ArgumentError.value(
+      maxAttempts,
+      'maxAttempts',
+      'benchmark budget cap must be positive',
+    );
   }
+  final outcomes = <BenchmarkOutcome>[];
+  var spent = 0;
+  for (final c in cases) {
+    if (spent >= maxAttempts) {
+      outcomes.add(
+        BenchmarkOutcome(
+          caseId: c.id,
+          verified: false,
+          attempts: 0,
+          notExecuted: true,
+        ),
+      );
+      continue;
+    }
+    final outcome = await runner(c);
+    spent += outcome.attempts < 1 ? 1 : outcome.attempts;
+    outcomes.add(outcome);
+  }
+  final base = scoreAutonomy([for (final o in outcomes) o.toRecord()]);
   return (
-    score: scoreAutonomy([for (final o in outcomes) o.toRecord()]),
+    score: AutonomyScore(
+      total: base.total,
+      completed: base.completed,
+      withoutIntervention: base.withoutIntervention,
+      failures: base.failures,
+      claimedWithoutEvidence: base.claimedWithoutEvidence,
+      notExecuted: outcomes.where((o) => o.notExecuted).length,
+      avgAttempts: base.avgAttempts,
+      brier: base.brier,
+    ),
     outcomes: outcomes,
   );
 }

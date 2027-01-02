@@ -50,6 +50,25 @@ overlapping #86/#87 branches):
   workspace folder, behind explicit taps; nothing is committed,
   upgraded or edited from it.
 
+Rescue of the still-missing parts of #81 (the rest was superseded by
+#80/#88; its invented price table and hardcoded US$1 cap were NOT
+rescued):
+
+- DeepSeek skill profile (#42): the suggested-default provider no
+  longer scores the 0.5 unknown default in routing.
+- Pre-call cost projection + authorization (#41): a call whose
+  projected tokens/cost would cross the user's configured budget is
+  checked BEFORE it starts and needs explicit approval per call;
+  unknown pricing stays unknown and fails closed against a cost cap.
+- Autonomy benchmark (#40): the budget cap is now mandatory
+  (`maxAttempts` required); cases past the cap report `notExecuted`.
+- Honest phases (#43) unified: one `TaskUiPhase` machine (now with
+  correcting / completed-unverified) and one shared phase banner for
+  the task and robot-team screens; waiting for authorization no
+  longer shows a progress spinner.
+- Context summary (#39): persisted pinned lines are re-redacted on
+  merge, so a secret in storage cannot re-enter the summary.
+
 Backlog batch C (#31, #39, #41, #42, #43):
 
 - Dependency analysis (#31), reusing Sentinel instead of duplicating it:

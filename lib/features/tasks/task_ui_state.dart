@@ -23,7 +23,9 @@ enum TaskUiPhase {
   awaitingAuthorization,
   executing,
   verifying,
+  correcting,
   completed,
+  completedUnverified,
   failed,
   cancelled,
   inconclusive,
@@ -33,6 +35,7 @@ enum TaskUiPhase {
 extension TaskUiPhaseLabel on TaskUiPhase {
   bool get isTerminal => switch (this) {
     TaskUiPhase.completed ||
+    TaskUiPhase.completedUnverified ||
     TaskUiPhase.failed ||
     TaskUiPhase.cancelled ||
     TaskUiPhase.inconclusive ||
@@ -40,13 +43,18 @@ extension TaskUiPhaseLabel on TaskUiPhase {
     _ => false,
   };
 
+  /// Work is actually happening. Awaiting authorization is waiting,
+  /// not progress: no spinner may claim otherwise.
   bool get isActive => switch (this) {
     TaskUiPhase.planning ||
-    TaskUiPhase.awaitingAuthorization ||
     TaskUiPhase.executing ||
-    TaskUiPhase.verifying => true,
+    TaskUiPhase.verifying ||
+    TaskUiPhase.correcting => true,
     _ => false,
   };
+
+  /// Only a verified completion may be presented as success.
+  bool get isSuccess => this == TaskUiPhase.completed;
 
   String label({bool pt = false}) => switch (this) {
     TaskUiPhase.idle =>
@@ -57,8 +65,13 @@ extension TaskUiPhaseLabel on TaskUiPhase {
     TaskUiPhase.executing => pt ? 'Executando…' : 'Executing…',
     TaskUiPhase.verifying =>
       pt ? 'Verificando evidências…' : 'Verifying evidence…',
+    TaskUiPhase.correcting => pt ? 'Corrigindo…' : 'Correcting…',
     TaskUiPhase.completed =>
       pt ? 'Concluído (verificado)' : 'Completed (verified)',
+    TaskUiPhase.completedUnverified =>
+      pt
+          ? 'Terminou SEM verificação (não comprovado)'
+          : 'Finished WITHOUT verification (not proven)',
     TaskUiPhase.failed => pt ? 'Falhou' : 'Failed',
     TaskUiPhase.cancelled => pt ? 'Cancelado' : 'Cancelled',
     TaskUiPhase.inconclusive =>
@@ -84,6 +97,7 @@ const _allowed = <TaskUiPhase, Set<TaskUiPhase>>{
     TaskUiPhase.executing,
     TaskUiPhase.planning,
     TaskUiPhase.verifying,
+    TaskUiPhase.correcting,
     TaskUiPhase.cancelled,
     TaskUiPhase.notExecuted,
     TaskUiPhase.failed,
@@ -92,6 +106,8 @@ const _allowed = <TaskUiPhase, Set<TaskUiPhase>>{
   TaskUiPhase.executing: {
     TaskUiPhase.awaitingAuthorization,
     TaskUiPhase.verifying,
+    TaskUiPhase.correcting,
+    TaskUiPhase.completedUnverified,
     TaskUiPhase.planning,
     TaskUiPhase.failed,
     TaskUiPhase.cancelled,
@@ -99,9 +115,22 @@ const _allowed = <TaskUiPhase, Set<TaskUiPhase>>{
     TaskUiPhase.notExecuted,
   },
   TaskUiPhase.verifying: {
+    TaskUiPhase.planning,
     TaskUiPhase.executing,
+    TaskUiPhase.correcting,
     TaskUiPhase.awaitingAuthorization,
     TaskUiPhase.completed,
+    TaskUiPhase.completedUnverified,
+    TaskUiPhase.failed,
+    TaskUiPhase.cancelled,
+    TaskUiPhase.inconclusive,
+    TaskUiPhase.notExecuted,
+  },
+  TaskUiPhase.correcting: {
+    TaskUiPhase.executing,
+    TaskUiPhase.verifying,
+    TaskUiPhase.awaitingAuthorization,
+    TaskUiPhase.completedUnverified,
     TaskUiPhase.failed,
     TaskUiPhase.cancelled,
     TaskUiPhase.inconclusive,
@@ -109,6 +138,7 @@ const _allowed = <TaskUiPhase, Set<TaskUiPhase>>{
   },
   // Terminal: no outgoing transitions; reset() starts a new run.
   TaskUiPhase.completed: {},
+  TaskUiPhase.completedUnverified: {},
   TaskUiPhase.failed: {},
   TaskUiPhase.cancelled: {},
   TaskUiPhase.inconclusive: {},
