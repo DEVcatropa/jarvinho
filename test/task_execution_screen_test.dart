@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('write/execute unchecked by default, cancel disabled', (
+  testWidgets('write/execute unchecked, auto-rollback on, cancel disabled', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'locale': 'en'});
@@ -27,8 +27,13 @@ void main() {
     final boxes = tester
         .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
         .toList();
-    expect(boxes, hasLength(2));
-    expect(boxes.every((b) => b.value == false), isTrue);
+    expect(boxes, hasLength(3));
+    // Write and execute start unchecked; auto-rollback (item 30)
+    // starts on because it only restores the approved patch's
+    // snapshot and never overwrites later user changes.
+    expect(boxes[0].value, isFalse);
+    expect(boxes[1].value, isFalse);
+    expect(boxes[2].value, isTrue);
     expect(find.text('Allow running allowlisted commands'), findsOneWidget);
     final cancel = tester.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'Cancel'),

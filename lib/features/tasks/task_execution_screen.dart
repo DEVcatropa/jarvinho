@@ -23,6 +23,7 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
   final _root = TextEditingController();
   bool _allowWrite = false;
   bool _allowExecute = false;
+  bool _autoRollback = true;
   bool _busy = false;
   CancellationToken? _token;
   TaskReport? _report;
@@ -100,6 +101,7 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
         idempotency: widget.app.idempotency,
         checkpoints: widget.app.checkpoints,
         permissionAudit: widget.app.permissionAudit,
+        autoRollback: _autoRollback,
         confirm: (step) => _confirmDialog('Sensitive step', step.title),
         confirmPatch: (patch) => _confirmDialog(
           'Approve patch: ${patch.path}',
@@ -221,6 +223,20 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
               _s(
                 'Allow running allowlisted commands',
                 'Permitir comandos da allowlist',
+              ),
+            ),
+          ),
+          CheckboxListTile(
+            value: _autoRollback,
+            onChanged: _busy
+                ? null
+                : (v) => setState(() => _autoRollback = v ?? true),
+            title: Text(
+              _s(
+                'Auto-rollback a fix patch if the retest still fails '
+                    '(your later changes are never overwritten)',
+                'Reverter patch de correção se o reteste ainda falhar '
+                    '(suas alterações posteriores nunca são sobrescritas)',
               ),
             ),
           ),

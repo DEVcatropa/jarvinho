@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import '../devtools/patch_rollback.dart' show DeletableWorkspace;
 import 'task_runner.dart';
 
 /// Environment keys a sandbox command may inherit. Everything else —
@@ -216,7 +217,7 @@ class ProcessSandboxExecutor implements SandboxExecutor {
 /// before and after opening; a residual read race remains possible on
 /// platforms without openat/O_NOFOLLOW in Dart and is documented in
 /// docs/AUDIT_ROADMAP.md.
-class FileWorkspace implements TaskWorkspace {
+class FileWorkspace implements DeletableWorkspace {
   FileWorkspace(this.root);
   final String root;
 
@@ -297,6 +298,27 @@ class FileWorkspace implements TaskWorkspace {
       return false;
     } finally {
       if (await tmp.exists()) await tmp.delete();
+    }
+  }
+
+  /// Deletes a file inside the root, under the same confinement as
+  /// reads/writes: any symlink component refuses. Exists for patch
+  /// rollback (backlog item 30) removing a file the approved patch
+  /// itself created; it is not a general delete operation.
+  @override
+  Future<bool> deleteFile(String path) async {
+    final target = await _resolve(path);
+    if (target == null) return false;
+    final file = File(target);
+    try {
+      if (!await file.exists()) return false;
+      // Re-check immediately before deleting: a swapped-in symlink
+      // must never be followed outside the root.
+      if (await _resolve(path) == null) return false;
+      await file.delete();
+      return !await file.exists();
+    } catch (_) {
+      return false;
     }
   }
 }

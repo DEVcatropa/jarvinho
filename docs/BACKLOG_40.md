@@ -201,39 +201,39 @@ Selecionar agentes conforme complexidade.
 - **Aceitação:** tarefa simples não aciona equipe inteira (custo/latência).
 - **Implementação:** roteador por complexidade. **[parcial: #38, #64]**
 
-### 29. Git inteligente (29)
+### 29. Git inteligente (29) **[implementado: análise somente leitura de `git status --porcelain`/`git diff` da allowlist, conflitos antes do merge, riscos e sugestão de commit — `lib/features/devtools/git_insight.dart`, docs/DEVTOOLS.md]**
 Analisar diffs, detectar conflitos, sugerir commits.
 - **Aceitação:** diff analisado com resumo e riscos; conflito detectado
   antes de merge.
 - **Implementação:** sobre integração GitHub existente.
 
-### 30. Rollback automático (30)
+### 30. Rollback automático (30) **[implementado: snapshot pré-patch + restauração seletiva verificada, sem tocar mudança posterior do usuário; ligado ao loop de correção do task runner — `lib/features/devtools/patch_rollback.dart`]**
 Reverter alteração quando verificação falhar, respeitando mudanças preexistentes.
 - **Aceitação:** patch que quebra teste é revertido; arquivo com mudança
   prévia do usuário não é tocado.
 - **Implementação:** snapshot pré-patch + restauração seletiva.
 
-### 31. Análise de dependências (31)
+### 31. Análise de dependências (31) **[implementado: relatório dependência × risco × ação reaproveitando o Sentinel, + restrições do pubspec e `pub outdated` parseado (nunca executado) — `lib/features/devtools/dependency_analysis.dart`]**
 Bibliotecas vulneráveis, incompatíveis ou abandonadas.
 - **Aceitação:** relatório lista dependência, risco e ação sugerida.
 - **Implementação:** `pub outdated` + base de advisories.
 
-### 32. Testes direcionados (32)
+### 32. Testes direcionados (32) **[implementado: seleção por arquivos alterados/convenção/grafo de imports; suíte completa sempre como gate de entrega — `lib/features/devtools/targeted_tests.dart`]**
 Só testes relevantes no desenvolvimento; suíte completa antes da entrega.
 - **Aceitação:** seleção por arquivos alterados; gate final roda tudo.
 - **Implementação:** mapeamento arquivo→teste.
 
-### 33. Correção de bugs (33)
+### 33. Correção de bugs (33) **[implementado: reproduzir → causa provável → patch estruturado aprovado → validar (regressão + direcionados) → rollback em falha — `lib/features/devtools/bug_fix.dart`]**
 Causa provável, patch proposto, validação.
 - **Aceitação:** fluxo completo com diff aprovado e teste de regressão.
 - **Implementação:** Developer agent + item 5.
 
-### 34. Análise arquitetural (34)
+### 34. Análise arquitetural (34) **[implementado: métricas, duplicação, acoplamento, ciclos e layering locais, candidatos a refatoração com evidência — `lib/features/devtools/architecture_analysis.dart`]**
 Duplicação, acoplamento, componentes complexos demais.
 - **Aceitação:** relatório com métricas e candidatos a refatoração.
 - **Implementação:** análise estática local.
 
-### 35. Documentação automática (35)
+### 35. Documentação automática (35) **[implementado: API pública nova/alterada sem doc sinalizada + rascunho gerado; checagem de diff pronta para o CI em modo aviso (snippet em docs/DEVTOOLS.md; integração sem permissão de workflows para ligar) — `lib/features/devtools/auto_documentation.dart`, `tool/check_public_api_docs.dart`]**
 Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.
