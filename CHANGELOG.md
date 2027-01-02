@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+Backlog P2 dev tools (#29–#35, docs/DEVTOOLS.md):
+
+- Smart Git: read-only analysis of allowlisted `git status --porcelain`
+  / `git diff` output — summary, risks, conflicts detected before
+  merge, secret-like additions redacted, commit-message suggestion
+  (nothing stages or commits).
+- Automatic rollback: pre-patch snapshot with selective, verified
+  restore when verification fails; files changed after the patch are
+  never overwritten. Wired into the supervised task runner's fix loop
+  (on by default in the task screen).
+- Dependency analysis: dependency x risk x suggested action reusing
+  Sentinel (inventory, ranking, heuristics, proven fixes), plus
+  pubspec constraints and parsed `pub outdated` data — outdated vs
+  incompatible, fixed-version reachability. Proposals only.
+- Targeted tests: selection by changed files, naming convention and
+  import graph; full suite always gates delivery, targeted pass is
+  never reported as delivery-ready.
+- Supervised bug fixing: reproduce first, probable cause from the
+  failure, structured hash-bound patch with exact-diff approval,
+  regression + targeted validation, automatic rollback on failure.
+- Architectural analysis: local metrics, duplication, coupling,
+  import cycles and layering, with ranked refactor candidates.
+- Automatic documentation: undocumented public-API changes flagged
+  with a generated draft for review; CI checks PR diffs in warn mode.
+- New Dev tools screen (home menu) running only allowlisted commands
+  behind explicit taps; no new shell surface.
+
 Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
 
 - Replay protection: persisted, hashed idempotency-key registry; the same

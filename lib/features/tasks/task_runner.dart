@@ -4,6 +4,7 @@ import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security/idempotency.dart';
 import '../../core/security/permission_audit.dart';
+import '../devtools/patch_rollback.dart';
 import 'task_recovery.dart';
 
 export '../../core/cancellation.dart'
@@ -446,6 +447,7 @@ class SupervisedTaskRunner {
     this.idempotency,
     this.checkpoints,
     this.permissionAudit,
+    this.autoRollback = false,
   }) : permissions = Set.unmodifiable(permissions);
   final LlmProvider provider;
   final SandboxExecutor executor;
@@ -479,6 +481,15 @@ class SupervisedTaskRunner {
 
   /// Tool x operation x last-use audit + revocation (backlog #10).
   final PermissionAuditRegistry? permissionAudit;
+
+  /// Automatic rollback (backlog #30): when a fix patch is applied
+  /// and the retest still fails, restore the pre-patch snapshot —
+  /// selectively, only while the file still holds exactly what the
+  /// patch wrote, so pre-existing/later user changes are never
+  /// touched. Off by default for API compatibility; the task screen
+  /// enables it. A CHANGE step has no verification command, so
+  /// rollback triggers on failed verification, not on approval.
+  final bool autoRollback;
   final _writeLock = AsyncMutex();
 
   void _log(
@@ -1165,6 +1176,7 @@ class SupervisedTaskRunner {
     }
     var result = firstResult;
     var rounds = 0;
+    final rollbackNotes = <String>[];
     while (result.state == VerificationState.rejected &&
         rounds < maxFixRounds) {
       rounds++;
@@ -1243,9 +1255,13 @@ class SupervisedTaskRunner {
           );
         }
       }
+      final fixPatch = FilePatch(fix.path, before, fix.content);
+      final snapshot = (autoRollback && ws != null)
+          ? await PatchSnapshot.capture(ws, [fix.path])
+          : null;
       final applied = await _applyPatch(
         step,
-        FilePatch(fix.path, before, fix.content),
+        fixPatch,
         effective,
         token,
         audit,
@@ -1271,11 +1287,26 @@ class SupervisedTaskRunner {
         );
       }
       result = retest;
+      if (snapshot != null &&
+          ws != null &&
+          (result.state == VerificationState.rejected ||
+              result.state == VerificationState.timeout)) {
+        final rollback = await rollbackPatches(
+          workspace: ws,
+          snapshot: snapshot,
+          patches: [fixPatch],
+          reason: 'retest ${result.state.name} after fix round $rounds',
+        );
+        _log(audit, 'executed', step, rollback.summary);
+        rollbackNotes.add(rollback.summary);
+      }
     }
     return StepResult.of(
       step,
       result.state,
-      result.output,
+      rollbackNotes.isEmpty
+          ? result.output
+          : '${result.output}\n${rollbackNotes.join('\n')}',
       phase: ExecutionPhase.execution,
       evidence: 'command=$command exit=${result.exitCode}',
     );
