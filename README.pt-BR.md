@@ -51,17 +51,29 @@ chaves de API ficam só no seu aparelho.
   - "resume o PR 28" / "summarize PR 28" · "verifica os builds" / "check the builds"
   - "apaga o histórico" / "clear the history" · "regenera a resposta" / "regenerate the answer" · "para de falar" / "stop speaking"
 
-### Traga sua própria IA
+### Traga sua própria IA — sim, as IAs já funcionam
 
-- 🔌 **Anthropic (Claude)**, **OpenAI**, **Google Gemini**, qualquer
+O Jarvinho já conversa com IAs de verdade hoje. Escolha uma, cole sua
+chave **uma vez** no assistente guiado ("quero configurar uma IA") e
+comece a conversar — o Jarvinho testa a chave, salva e seleciona o
+provedor e o modelo por você. Sem chave? O **modo demo** e um modelo
+local pelo **[Ollama](https://ollama.com)** funcionam sem chave
+nenhuma. Guia completo em linguagem simples:
+[docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
+
+- 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, qualquer
   servidor **compatível com OpenAI** (OpenRouter, LM Studio, Groq…), um
-  modelo local pelo **[Ollama](https://ollama.com)**, ou o **modo
-  demo**, sem chave nenhuma. O modelo é escolha sua.
+  modelo local pelo **Ollama**, ou o **modo demo**, sem chave nenhuma.
+  O modelo é escolha sua.
 - ⚖️ **Comparar modelos:** pergunte o mesmo a todas as IAs configuradas
   e escolha a resposta que preferir.
 - 🤖 **Equipe de robôs (orquestrador):** um coordenador planeja, um
   especialista executa e um verificador confere, distribuindo o
-  trabalho entre suas IAs e aprendendo qual vai melhor em cada tarefa.
+  trabalho entre suas IAs, rotacionando/alternando entre chaves e
+  provedores, e aprendendo qual vai melhor em cada tarefa.
+- 🔒 Suas chaves ficam só no seu aparelho, em armazenamento seguro. O
+  Jarvinho não tem servidor nem conta; as mensagens vão direto para o
+  provedor que você escolheu (ou para lugar nenhum, com Ollama/demo).
 
 ### Ferramentas para quem programa
 
@@ -153,11 +165,14 @@ chaves de API ficam só no seu aparelho.
 
 ## Primeiros passos
 
-Abra **Configurações**, escolha um provedor de IA e cole sua chave de
-API — ou fique no modo demo para conhecer primeiro. Para o Ollama,
-informe o endereço do seu computador, por exemplo
-`http://192.168.0.10:11434`. (Na versão web, o Ollama precisa permitir
-a origem da página pelo `OLLAMA_ORIGINS`.)
+Fale ou toque **"quero configurar uma IA"**: o assistente guiado
+detecta um modelo local do Ollama, oferece o modo demo na hora, ou
+abre a página de chaves do provedor para você colar sua chave do
+Claude/OpenAI/Gemini uma vez — o Jarvinho testa, salva no seu
+aparelho e seleciona o modelo. Para o Ollama, informe o endereço do
+seu computador, por exemplo `http://192.168.0.10:11434`. (Na versão
+web, o Ollama precisa permitir a origem da página pelo
+`OLLAMA_ORIGINS`.) Detalhes: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
 ### Compilar do código-fonte
 

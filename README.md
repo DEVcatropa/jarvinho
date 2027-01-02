@@ -49,17 +49,28 @@ no server and no account; your API keys stay on your device.
   - "resume o PR 28" / "summarize PR 28" · "verifica os builds" / "check the builds"
   - "apaga o histórico" / "clear the history" · "regenera a resposta" / "regenerate the answer" · "para de falar" / "stop speaking"
 
-### Bring your own AI
+### Bring your own AI — yes, the AIs already work
 
-- 🔌 **Anthropic (Claude)**, **OpenAI**, **Google Gemini**, any
+Jarvinho already talks to real AIs today. Pick one, paste your key
+**once** in the guided setup ("I want to set up an AI"), and start
+talking — Jarvinho tests the key, saves it and selects the provider
+and model for you. No key? **Demo mode** and a local
+**[Ollama](https://ollama.com)** model work with no key at all.
+Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
+
+- 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, any
   **OpenAI-compatible** server (OpenRouter, LM Studio, Groq…), a local
-  model through **[Ollama](https://ollama.com)**, or **demo mode** with
-  no key at all. The model is your choice.
+  model through **Ollama**, or **demo mode** with no key at all. The
+  model is your choice.
 - ⚖️ **Compare models:** ask every configured AI the same question and
   pick the answer you like.
 - 🤖 **Robot team (orchestrator):** a coordinator plans, a specialist
-  executes and a verifier checks, routing between your configured AIs
-  and learning which one does best at each kind of task.
+  executes and a verifier checks, routing between your configured AIs,
+  rotating/failing over between keys and providers, and learning which
+  one does best at each kind of task.
+- 🔒 Your keys stay only on your device, in secure storage. Jarvinho
+  has no server and no account; messages go straight to the provider
+  you chose (or nowhere, with Ollama/demo).
 
 ### Developer tools
 
@@ -144,11 +155,14 @@ no server and no account; your API keys stay on your device.
 
 ## Getting started
 
-Open **Settings**, pick an AI provider, and paste your API key — or
-stay in demo mode to look around first. For Ollama, enter your
-computer's address instead, for example `http://192.168.0.10:11434`.
-(In the web version, Ollama must allow the page's origin through
-`OLLAMA_ORIGINS`.)
+Say or tap **"I want to set up an AI"**: the guided setup detects a
+local Ollama model, offers demo mode instantly, or opens the
+provider's key page so you paste your Claude/OpenAI/Gemini key once —
+Jarvinho tests it, saves it on your device and selects the model.
+For Ollama, enter your computer's address instead, for example
+`http://192.168.0.10:11434`. (In the web version, Ollama must allow
+the page's origin through `OLLAMA_ORIGINS`.) Details:
+[docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
 ### Build from source
 
