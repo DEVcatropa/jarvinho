@@ -20,6 +20,35 @@ const maxManifestChars = 2000000;
 const maxComponents = 5000;
 const maxFieldChars = 200;
 
+/// One reason a scan (manifest parse, threat-intel lookup, report) is
+/// not complete: malformed or truncated input, a cap that cut data
+/// off, entries that had to be dropped, an unchecked ecosystem, an
+/// unreadable catalog. Completeness is explicit state, never inferred
+/// from an empty result: an empty component/vulnerability list with
+/// issues means UNKNOWN, not clean. Every surface that reports a
+/// verdict (summary, dependency report, monitor, SBOM) must carry
+/// these issues through instead of dropping them.
+class ScanIssue {
+  const ScanIssue(this.kind, this.detail);
+  final String kind;
+  final String detail;
+
+  @override
+  String toString() => '$kind: $detail';
+}
+
+/// Shared completeness view for parse/intel results.
+mixin ScanCompleteness {
+  List<ScanIssue> get issues;
+  bool get isComplete => issues.isEmpty;
+
+  /// Human-readable incomplete/unknown banner; empty when complete.
+  String get incompleteBanner => isComplete
+      ? ''
+      : 'INCOMPLETE/UNKNOWN — ${issues.map((i) => i.detail).join('; ')}. '
+            'Absence of findings here does not mean clean.';
+}
+
 String sanitizeField(Object? raw, {int cap = maxFieldChars}) {
   var s = '${raw ?? ''}'.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), ' ').trim();
   s = s.replaceAll(RegExp(r'\s+'), ' ');
@@ -84,10 +113,21 @@ class Component {
   }
 }
 
-class Inventory {
-  const Inventory(this.components, {this.manifest = ''});
+class Inventory with ScanCompleteness {
+  const Inventory(
+    this.components, {
+    this.manifest = '',
+    this.issues = const [],
+  });
   final List<Component> components;
   final String manifest;
+
+  /// Why this inventory may be missing components (malformed/truncated
+  /// manifest, dropped entries, component cap). Empty = complete.
+  /// An incomplete inventory must never be reported as "no
+  /// dependencies" or fed into a clean verdict.
+  @override
+  final List<ScanIssue> issues;
 
   /// CycloneDX 1.5 SBOM.
   Map<String, Object?> toCycloneDx() => {
@@ -100,6 +140,13 @@ class Inventory {
       ],
       if (manifest.isNotEmpty)
         'component': {'type': 'application', 'name': sanitizeField(manifest)},
+      // An SBOM from a partial parse must say so in the document
+      // itself, not just in the UI that generated it.
+      'properties': [
+        {'name': 'jarvinho:complete', 'value': '$isComplete'},
+        for (final issue in issues)
+          {'name': 'jarvinho:scan-issue', 'value': sanitizeField('$issue')},
+      ],
     },
     'components': [
       for (final c in components)
@@ -128,6 +175,11 @@ class Inventory {
       'created': DateTime.now().toUtc().toIso8601String(),
       'creators': ['Tool: Jarvinho-Sentinel-1'],
     },
+    if (!isComplete)
+      'comment': sanitizeField(
+        'INCOMPLETE inventory: ${issues.join('; ')}',
+        cap: 500,
+      ),
     'packages': [
       for (var i = 0; i < components.length; i++)
         {
@@ -147,52 +199,163 @@ class Inventory {
   };
 }
 
-List<Component> _dedupe(Iterable<Component> items) {
+/// Internal parse outcome: components plus every reason the parse may
+/// be missing some. Parsers never throw and never silently drop.
+class _ParseOutcome {
+  _ParseOutcome(this.components, [this.issues = const []]);
+  final List<Component> components;
+  final List<ScanIssue> issues;
+}
+
+ScanIssue _dropped(int count, String what) => ScanIssue(
+  'dropped-entries',
+  '$count $what could not be parsed and were omitted — '
+      'their vulnerabilities are unknown',
+);
+
+({List<Component> components, List<ScanIssue> issues}) _dedupe(
+  Iterable<Component> items,
+) {
   final seen = <String>{};
   final out = <Component>[];
+  var invalid = 0;
+  var capped = 0;
   for (final c in items) {
     if (!_validName(c.name) || c.version.isEmpty || c.version.length > 64) {
+      invalid++;
       continue;
     }
     if (!seen.add(c.key)) continue;
+    if (out.length >= maxComponents) {
+      capped++;
+      continue;
+    }
     out.add(c);
-    if (out.length >= maxComponents) break;
   }
   out.sort((a, b) => a.key.compareTo(b.key));
-  return out;
+  return (
+    components: out,
+    issues: [
+      if (invalid > 0) _dropped(invalid, 'component entries'),
+      if (capped > 0)
+        ScanIssue(
+          'component-cap',
+          'component cap of $maxComponents reached; '
+              '$capped further component(s) were not inventoried',
+        ),
+    ],
+  );
 }
 
 String _bounded(String text) =>
     text.length > maxManifestChars ? text.substring(0, maxManifestChars) : text;
 
-/// Parse a lockfile/manifest by filename. Unknown or malformed input
-/// yields an empty inventory, never a crash and never execution.
+const _supportedManifests = {
+  'pubspec.lock',
+  'package-lock.json',
+  'pnpm-lock.yaml',
+  'cargo.lock',
+  'requirements.txt',
+  'go.mod',
+};
+
+/// Parse a lockfile/manifest by filename. Never crashes and never
+/// executes anything. Malformed, truncated, unsupported or partially
+/// parseable input yields an inventory whose [Inventory.issues] say
+/// exactly why it is incomplete — an empty component list from such
+/// input is UNKNOWN, never "no dependencies / clean".
 Inventory parseManifest(String filename, String text) {
-  final body = _bounded(text);
   final name = filename.toLowerCase().split('/').last;
+  if (!_supportedManifests.contains(name)) {
+    return Inventory(
+      const [],
+      manifest: name,
+      issues: [
+        ScanIssue(
+          'unsupported-manifest',
+          '"$name" is not a supported lockfile '
+              '(${_supportedManifests.join(', ')}); nothing was inventoried',
+        ),
+      ],
+    );
+  }
+  if (text.trim().isEmpty) {
+    return Inventory(
+      const [],
+      manifest: name,
+      issues: [
+        ScanIssue('empty-manifest', '$name is empty; nothing was inventoried'),
+      ],
+    );
+  }
+  final issues = <ScanIssue>[
+    if (text.length > maxManifestChars)
+      ScanIssue(
+        'truncated-input',
+        '$name is ${text.length} chars; only the first '
+            '$maxManifestChars were parsed, the rest is unknown',
+      ),
+  ];
+  final body = _bounded(text);
   try {
-    final comps = switch (name) {
+    final outcome = switch (name) {
       'pubspec.lock' => _parsePubspecLock(body),
       'package-lock.json' => _parsePackageLock(body),
       'pnpm-lock.yaml' => _parsePnpmLock(body),
       'cargo.lock' => _parseCargoLock(body),
       'requirements.txt' => _parseRequirements(body),
       'go.mod' => _parseGoMod(body),
-      _ => const <Component>[],
+      _ => _ParseOutcome(const []),
     };
-    return Inventory(_dedupe(comps), manifest: name);
+    // 'empty-requirements' is the parser's marker for a legitimately
+    // empty requirements file, not an incompleteness issue.
+    final legitimatelyEmpty = outcome.issues.any(
+      (i) => i.kind == 'empty-requirements',
+    );
+    issues.addAll(outcome.issues.where((i) => i.kind != 'empty-requirements'));
+    final deduped = _dedupe(outcome.components);
+    issues.addAll(deduped.issues);
+    if (deduped.components.isEmpty && issues.isEmpty && !legitimatelyEmpty) {
+      // Non-empty recognized lockfile, zero components, no other
+      // explanation: do not call that a clean empty inventory.
+      // (requirements.txt with only comments is the one legitimate
+      // empty case and returns no issue from its parser.)
+      issues.add(
+        ScanIssue(
+          'no-components-parsed',
+          'no components could be parsed from $name; '
+              'the inventory is unknown, not empty',
+        ),
+      );
+    }
+    return Inventory(deduped.components, manifest: name, issues: issues);
   } catch (_) {
-    return Inventory(const [], manifest: name);
+    return Inventory(
+      const [],
+      manifest: name,
+      issues: [
+        ...issues,
+        ScanIssue(
+          'malformed-manifest',
+          '$name could not be parsed (malformed or truncated); '
+              'nothing was inventoried',
+        ),
+      ],
+    );
   }
 }
 
-List<Component> _parsePubspecLock(String body) {
+_ParseOutcome _parsePubspecLock(String body) {
   final out = <Component>[];
+  var dropped = 0;
   String? current;
   var direct = false;
   for (final line in body.split('\n')) {
     final pkg = RegExp(r'^  ([a-zA-Z0-9_]+):\s*$').firstMatch(line);
     if (pkg != null) {
+      // A new package while the previous one never got a version:
+      // truncated/malformed entry, counted instead of forgotten.
+      if (current != null && current != 'sdks') dropped++;
       current = pkg.group(1);
       direct = false;
       continue;
@@ -200,7 +363,7 @@ List<Component> _parsePubspecLock(String body) {
     if (current == null) continue;
     if (line.contains('dependency: "direct')) direct = true;
     final v = RegExp(r'^\s+version:\s*"?([^"\s]+)"?\s*$').firstMatch(line);
-    if (v != null) {
+    if (v != null && current != 'sdks') {
       out.add(
         Component(
           name: current,
@@ -213,55 +376,83 @@ List<Component> _parsePubspecLock(String body) {
       current = null;
     }
   }
-  return out;
+  if (current != null && current != 'sdks') dropped++;
+  return _ParseOutcome(out, [
+    if (dropped > 0) _dropped(dropped, 'pubspec.lock package entries'),
+  ]);
 }
 
-List<Component> _parsePackageLock(String body) {
-  final decoded = jsonDecode(body);
-  if (decoded is! Map) return const [];
+_ParseOutcome _parsePackageLock(String body) {
+  final decoded = jsonDecode(body); // throws -> malformed-manifest
+  if (decoded is! Map) {
+    return _ParseOutcome(const [], [
+      const ScanIssue(
+        'malformed-manifest',
+        'package-lock.json is not a JSON object; nothing was inventoried',
+      ),
+    ]);
+  }
   final out = <Component>[];
+  var dropped = 0;
   final packages = decoded['packages'];
+  final deps = decoded['dependencies'];
   if (packages is Map) {
     packages.forEach((path, meta) {
-      if (meta is! Map) return;
       final p = '$path';
       final idx = p.lastIndexOf('node_modules/');
-      if (idx < 0) return;
+      if (idx < 0) return; // root project entry, not a dependency
       final name = p.substring(idx + 'node_modules/'.length);
-      final version = sanitizeField(meta['version'], cap: 64);
-      if (version.isNotEmpty) {
-        out.add(
-          Component(
-            name: name,
-            version: version,
-            ecosystem: 'npm',
-            direct: !p.substring(0, idx).contains('node_modules'),
-            source: 'package-lock.json',
-          ),
-        );
+      final version = meta is Map
+          ? sanitizeField(meta['version'], cap: 64)
+          : '';
+      if (version.isEmpty) {
+        dropped++;
+        return;
       }
+      out.add(
+        Component(
+          name: name,
+          version: version,
+          ecosystem: 'npm',
+          direct: !p.substring(0, idx).contains('node_modules'),
+          source: 'package-lock.json',
+        ),
+      );
     });
-  }
-  final deps = decoded['dependencies'];
-  if (out.isEmpty && deps is Map) {
+  } else if (deps is Map) {
     deps.forEach((name, meta) {
-      if (meta is Map) {
-        out.add(
-          Component(
-            name: '$name',
-            version: sanitizeField(meta['version'], cap: 64),
-            ecosystem: 'npm',
-            direct: true,
-            source: 'package-lock.json',
-          ),
-        );
+      final version = meta is Map
+          ? sanitizeField(meta['version'], cap: 64)
+          : '';
+      if (version.isEmpty) {
+        dropped++;
+        return;
       }
+      out.add(
+        Component(
+          name: '$name',
+          version: version,
+          ecosystem: 'npm',
+          direct: true,
+          source: 'package-lock.json',
+        ),
+      );
     });
+  } else {
+    return _ParseOutcome(const [], [
+      const ScanIssue(
+        'malformed-manifest',
+        'package-lock.json has no "packages" or "dependencies" object; '
+            'nothing was inventoried',
+      ),
+    ]);
   }
-  return out;
+  return _ParseOutcome(out, [
+    if (dropped > 0) _dropped(dropped, 'package-lock.json entries'),
+  ]);
 }
 
-List<Component> _parsePnpmLock(String body) {
+_ParseOutcome _parsePnpmLock(String body) {
   final out = <Component>[];
   for (final line in body.split('\n')) {
     final m = RegExp(
@@ -278,36 +469,65 @@ List<Component> _parsePnpmLock(String body) {
       );
     }
   }
-  return out;
+  // No reliable per-entry dropped signal in this line format; the
+  // zero-components guard in parseManifest covers total failure.
+  return _ParseOutcome(out);
 }
 
-List<Component> _parseCargoLock(String body) {
+_ParseOutcome _parseCargoLock(String body) {
   final out = <Component>[];
+  var dropped = 0;
   String? name;
-  for (final line in body.split('\n')) {
-    final n = RegExp(r'^name\s*=\s*"([^"]+)"').firstMatch(line.trim());
-    if (n != null) name = n.group(1);
-    final v = RegExp(r'^version\s*=\s*"([^"]+)"').firstMatch(line.trim());
-    if (v != null && name != null) {
-      out.add(
-        Component(
-          name: name,
-          version: v.group(1)!,
-          ecosystem: 'cargo',
-          source: 'Cargo.lock',
-        ),
-      );
+  for (final raw in body.split('\n')) {
+    final line = raw.trim();
+    if (line == '[[package]]') {
+      if (name != null) dropped++; // previous package had no version
       name = null;
+      continue;
+    }
+    final n = RegExp(r'^name\s*=\s*"([^"]+)"').firstMatch(line);
+    if (n != null) {
+      if (name != null) dropped++;
+      name = n.group(1);
+      continue;
+    }
+    final v = RegExp(r'^version\s*=\s*"([^"]+)"').firstMatch(line);
+    if (v != null) {
+      if (name == null) {
+        dropped++; // version without a package: truncated entry
+      } else {
+        out.add(
+          Component(
+            name: name,
+            version: v.group(1)!,
+            ecosystem: 'cargo',
+            source: 'Cargo.lock',
+          ),
+        );
+        name = null;
+      }
     }
   }
-  return out;
+  if (name != null) dropped++;
+  return _ParseOutcome(out, [
+    if (dropped > 0) _dropped(dropped, 'Cargo.lock package entries'),
+  ]);
 }
 
-List<Component> _parseRequirements(String body) {
+_ParseOutcome _parseRequirements(String body) {
   final out = <Component>[];
+  var dropped = 0;
+  var sawRequirement = false;
   for (final raw in body.split('\n')) {
     final line = raw.split('#').first.trim();
-    if (line.isEmpty || line.startsWith('-')) continue;
+    if (line.isEmpty) continue;
+    sawRequirement = true;
+    if (line.startsWith('-')) {
+      // -r/-c includes and index options pull in requirements this
+      // parse cannot see: incomplete, never silently skipped.
+      dropped++;
+      continue;
+    }
     final m = RegExp(
       r'^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?\s*==\s*([A-Za-z0-9.+!-]+)',
     ).firstMatch(line);
@@ -321,14 +541,45 @@ List<Component> _parseRequirements(String body) {
           source: 'requirements.txt',
         ),
       );
+    } else {
+      // Unpinned/ranged/URL requirement: the installed version is
+      // unknown, so it cannot be checked and must not vanish.
+      dropped++;
     }
   }
-  return out;
+  return _ParseOutcome(out, [
+    if (dropped > 0)
+      _dropped(
+        dropped,
+        'requirements.txt lines (unpinned, ranged or included)',
+      ),
+    // Comments/blank only is a legitimately empty requirements file;
+    // signal that to parseManifest's zero-components guard.
+    if (!sawRequirement)
+      const ScanIssue('empty-requirements', 'no requirements listed'),
+  ]);
 }
 
-List<Component> _parseGoMod(String body) {
+_ParseOutcome _parseGoMod(String body) {
   final out = <Component>[];
+  var dropped = 0;
+  var inRequireBlock = false;
   for (final raw in body.split('\n')) {
+    final line = raw.trim();
+    if (line.startsWith('require (')) {
+      inRequireBlock = true;
+      continue;
+    }
+    if (inRequireBlock && line == ')') {
+      inRequireBlock = false;
+      continue;
+    }
+    if (line.startsWith('replace ') || line.startsWith('replace (')) {
+      // A replace redirects a module to other code than the version
+      // named here; advisory results for it would be misleading.
+      dropped++;
+      continue;
+    }
     final m = RegExp(
       r'^\s*(?:require\s+)?([a-zA-Z0-9./_-]+\.[a-z]{2,}[a-zA-Z0-9./_-]*)\s+(v[0-9][^\s]*)',
     ).firstMatch(raw);
@@ -342,9 +593,18 @@ List<Component> _parseGoMod(String body) {
           source: 'go.mod',
         ),
       );
+    } else if (line.startsWith('require ') || inRequireBlock) {
+      if (line.isNotEmpty && !line.startsWith('//')) dropped++;
     }
   }
-  return out;
+  return _ParseOutcome(out, [
+    if (dropped > 0)
+      ScanIssue(
+        'dropped-entries',
+        '$dropped go.mod require/replace entries could not be '
+            'inventoried as written — their vulnerabilities are unknown',
+      ),
+  ]);
 }
 
 // ---- Phase 2 signals: typosquatting / abandoned / maintainer risk ----
@@ -460,7 +720,8 @@ List<Signal> heuristicSignals(
   for (final popular in popularPackages[c.ecosystem] ?? const <String>[]) {
     if (base == popular) continue;
     final d = levenshtein(base, popular);
-    final transposed = base.length == popular.length &&
+    final transposed =
+        base.length == popular.length &&
         (base.split('')..sort()).join() == (popular.split('')..sort()).join();
     if (d == 1 || transposed || (d == 2 && popular.length >= 7)) {
       out.add(
@@ -638,15 +899,35 @@ List<Finding> prioritizeAll(
   return findings;
 }
 
-String summarizeFindings(List<Finding> findings) {
+/// One-line verdict. [issues] carries every incompleteness from the
+/// manifest parse and threat-intel lookups; [kevChecked] is false when
+/// the KEV catalog could not be read. With either set, the summary is
+/// explicitly INCOMPLETE/UNKNOWN — an empty findings list then means
+/// "not (fully) checked", never "no vulnerabilities", and a zero
+/// known-exploited count is never stated as fact.
+String summarizeFindings(
+  List<Finding> findings, {
+  List<ScanIssue> issues = const [],
+  bool kevChecked = true,
+}) {
+  final incomplete = issues.isNotEmpty || !kevChecked;
+  final banner = !incomplete
+      ? ''
+      : 'INCOMPLETE/UNKNOWN scan'
+            '${issues.isEmpty ? '' : ': ${issues.map((i) => i.detail).join('; ')}'}'
+            '${kevChecked ? '' : '; known-exploited (KEV) status UNKNOWN — catalog not checked'}. ';
   if (findings.isEmpty) {
-    return 'No known vulnerabilities in the inventoried components.';
+    return incomplete
+        ? '${banner}No findings were produced, but the scan did not '
+              'complete, so this is not a clean result.'
+        : 'No known vulnerabilities in the inventoried components.';
   }
   final reachable = findings.where((f) => f.reachable).length;
   final kev = findings.where((f) => f.vulnerability.knownExploited).length;
   final malicious = findings.where((f) => f.vulnerability.malicious).length;
-  return '${findings.length} known issue(s): $reachable affect code in use, '
-      '$kev known-exploited, $malicious malicious. '
+  return '$banner${findings.length} known issue(s): $reachable affect code in use, '
+      '${kevChecked ? '$kev known-exploited' : 'known-exploited UNKNOWN'}, '
+      '$malicious malicious. '
       'Top priority: ${findings.first.component.name} ${findings.first.component.version} '
       '(${findings.first.vulnerability.id}, ${findings.first.priority}).';
 }
@@ -745,43 +1026,78 @@ class Snapshot {
     'components': componentKeys.toList()..sort(),
   };
 
+  /// Strict: a snapshot whose key lists are missing, not lists, or
+  /// over the cap is rejected whole (null) rather than silently
+  /// truncated — a truncated snapshot would fabricate "resolved"
+  /// alerts on the next diff. Callers surface the rejection via
+  /// [SentinelMonitor.historyUnreadable].
   static Snapshot? fromJson(Object? raw) {
     if (raw is! Map) return null;
     final at = DateTime.tryParse('${raw['at']}');
     if (at == null) return null;
-    Set<String> setOf(Object? v) => v is List
-        ? v
-              .map((e) => sanitizeField(e, cap: 300))
-              .where((e) => e.isNotEmpty)
-              .take(10000)
-              .toSet()
-        : {};
-    return Snapshot(
-      at: at,
-      findingKeys: setOf(raw['findings']),
-      componentKeys: setOf(raw['components']),
-    );
+    Set<String>? setOf(Object? v) {
+      if (v is! List || v.length > 10000) return null;
+      final out = <String>{};
+      for (final e in v) {
+        final s = sanitizeField(e, cap: 300);
+        if (s.isEmpty) return null;
+        out.add(s);
+      }
+      return out;
+    }
+
+    final findings = setOf(raw['findings']);
+    final components = setOf(raw['components']);
+    if (findings == null || components == null) return null;
+    return Snapshot(at: at, findingKeys: findings, componentKeys: components);
   }
 }
 
 class MonitorAlert {
   const MonitorAlert(this.kind, this.detail);
-  final String kind; // new-finding, resolved, new-component, removed-component
+  // new-finding, resolved, new-component, removed-component,
+  // incomplete-scan
+  final String kind;
   final String detail;
 }
 
 class SentinelMonitor {
-  SentinelMonitor([List<Snapshot>? history]) : history = [...?history];
+  SentinelMonitor({List<Snapshot>? history, this.historyUnreadable = false})
+    : history = [...?history];
   final List<Snapshot> history;
   static const maxHistory = 100;
 
-  /// Record a scan and return what changed versus the previous one.
-  /// First scan is a baseline: no alerts.
+  /// True when persisted history existed but could not be read back
+  /// whole (malformed, truncated, entries dropped). The next scan is
+  /// then a new baseline of unknown provenance, not proof that
+  /// previously known findings resolved.
+  final bool historyUnreadable;
+
+  /// Record a scan and return what changed versus the previous
+  /// complete one. First complete scan is a baseline: no alerts.
+  ///
+  /// An incomplete scan ([issues] non-empty, or an incomplete
+  /// [inventory]) is never recorded and never diffed: it cannot
+  /// resolve findings, remove components, or become the baseline a
+  /// later clean scan is compared against. It produces exactly one
+  /// `incomplete-scan` alert saying why.
   List<MonitorAlert> record(
     Inventory inventory,
     List<Finding> findings, {
     DateTime? at,
+    List<ScanIssue> issues = const [],
   }) {
+    final allIssues = [...inventory.issues, ...issues];
+    if (allIssues.isNotEmpty) {
+      return [
+        MonitorAlert(
+          'incomplete-scan',
+          'INCOMPLETE/UNKNOWN scan not recorded: '
+              '${allIssues.map((i) => i.detail).join('; ')}. '
+              'Previous findings are neither confirmed nor resolved.',
+        ),
+      ];
+    }
     final snap = Snapshot(
       at: at ?? DateTime.now(),
       findingKeys: findings.map((f) => f.key).toSet(),
@@ -812,18 +1128,26 @@ class SentinelMonitor {
   String encode() => jsonEncode([for (final s in history) s.toJson()]);
 
   static SentinelMonitor decode(String raw) {
+    if (raw.trim().isEmpty) return SentinelMonitor();
     try {
+      final truncated = raw.length > maxManifestChars;
       final decoded = jsonDecode(_bounded(raw));
-      if (decoded is! List) return SentinelMonitor();
-      return SentinelMonitor(
-        decoded
-            .map(Snapshot.fromJson)
-            .whereType<Snapshot>()
-            .take(maxHistory)
-            .toList(),
-      );
+      if (decoded is! List) {
+        return SentinelMonitor(historyUnreadable: true);
+      }
+      final snapshots = <Snapshot>[];
+      var unreadable = truncated || decoded.length > maxHistory;
+      for (final entry in decoded.take(maxHistory)) {
+        final snap = Snapshot.fromJson(entry);
+        if (snap == null) {
+          unreadable = true;
+        } else {
+          snapshots.add(snap);
+        }
+      }
+      return SentinelMonitor(history: snapshots, historyUnreadable: unreadable);
     } catch (_) {
-      return SentinelMonitor();
+      return SentinelMonitor(historyUnreadable: true);
     }
   }
 }

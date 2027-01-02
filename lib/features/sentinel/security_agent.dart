@@ -28,7 +28,6 @@ export '../../core/security.dart' show Operation;
 /// supply an authorization; grants only come from the user through
 /// app code constructing [OperationPermissions].
 
-
 /// Immutable per-operation grant set. Granting is an explicit,
 /// user-side act: [grant] returns a new set and is only reachable
 /// from app code, never from parsed external content.
@@ -96,6 +95,20 @@ class SecurityAgentEngine {
     permissions.require(Operation.read);
     permissions.require(Operation.network);
     return intel.queryOsv(inventory);
+  }
+
+  /// Phase 2 with explicit completeness: unreadable/truncated intel,
+  /// unchecked ecosystems and an incomplete inventory all surface as
+  /// issues, so an empty result is UNKNOWN, never clean. Verdict
+  /// surfaces must use this, not [lookupIntel].
+  Future<OsvResult> lookupIntelDetailed(
+    Inventory inventory,
+    ThreatIntel intel,
+  ) async {
+    permissions.require(Operation.read);
+    permissions.require(Operation.network);
+    final result = await intel.queryOsvDetailed(inventory);
+    return OsvResult(result.vulns, [...inventory.issues, ...result.issues]);
   }
 
   /// Phase 3: exploitability-ranked findings. Read only.
