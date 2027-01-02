@@ -794,6 +794,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsPersonality =>
       'Personalidade: sarcástico e natural por padrão';
+
+  @override
+  String get mcpTitle => 'Conectores MCP';
+
+  @override
+  String get mcpIntro =>
+      'Adicione um servidor MCP (GitHub, Google, Gmail, WhatsApp, Android…) pelo endereço HTTP. Eu testo automaticamente e listo as ferramentas. Servidores que só rodam como programa local (stdio) não rodam no celular.';
+
+  @override
+  String get mcpName => 'Nome';
+
+  @override
+  String get mcpAddTest => 'Adicionar e testar automaticamente';
+
+  @override
+  String get mcpOk => 'Conectado! Ferramentas encontradas:';
+
+  @override
+  String get mcpFailed => 'Não consegui conectar.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

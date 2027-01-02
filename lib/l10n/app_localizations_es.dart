@@ -791,4 +791,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsPersonality => 'Personalidad sarcástica';
+
+  @override
+  String get mcpTitle => 'Conectores MCP';
+
+  @override
+  String get mcpIntro =>
+      'Añade un servidor MCP por HTTP; lo pruebo automáticamente.';
+
+  @override
+  String get mcpName => 'Nombre';
+
+  @override
+  String get mcpAddTest => 'Añadir y probar';
+
+  @override
+  String get mcpOk => '¡Conectado! Herramientas:';
+
+  @override
+  String get mcpFailed => 'No pude conectar.';
 }

@@ -698,4 +698,22 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get settingsPersonality => _s('settingsPersonality', super.settingsPersonality);
+
+  @override
+  String get mcpTitle => _s('mcpTitle', super.mcpTitle);
+
+  @override
+  String get mcpIntro => _s('mcpIntro', super.mcpIntro);
+
+  @override
+  String get mcpName => _s('mcpName', super.mcpName);
+
+  @override
+  String get mcpAddTest => _s('mcpAddTest', super.mcpAddTest);
+
+  @override
+  String get mcpOk => _s('mcpOk', super.mcpOk);
+
+  @override
+  String get mcpFailed => _s('mcpFailed', super.mcpFailed);
 }

@@ -234,5 +234,11 @@
   "setupDone": "Pronto! Sua IA está configurada e testada.",
   "setupFailed": "Ainda não funcionou.",
   "settingsNaturalVoice": "Voz natural: a melhor voz do aparelho é escolhida automaticamente. Para uma voz em português melhor no Android, instale a voz pt-BR do Google.",
-  "settingsPersonality": "Personalidade: sarcástico e natural por padrão"
+  "settingsPersonality": "Personalidade: sarcástico e natural por padrão",
+  "mcpTitle": "Conectores MCP",
+  "mcpIntro": "Adicione um servidor MCP (GitHub, Google, Gmail, WhatsApp, Android…) pelo endereço HTTP. Eu testo automaticamente e listo as ferramentas. Servidores que só rodam como programa local (stdio) não rodam no celular.",
+  "mcpName": "Nome",
+  "mcpAddTest": "Adicionar e testar automaticamente",
+  "mcpOk": "Conectado! Ferramentas encontradas:",
+  "mcpFailed": "Não consegui conectar."
 }

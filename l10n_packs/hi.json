@@ -230,6 +230,12 @@
     "setupDone": "हो गया! AI सेट और परीक्षण हो गया।",
     "setupFailed": "अभी काम नहीं हुआ।",
     "settingsNaturalVoice": "प्राकृतिक आवाज़ स्वतः।",
-    "settingsPersonality": "व्यक्तित्व व्यंग्यात्मक"
+    "settingsPersonality": "व्यक्तित्व व्यंग्यात्मक",
+    "mcpTitle": "MCP कनेक्टर",
+    "mcpIntro": "HTTP MCP सर्वर जोड़ें; मैं स्वतः परीक्षण करूँगा।",
+    "mcpName": "नाम",
+    "mcpAddTest": "जोड़ें और परीक्षण करें",
+    "mcpOk": "जुड़ गया! टूल:",
+    "mcpFailed": "कनेक्ट नहीं हुआ।"
   }
 }
