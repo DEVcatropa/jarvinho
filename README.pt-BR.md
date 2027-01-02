@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Português (Brasil)</b>
+  <a href="README.md">English</a> · <b>Português (Brasil)</b><br>
+  <sub>Criado por <b>A.Catropa</b></sub>
 </p>
 
 Converse com a IA que você escolher e acompanhe seus projetos de

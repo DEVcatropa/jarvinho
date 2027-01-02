@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a>
+  <b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a><br>
+  <sub>Created by <b>A.Catropa</b></sub>
 </p>
 
 Talk to the AI you choose, and check on your projects from anywhere. Ask
