@@ -13,6 +13,9 @@ class EvaluationRecord {
     this.latencyMs = 0,
     this.userRating,
     this.atMs = 0,
+    this.interventions = 0,
+    this.claimedComplete,
+    this.confidence,
   });
   final String feature;
   final bool verified;
@@ -21,6 +24,16 @@ class EvaluationRecord {
   final int latencyMs;
   final double? userRating; // 0..1
   final int atMs;
+
+  /// Human interventions during the run (backlog #40 benchmark).
+  final int interventions;
+
+  /// The run claimed completion in words; null for records written
+  /// before this field existed (unknown, never assumed).
+  final bool? claimedComplete;
+
+  /// Evidence-based confidence declared for the run (backlog #27).
+  final double? confidence;
   Map<String, dynamic> toJson() => {
     'feature': feature,
     'verified': verified,
@@ -29,6 +42,9 @@ class EvaluationRecord {
     'latencyMs': latencyMs,
     'userRating': userRating,
     'atMs': atMs,
+    'interventions': interventions,
+    'claimedComplete': claimedComplete,
+    'confidence': confidence,
   };
   static EvaluationRecord fromJson(Map<String, dynamic> j) => EvaluationRecord(
     feature: '${j['feature'] ?? 'unknown'}'.substring(
@@ -43,6 +59,11 @@ class EvaluationRecord {
     latencyMs: ((j['latencyMs'] as num?)?.toInt() ?? 0).clamp(0, 86400000),
     userRating: (j['userRating'] as num?)?.toDouble().clamp(0, 1),
     atMs: (j['atMs'] as num?)?.toInt() ?? 0,
+    interventions: ((j['interventions'] as num?)?.toInt() ?? 0).clamp(0, 1000),
+    claimedComplete: j['claimedComplete'] is bool
+        ? j['claimedComplete'] as bool
+        : null,
+    confidence: (j['confidence'] as num?)?.toDouble().clamp(0, 1),
   );
 }
 

@@ -4,7 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
+import '../mcp/firecrawl_research.dart' show ResearchSource, formatSources;
 import '../tasks/task_runner.dart' show VerificationState;
+import 'claim_check.dart';
+import 'failure_memory.dart';
+
+export 'claim_check.dart'
+    show
+        ClaimAssessment,
+        ConfidenceEstimate,
+        assessClaims,
+        brierScore,
+        claimsCompletion,
+        detectContradictions,
+        estimateConfidence;
+export 'failure_memory.dart' show FailureMemory, FailureRecord;
 
 enum TaskSkill { code, review, security, explain, test, general }
 
@@ -137,6 +151,10 @@ class KeyRotator {
 class LearningStats {
   LearningStats(this._prefs);
   final SharedPreferences _prefs;
+
+  /// Shared local store, so failure memory (#25) lives beside learning
+  /// stats instead of opening a second persistence path.
+  SharedPreferences get prefs => _prefs;
   static const _key = 'orchestratorStats';
 
   Map<String, Map<String, num>> _load() {
@@ -415,6 +433,14 @@ class OrchestratedResult {
     this.selfVerified = false,
     this.verificationState = VerificationState.notExecuted,
     this.costReport = const TaskCostReport([]),
+    this.contradictions = const [],
+    this.unsupportedClaims = const [],
+    this.confidence = 0,
+    this.uncertaintyDeclared = true,
+    this.verifierProvider = '',
+    this.replansUsed = 0,
+    this.claimedComplete = false,
+    this.repeatedFailedSolution = false,
   });
   final TaskSkill skill;
   final String plan;
@@ -435,6 +461,38 @@ class OrchestratedResult {
 
   /// Per-task calls/tokens/latency/cost + budget state (#41).
   final TaskCostReport costReport;
+
+  /// Self-critique findings in the final answer (backlog #23).
+  final List<String> contradictions;
+
+  /// Factual claims with no supporting source (backlog #24), marked
+  /// unverified even when no sources were provided to check against.
+  final List<String> unsupportedClaims;
+
+  /// Evidence-based confidence 0..1 (backlog #27).
+  final double confidence;
+
+  /// True when confidence is low enough that uncertainty must be
+  /// declared to the user instead of presenting the answer as fact.
+  final bool uncertaintyDeclared;
+
+  /// Provider that actually verified (after any failover), so
+  /// independence from the executor is auditable (backlog #38).
+  final String verifierProvider;
+
+  /// Adaptive replans spent (backlog #37), bounded by maxReplans.
+  final int replansUsed;
+
+  /// The answer claimed completion in words (backlog #40 signal when
+  /// combined with verified == false).
+  final bool claimedComplete;
+
+  /// The specialist re-delivered an answer already known to fail (#25).
+  final bool repeatedFailedSolution;
+
+  bool get independentVerification =>
+      verifierProvider.isNotEmpty && verifierProvider != providerUsed;
+  bool get claimedWithoutEvidence => claimedComplete && !verified;
 }
 
 /// Structured verifier verdict parsed from `VERDICT: OK` or
@@ -479,6 +537,7 @@ class AgentOrchestrator {
     this.stats, {
     this.maxAttempts = 2,
     this.maxCalls = 12,
+    this.maxReplans = 2,
     this.keyRotators = const {},
     this.providerForKey,
     Map<String, ProviderPricing> pricing = const {},
@@ -487,12 +546,22 @@ class AgentOrchestrator {
     this.budgetAlertThreshold = 0.8,
     this.onBudgetAlert,
     this.costWeight = 1.0,
+    FailureMemory? failureMemory,
   }) : providers = Map.unmodifiable(providers),
-       pricing = {...defaultPricing, ...pricing};
+       pricing = {...defaultPricing, ...pricing},
+       failureMemory = failureMemory ?? FailureMemory(stats.prefs);
   final Map<String, LlmProvider> providers; // kind name -> provider
   final LearningStats stats;
   final int maxAttempts;
   final int maxCalls;
+
+  /// Adaptive-planning budget (backlog #37): replans after a failed
+  /// step are bounded; exhausted, the run stops and reports instead of
+  /// looping forever.
+  final int maxReplans;
+
+  /// Technical memory of past failures (backlog #25).
+  final FailureMemory failureMemory;
 
   /// Optional per-provider key rotation: keys are tried in order, the
   /// provider is rebuilt per key by [providerForKey].
@@ -605,7 +674,14 @@ class AgentOrchestrator {
         .firstWhere((c) => c.isNotEmpty, orElse: () => ''),
   );
 
-  Future<String> _ask(
+  /// Asks [providerName], failing over to the rest ranked by measured
+  /// cost + quality + availability (#42). Returns the reply and the
+  /// provider that *actually* answered, so role independence (#38) is
+  /// judged on reality, not on the intended assignment. [exclude]
+  /// providers are only used when nothing else exists (verifier must
+  /// not silently become the executor via failover). Every attempt is
+  /// recorded in [ledger] for the cost report (#41).
+  Future<({String text, String provider})> _ask(
     String providerName,
     TaskSkill skill,
     String prompt,
@@ -613,16 +689,20 @@ class AgentOrchestrator {
     required String role,
     required List<CallRecord> ledger,
     required Set<BudgetStatus> alerted,
+    Set<String> exclude = const {},
   }) async {
     // Provider failover (#42): preferred first, then the rest ranked by
     // measured cost + quality + availability — not insertion order and
     // not only on exception: ranking already priced the alternatives.
+    // Excluded providers (the executor, for verification #38) go last.
     // Inside a provider, its keys rotate on failure. The call budget is
     // checked before every attempt and never retried past
     // (audit 2027-01-02).
+    final ranked = rankedProviders(skill).where((k) => k != providerName);
     final order = [
       providerName,
-      ...rankedProviders(skill).where((k) => k != providerName),
+      ...ranked.where((k) => !exclude.contains(k)),
+      ...ranked.where(exclude.contains),
     ];
     Object? last;
     for (final name in order) {
@@ -674,7 +754,7 @@ class AgentOrchestrator {
         if (after.budgetAlert != null && alerted.add(after.budgetStatus)) {
           onBudgetAlert?.call(after.budgetAlert!);
         }
-        return reply;
+        return (text: reply, provider: name);
       } catch (e) {
         last = e;
         final tokens = estimateTokens(prompt);
@@ -706,6 +786,7 @@ class AgentOrchestrator {
     String task, {
     required String language,
     ExecutionContext? context,
+    List<ResearchSource> sources = const [],
   }) async {
     final budget = CallBudget(
       context == null
@@ -723,74 +804,217 @@ class AgentOrchestrator {
     final ledger = <CallRecord>[];
     final alerted = <BudgetStatus>{};
     final coordinator = others.isEmpty ? specialist : others.first;
-    // Independent verifier: different from specialist (and coordinator if possible).
-    final verifier = others.length > 1
-        ? others[1]
-        : (others.isNotEmpty ? others.first : specialist);
-    final plan = await _ask(
+    final failureNotes = failureMemory.promptNotes(skill.name);
+    final sourceBlock = sources.isEmpty
+        ? ''
+        : '\nSources (cite factual claims as [n], invent nothing):\n'
+              '${formatSources(sources)}';
+    var plan = (await _ask(
       coordinator,
       skill,
-      'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task',
+      'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task$failureNotes',
       budget,
       role: 'coordinator',
       ledger: ledger,
       alerted: alerted,
-    );
-    var answer = await _ask(
+    )).text;
+    var specialistReply = await _ask(
       specialist,
       skill,
-      'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task',
+      'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task$sourceBlock$failureNotes',
       budget,
       role: 'specialist',
       ledger: ledger,
       alerted: alerted,
     );
+    var answer = specialistReply.text;
+    // Provider that actually executed last (failover-aware, #38).
+    var executor = specialistReply.provider;
     var verification = '';
+    var verifierUsed = '';
     var verdict = (
       ok: false,
       issues: <String>['not verified yet'],
       state: VerificationState.notExecuted,
     );
     var attempt = 0;
+    var replansUsed = 0;
+    var repeatedFailedSolution = false;
+    var contradictions = <String>[];
+    var claims = <ClaimAssessment>[];
+
+    Future<void> recordIssues(List<String> issues) async {
+      for (final issue in issues) {
+        await failureMemory.recordFailure(
+          skill: skill.name,
+          provider: executor,
+          issue: issue,
+          failedAnswer: answer,
+        );
+      }
+    }
+
     while (attempt < maxAttempts) {
       attempt++;
-      verification = await _ask(
-        verifier,
-        skill,
-        'You are the verifier robot. Check this answer against the task. Reply first line exactly '
-        '"VERDICT: OK" if correct and complete, else "VERDICT: ISSUES" then one "- problem" line each. '
-        'In $language.\nTask: $task\nAnswer:\n$answer',
-        budget,
-        role: 'verifier',
-        ledger: ledger,
-        alerted: alerted,
-      );
-      verdict = parseVerdict(verification);
-      await stats.recordQuality(specialist, skill, verdict.ok ? 1 : 0.3);
+      // Self-critique (#23) and claim/source check (#24) run locally
+      // first: a contradictory or (when sources exist) unsupported
+      // answer is rejected even if a verifier model would wave it
+      // through, and no verifier call is spent on it.
+      contradictions = detectContradictions(answer);
+      claims = assessClaims(answer, sources);
+      final localIssues = <String>[
+        ...contradictions,
+        if (sources.isNotEmpty)
+          for (final c in claims.where((c) => !c.supported))
+            'unsupported claim (${c.reason}): ${c.claim}',
+      ];
+      if (localIssues.isNotEmpty) {
+        verification =
+            'VERDICT: ISSUES\n${localIssues.map((i) => '- $i').join('\n')}';
+        verdict = (
+          ok: false,
+          issues: localIssues,
+          state: VerificationState.rejected,
+        );
+        await stats.recordQuality(executor, skill, 0.3);
+      } else {
+        // Independent verification (#38): verifier is chosen against
+        // the provider that actually executed, and failover may not
+        // silently hand verification back to the executor while any
+        // other provider exists.
+        // Prefer a verifier that is neither executor nor coordinator.
+        final verifierCandidates =
+            providers.keys.where((k) => k != executor).toList()..sort((a, b) {
+              final aCoord = a == coordinator ? 1 : 0;
+              final bCoord = b == coordinator ? 1 : 0;
+              if (aCoord != bCoord) return aCoord.compareTo(bCoord);
+              return scoreProvider(b, skill).compareTo(scoreProvider(a, skill));
+            });
+        final verifier = verifierCandidates.isEmpty
+            ? executor
+            : verifierCandidates.first;
+        final reply = await _ask(
+          verifier,
+          skill,
+          'You are the verifier robot. Check this answer against the task. Reply first line exactly '
+          '"VERDICT: OK" if correct and complete, else "VERDICT: ISSUES" then one "- problem" line each. '
+          'In $language.\nTask: $task\nAnswer:\n$answer$sourceBlock',
+          budget,
+          role: 'verifier',
+          ledger: ledger,
+          alerted: alerted,
+          exclude: {executor},
+        );
+        verification = reply.text;
+        verifierUsed = reply.provider;
+        verdict = parseVerdict(verification);
+        await stats.recordQuality(executor, skill, verdict.ok ? 1 : 0.3);
+      }
       if (verdict.ok || attempt >= maxAttempts) break;
-      answer = await _ask(
+      await recordIssues(verdict.issues);
+      // Adaptive planning (#37): replan around the failure, bounded.
+      // Exhausted replans still allow the correction attempt itself,
+      // but total attempts + call budget bound the whole loop, so it
+      // always terminates and reports instead of cycling.
+      if (replansUsed < maxReplans) {
+        replansUsed++;
+        plan = (await _ask(
+          coordinator,
+          skill,
+          'You are the coordinator robot. The previous plan failed verification. '
+          'In $language, write a revised short numbered plan (max 5 steps) that avoids these problems.\n'
+          'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\n'
+          'Previous plan:\n$plan\nTask: $task',
+          budget,
+          role: 'coordinator',
+          ledger: ledger,
+          alerted: alerted,
+        )).text;
+      }
+      final failedAnswer = answer;
+      specialistReply = await _ask(
         specialist,
         skill,
-        'In $language, fix these problems and give the corrected full answer.\n'
-        'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nTask: $task\nPrevious answer:\n$answer',
+        'In $language, fix these problems and give the corrected full answer. '
+        'Do not repeat the previous answer.\n'
+        'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\n'
+        'Revised plan:\n$plan\nTask: $task$sourceBlock'
+        '${failureMemory.promptNotes(skill.name)}\n'
+        'Previous answer:\n$failedAnswer',
         budget,
         role: 'fixer',
         ledger: ledger,
         alerted: alerted,
       );
+      answer = specialistReply.text;
+      executor = specialistReply.provider;
+      // Learning from errors (#25): re-delivering a known failed
+      // solution is not a fix — stop, unverified, and say so.
+      if (FailureMemory.answerHash(answer) ==
+              FailureMemory.answerHash(failedAnswer) ||
+          failureMemory.isKnownFailedAnswer(skill.name, answer)) {
+        repeatedFailedSolution = true;
+        verdict = (
+          ok: false,
+          issues: [...verdict.issues, 'repeated a known failed solution'],
+          state: VerificationState.rejected,
+        );
+        contradictions = detectContradictions(answer);
+        claims = assessClaims(answer, sources);
+        break;
+      }
     }
+    if (verdict.ok) {
+      // Final local re-check: approval never overrides a contradiction
+      // or unsupported claim found in the delivered text.
+      contradictions = detectContradictions(answer);
+      claims = assessClaims(answer, sources);
+      final localIssues = <String>[
+        ...contradictions,
+        if (sources.isNotEmpty)
+          for (final c in claims.where((c) => !c.supported))
+            'unsupported claim (${c.reason}): ${c.claim}',
+      ];
+      if (localIssues.isNotEmpty) {
+        verdict = (
+          ok: false,
+          issues: localIssues,
+          state: VerificationState.rejected,
+        );
+      }
+    }
+    final unsupported = [
+      for (final c in claims.where((c) => !c.supported)) c.claim,
+    ];
+    final confidence = estimateConfidence(
+      verifierApproved: verdict.ok,
+      independentVerifier: verifierUsed.isNotEmpty && verifierUsed != executor,
+      contradictionCount: contradictions.length,
+      unsupportedClaims: unsupported.length,
+      totalClaims: claims.length,
+      sourceCount: sources.length,
+      attempts: attempt,
+    );
     return OrchestratedResult(
       skill,
       plan,
       answer,
       verification,
-      specialist,
+      executor,
       verified: verdict.ok,
       attempts: attempt,
       issues: verdict.issues,
-      selfVerified: verifier == specialist,
+      selfVerified: verifierUsed.isNotEmpty && verifierUsed == executor,
       verificationState: verdict.state,
       costReport: _report(ledger),
+      contradictions: contradictions,
+      unsupportedClaims: unsupported,
+      confidence: confidence.score,
+      uncertaintyDeclared: confidence.uncertaintyDeclared,
+      verifierProvider: verifierUsed,
+      replansUsed: replansUsed,
+      claimedComplete: claimsCompletion(answer),
+      repeatedFailedSolution: repeatedFailedSolution,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'dart:async';
 import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security.dart';
+import '../../core/security/autonomy.dart';
 import '../../core/security/idempotency.dart';
 import '../../core/security/permission_audit.dart';
 import '../../core/security/sha256.dart';
@@ -26,10 +27,13 @@ class ToolBinding {
 }
 
 class ToolCallRecord {
-  const ToolCallRecord(this.tool, this.ok, this.detail);
+  const ToolCallRecord(this.tool, this.ok, this.detail, {this.autonomy});
   final String tool;
   final bool ok;
   final String detail;
+
+  /// Autonomy level the matrix assigned to this call (backlog #36).
+  final AutonomyLevel? autonomy;
 }
 
 class ToolLoopResult {
@@ -55,6 +59,7 @@ class ToolUseLoop {
     this.permissionAudit,
     this.idempotency,
     this.context,
+    this.approveOperation,
   }) : bindings = List.unmodifiable(bindings),
        allowedOperations = Set.unmodifiable(allowedOperations);
   final LlmProvider provider;
@@ -86,6 +91,17 @@ class ToolUseLoop {
   /// Immutable per-execution context (backlog #18); its permissions can
   /// only narrow [allowedOperations], and its id scopes idempotency keys.
   final ExecutionContext? context;
+
+  /// Per-call human approval for operations the autonomy matrix
+  /// (#36) gates: delete always, irreversible/external write/execute.
+  /// When null, gated calls fail closed — a standing grant alone never
+  /// authorizes them. Model/tool text can never supply this approval.
+  final Future<bool> Function(
+    String tool,
+    Operation operation,
+    Map<String, dynamic> args,
+  )?
+  approveOperation;
 
   Set<Operation> get _effectiveOperations => context == null
       ? allowedOperations
@@ -178,6 +194,45 @@ class ToolUseLoop {
         continue;
       }
       final operation = classifyToolOperation(binding.tool.name);
+      // Controlled autonomy (#36): matrix decides alone vs approval.
+      // Checked before the idempotency claim so a denied call does
+      // not burn the replay key for a later approved one.
+      final flags = autonomyFlagsForTool(binding.tool.name, request.args);
+      final decision = decideAutonomy(
+        operation,
+        granted: _effectiveOperations.contains(operation),
+        irreversible: flags.irreversible,
+        external: flags.external,
+      );
+      if (!decision.canProceedWithoutApproval) {
+        final approved =
+            approveOperation != null &&
+            await approveOperation!(
+              binding.qualifiedName,
+              operation,
+              request.args,
+            );
+        if (!approved) {
+          await permissionAudit?.recordDenied(binding.qualifiedName, operation);
+          calls.add(
+            ToolCallRecord(
+              request.tool,
+              false,
+              'autonomy: approval required (${decision.reason})',
+              autonomy: decision.level,
+            ),
+          );
+          history.add(
+            ChatMessage(
+              'user',
+              'Tool "${request.tool}" needs explicit human approval '
+                  '(${decision.reason}) and was not executed. '
+                  'Answer without it.',
+            ),
+          );
+          continue;
+        }
+      }
       if (isSensitiveOperation(operation)) {
         // Replay protection: identical sensitive call (same tool, same
         // canonical arguments) twice in this execution scope is refused
@@ -226,7 +281,9 @@ class ToolUseLoop {
         // A tool result can never authorize another operation: the next
         // call still needs enablement + operation grant above.
         final result = capText(redactSecrets(raw), maxResultChars);
-        calls.add(ToolCallRecord(request.tool, true, 'ok'));
+        calls.add(
+          ToolCallRecord(request.tool, true, 'ok', autonomy: decision.level),
+        );
         history.add(ChatMessage('assistant', reply));
         history.add(
           ChatMessage(
