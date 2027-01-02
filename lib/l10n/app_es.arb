@@ -240,5 +240,14 @@
   "mcpName": "Nombre",
   "mcpAddTest": "Añadir y probar",
   "mcpOk": "¡Conectado! Herramientas:",
-  "mcpFailed": "No pude conectar."
+  "mcpFailed": "No pude conectar.",
+  "selfTestTitle": "Probar mi sistema",
+  "selfTestIntro": "Solo comprobaciones seguras de tu sistema.",
+  "selfTestDomain": "Tu dominio",
+  "selfTestOwn": "Es mi sistema o tengo permiso",
+  "selfTestRun": "Ejecutar comprobaciones",
+  "selfTestGate": "Escribe tu dominio y confirma.",
+  "selfTestHeadersOk": "Cabeceras públicas bien.",
+  "selfTestChecklist": "Lista OWASP para revisar.",
+  "selfTestFailed": "Comprobación falló."
 }

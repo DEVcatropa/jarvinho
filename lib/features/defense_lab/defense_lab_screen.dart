@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'defense_lab.dart';
+import 'self_test_screen.dart';
 
 /// Defense Lab tab: AUP gate, synthetic data, abstract pattern
 /// simulation, isolation self-check and the audit list. The concepts
@@ -194,6 +195,16 @@ class _DefenseLabScreenState extends State<DefenseLabScreen> {
                   ),
                 ],
               ],
+            ]),
+            _section(t.selfTestTitle, Icons.shield_outlined, [
+              Text(t.selfTestIntro),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => SelfTestScreen(app: widget.app))),
+                icon: const Icon(Icons.play_arrow),
+                label: Text(t.selfTestRun),
+              ),
             ]),
             _section(t.labIsolationTitle, Icons.fence_outlined, [
               Text(t.labIsolationBody),

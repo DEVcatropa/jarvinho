@@ -775,4 +775,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpFailed => '无法连接。';
+
+  @override
+  String get selfTestTitle => '测试我的系统';
+
+  @override
+  String get selfTestIntro => '仅安全检查你自己的系统。';
+
+  @override
+  String get selfTestDomain => '你的域名';
+
+  @override
+  String get selfTestOwn => '这是我的系统或我有许可';
+
+  @override
+  String get selfTestRun => '运行检查';
+
+  @override
+  String get selfTestGate => '请填写域名并确认。';
+
+  @override
+  String get selfTestHeadersOk => '公开标头良好。';
+
+  @override
+  String get selfTestChecklist => 'OWASP 清单。';
+
+  @override
+  String get selfTestFailed => '检查失败。';
 }

@@ -240,5 +240,14 @@
   "mcpName": "Nom",
   "mcpAddTest": "Ajouter et tester",
   "mcpOk": "Connecté ! Outils :",
-  "mcpFailed": "Connexion impossible."
+  "mcpFailed": "Connexion impossible.",
+  "selfTestTitle": "Tester mon système",
+  "selfTestIntro": "Contrôles sûrs de votre système uniquement.",
+  "selfTestDomain": "Votre domaine",
+  "selfTestOwn": "C'est mon système ou j'ai une permission",
+  "selfTestRun": "Lancer les contrôles",
+  "selfTestGate": "Domaine et confirmation requis.",
+  "selfTestHeadersOk": "En-têtes publics corrects.",
+  "selfTestChecklist": "Checklist OWASP à revoir.",
+  "selfTestFailed": "Échec du contrôle."
 }

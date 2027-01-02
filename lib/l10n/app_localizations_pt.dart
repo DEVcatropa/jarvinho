@@ -813,6 +813,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mcpFailed => 'Não consegui conectar.';
+
+  @override
+  String get selfTestTitle => 'Testar meu próprio sistema';
+
+  @override
+  String get selfTestIntro =>
+      'Só verificações seguras, para sistema seu ou autorizado: cabeçalhos de segurança públicos, cookies e redirecionamentos, mais checklist OWASP. Sem ataques, sem payloads, nada contra terceiros.';
+
+  @override
+  String get selfTestDomain => 'Seu domínio (exemplo.com)';
+
+  @override
+  String get selfTestOwn =>
+      'Este sistema é meu, ou tenho permissão por escrito para testar';
+
+  @override
+  String get selfTestRun => 'Rodar verificações seguras';
+
+  @override
+  String get selfTestGate =>
+      'Digite seu domínio e confirme que é seu primeiro.';
+
+  @override
+  String get selfTestHeadersOk =>
+      'Cabeçalhos públicos bons. Isso não prova que o sistema é seguro.';
+
+  @override
+  String get selfTestChecklist =>
+      'Checklist OWASP para revisar com sua equipe: controle de acesso, autenticação+MFA, defesa contra injeção (consultas parametrizadas), codificação contra XSS, cookies seguros (HttpOnly/Secure/SameSite), CORS restrito, TLS/HSTS, limite de requisições, dependências atualizadas, logs/auditoria, backups testados. Corrija cada ✗ acima primeiro.';
+
+  @override
+  String get selfTestFailed => 'Verificação falhou.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
