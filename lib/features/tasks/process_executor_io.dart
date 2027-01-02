@@ -42,6 +42,7 @@ class ProcessSandboxExecutor implements SandboxExecutor {
   ProcessSandboxExecutor({
     this.workingDirectory,
     this.killGrace = const Duration(seconds: 2),
+    this.drainGrace = const Duration(seconds: 2),
     this.maxOutputChars = 20000,
     this.startProcess,
     this.extraEnvironment = const {},
@@ -54,6 +55,13 @@ class ProcessSandboxExecutor implements SandboxExecutor {
   final String? workingDirectory;
   final Duration killGrace;
 
+  /// How long to wait for stdout/stderr to drain after the process
+  /// exits. A grandchild that inherits the pipes can otherwise keep
+  /// them open (and this future hanging) long after the parent is
+  /// killed; after the grace period the subscriptions are cancelled
+  /// and the output collected so far is returned as truncated.
+  final Duration drainGrace;
+
   /// Hard cap: returned output never exceeds this many characters,
   /// truncation marker included.
   final int maxOutputChars;
@@ -64,9 +72,7 @@ class ProcessSandboxExecutor implements SandboxExecutor {
     if (!truncated && text.length <= maxOutputChars) return text;
     const marker = '\n[truncated]';
     if (maxOutputChars <= marker.length) {
-      final end = maxOutputChars < text.length
-          ? maxOutputChars
-          : text.length;
+      final end = maxOutputChars < text.length ? maxOutputChars : text.length;
       return text.substring(0, end);
     }
     final room = maxOutputChars - marker.length;
@@ -151,14 +157,25 @@ class ProcessSandboxExecutor implements SandboxExecutor {
       out.write(chunk.length <= room ? chunk : chunk.substring(0, room));
     }
 
-    final drained = Future.wait([
-      process.stdout.transform(utf8.decoder).forEach(collect),
-      process.stderr.transform(utf8.decoder).forEach(collect),
-    ]);
+    final subs = [
+      process.stdout.transform(utf8.decoder).listen(collect, onError: (_) {}),
+      process.stderr.transform(utf8.decoder).listen(collect, onError: (_) {}),
+    ];
+    final drained = Future.wait([for (final s in subs) s.asFuture<void>()]);
     final exitCode = await process.exitCode;
-    // Drain stdout/stderr fully: exitCode can complete before buffered
-    // output is delivered, which would silently drop it.
-    await drained;
+    // Drain stdout/stderr: exitCode can complete before buffered output
+    // is delivered, which would silently drop it. But never wait
+    // unboundedly - a grandchild inheriting the pipes keeps them open
+    // after the parent dies, so race the drain against a grace period
+    // and detach if it expires.
+    try {
+      await drained.timeout(drainGrace);
+    } on TimeoutException {
+      truncated = true;
+      for (final s in subs) {
+        await s.cancel();
+      }
+    }
     timeoutTimer?.cancel();
     killTimer?.cancel();
     unregister?.call();

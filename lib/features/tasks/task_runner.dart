@@ -218,14 +218,10 @@ List<String>? parseAllowedCommand(String command) {
     }
     return null;
   }
-  if (argv[0] == 'ls' &&
-      argv.length <= 2 &&
-      (argv.length == 1 || isSafeRelativePath(argv[1]))) {
-    return argv;
-  }
-  if (argv[0] == 'cat' && argv.length == 2 && isSafeRelativePath(argv[1])) {
-    return argv;
-  }
+  // Deliberately no cat/ls: a lexically safe relative path can still be
+  // (or traverse) a symlink pointing outside the workspace, and the
+  // executor has no root to confine them against. File reads go through
+  // TaskWorkspace/FileWorkspace, which refuses symlink components.
   return null;
 }
 

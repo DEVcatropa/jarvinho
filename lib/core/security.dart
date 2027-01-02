@@ -30,18 +30,20 @@ Operation classifyToolOperation(String toolName) {
   ])) {
     return Operation.write;
   }
+  // Fetching/scraping/crawling reaches the network: a read grant must
+  // not silently authorize outbound requests (SSRF/exfiltration surface).
+  if (has(['fetch', 'scrape', 'crawl'])) {
+    return Operation.network;
+  }
   if (has([
     'search',
     'get',
     'list',
     'read',
-    'fetch',
     'find',
     'query',
     'view',
     'check',
-    'scrape',
-    'crawl',
     'map',
     'parse',
     'lookup',

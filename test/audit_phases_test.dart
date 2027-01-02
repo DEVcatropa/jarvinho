@@ -46,7 +46,7 @@ void main() {
         isTrue,
       );
       expect(isAllowedCommand('git status'), isTrue);
-      expect(isAllowedCommand('cat lib/main.dart'), isTrue);
+      expect(isAllowedCommand('cat lib/main.dart'), isFalse);
     });
   });
 

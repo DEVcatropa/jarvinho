@@ -76,8 +76,6 @@ void main() {
         'flutter test test/a_test.dart',
         'git status --short',
         'git diff --stat',
-        'ls lib',
-        'cat lib/main.dart',
       ]) {
         expect(isAllowedCommand(cmd), isTrue, reason: cmd);
       }
