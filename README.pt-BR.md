@@ -209,6 +209,15 @@ nenhuma. Guia completo em linguagem simples:
   verificados nem restaura permissões, isolamento por tarefa e um
   [modelo de ameaças](docs/THREAT_MODEL.md) escrito.
 
+- 📊 **Desempenho de defesa, com evidências:** o gráfico abaixo conta
+  os casos de teste de segurança que realmente existem neste
+  repositório, por área — números reais e reproduzíveis, gerados por
+  `tool/generate_previews.py`, nunca uma porcentagem de defesa
+  inventada. Simulação de ataque só no Laboratório de Defesa
+  autorizado, contra o seu próprio ambiente de testes.
+
+  ![Gráfico de desempenho de defesa: casos de teste de segurança por área](docs/screenshots/defense-performance.svg)
+
 ### Idiomas e privacidade
 
 - 🌍 Seis idiomas embutidos (English, Português (Brasil), Español,
@@ -326,3 +335,5 @@ problemas de segurança de forma privada, como descrito no
 [MIT](LICENSE)
 
 *O Jarvinho é um projeto da comunidade e não é afiliado à Marvel nem a nenhum estúdio de cinema.*
+
+<p align="center"><sub>Criado por A.Catropa</sub></p>
