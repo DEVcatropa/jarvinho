@@ -170,17 +170,17 @@ Integridade, compatibilidade e rollback.
 
 ## P2 — Autonomia, planejamento e múltiplos agentes
 
-### 23. Autocrítica (23)
+### 23. Autocrítica (23) **[implementado: detector local de contradições (negação/antônimos/números) no orquestrador; aprovação do verificador não sobrescreve contradição]**
 Identificar contradições antes de entregar.
 - **Aceitação:** resposta contraditória em benchmark é sinalizada/corrigida.
 - **Implementação:** passo de verificação no orquestrador. **[parcial: #64]**
 
-### 24. Detecção de alucinação (24)
+### 24. Detecção de alucinação (24) **[implementado: afirmações factuais marcadas sem fonte/citação inválida/número fora da fonte; com fontes, não suportada rejeita]**
 Conferir afirmações importantes com fontes/ferramentas.
 - **Aceitação:** afirmação sem fonte é marcada como não verificada.
 - **Implementação:** Researcher (Firecrawl) como verificador. **[parcial: #60]**
 
-### 25. Aprendizado com erros (25)
+### 25. Aprendizado com erros (25) **[implementado: memória técnica de falhas persistida (redigida, limitada), notas na próxima tentativa, solução falha idêntica não repete]**
 Registrar falhas; não repetir solução que já deu errado.
 - **Aceitação:** erro registrado influencia próxima tentativa (teste).
 - **Implementação:** memória técnica de falhas. **[parcial: #64 aprendizado]**
@@ -191,7 +191,7 @@ Objetivos grandes em tarefas menores com dependências.
   dependência bloqueia dependentes.
 - **Implementação:** grafo de tarefas no orquestrador.
 
-### 27. Estimativa de confiança (27)
+### 27. Estimativa de confiança (27) **[implementado: confiança por evidência com tetos (sem evidência ≤35%, auto-verificado ≤65%), incerteza declarada, Brier]**
 Informar quando não há evidência suficiente.
 - **Aceitação:** resposta sem evidência declara incerteza; calibração medida.
 - **Implementação:** campo de confiança ligado a evidências, não a "tom".
@@ -238,17 +238,17 @@ Docs e diagramas sincronizados com código.
 - **Aceitação:** PR que muda API pública sem doc é sinalizado.
 - **Implementação:** checagem no CI + geração assistida.
 
-### 36. Autonomia controlada
+### 36. Autonomia controlada **[implementado: matriz em docs/AUTONOMY.md + decideAutonomy aplicado no tool loop; delete/irreversível exige aprovação por chamada, sem canal falha fechado]**
 Definir o que conclui sozinho × exige aprovação humana.
 - **Aceitação:** matriz de autonomia por operação publicada e aplicada.
 - **Implementação:** sobre permissões (item 2).
 
-### 37. Planejamento adaptativo
+### 37. Planejamento adaptativo **[implementado: replan do coordenador após falha, orçamento maxReplans + tentativas/chamadas limitados, para e reporta]**
 Replanejar quando etapa falhar, sem ciclo infinito.
 - **Aceitação:** limite de replans; esgotado, para e reporta.
 - **Implementação:** orçamento de tentativas. **[parcial: #64]**
 
-### 38. Verificação independente
+### 38. Verificação independente **[implementado: verificador ≠ executor real (failover-aware) e ≠ coordenador quando possível; auto-verificação sinalizada e confiança limitada]**
 Agente diferente revisa o executor.
 - **Aceitação:** verificador ≠ executor quando há 2+ provedores; auto-verificação sinalizada.
 - **Implementação:** Evaluator agent. **[parcial: #64, #68]**
@@ -258,7 +258,7 @@ Não perder informação importante; troca de modelo preserva contexto.
 - **Aceitação:** conversa longa resumida sem perder decisões/preferências.
 - **Implementação:** sumarização + memória (itens 12–13). **[parcial: #27 histórico]**
 
-### 40. Benchmark de autonomia
+### 40. Benchmark de autonomia **[implementado: suíte padrão reproduzível + placar (sem intervenção, falhas, concluiu sem evidência, Brier) sobre autoavaliação]**
 Medir tarefas concluídas sem intervenção, falhas e "concluiu sem evidência".
 - **Aceitação:** suíte de tarefas padrão com placar reproduzível.
 - **Implementação:** sobre autoavaliação. **[parcial: #68]**

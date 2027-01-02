@@ -34,6 +34,33 @@ Backlog batch C (#31, #39, #41, #42, #43):
   only from verifying, with evidence, when every step is approved.
   Cancellation shows as requested until the runner actually stops.
 
+Backlog P2 batch A (#23, #24, #25, #27, #36, #37, #38, #40):
+
+- Self-critique: local contradiction detection (negation/antonym/numeric)
+  in the orchestrator; a verifier approval never overrides a contradiction
+  in the delivered answer.
+- Hallucination marking: factual claims without a supporting source,
+  with invented/out-of-range citations, invented URLs or numbers absent
+  from the cited source are marked unverified; when sources are provided,
+  unsupported claims reject the answer.
+- Learning from errors: persisted, redacted, bounded failure memory;
+  known failures are fed to the next attempt as untrusted notes and an
+  identical known-failed solution is never re-delivered as a fix.
+- Confidence: evidence-based score with hard caps (no evidence, self-
+  verified, contradictions), uncertainty declared when low, Brier
+  calibration in the benchmark.
+- Controlled autonomy: published matrix (`docs/AUTONOMY.md`) enforced in
+  the MCP tool loop; delete and irreversible/external actions need
+  per-call human approval and fail closed without an approval channel.
+- Adaptive planning: coordinator replans around verification failures
+  within a bounded replan/attempt/call budget, then stops and reports.
+- Independent verification: verifier differs from the provider that
+  actually executed (failover-aware) and from the coordinator when
+  possible; self-verification is flagged and caps confidence.
+- Autonomy benchmark: fixed standard suite and reproducible scoreboard
+  (completed without intervention, failures, claimed-complete-without-
+  evidence, calibration) over self-evaluation records.
+
 Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
 
 - Replay protection: persisted, hashed idempotency-key registry; the same
