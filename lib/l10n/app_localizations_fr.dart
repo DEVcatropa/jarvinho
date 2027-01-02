@@ -536,4 +536,116 @@ class AppLocalizationsFr extends AppLocalizations {
   String voiceCommandPromptNotFound(String name) {
     return 'Aucun prompt nommé « $name » trouvé. Ouvrez la bibliothèque de prompts pour voir les noms.';
   }
+
+  @override
+  String get navLab => 'Labo de Défense';
+
+  @override
+  String get labIntro =>
+      'Un coin d\'entraînement défensif : apprenez comment fonctionnent les schémas de vulnérabilité courants et comment le correctif les arrête. Usage autorisé uniquement, données synthétiques uniquement, et rien ici n\'exécute de payload.';
+
+  @override
+  String get labAupTitle => 'Utilisation acceptable';
+
+  @override
+  String get labAupBody =>
+      'J\'utiliserai ce labo uniquement pour apprendre la défense, uniquement avec les données synthétiques fournies, et jamais contre des systèmes que je ne possède pas ou sans autorisation écrite. Je comprends que les actions sont enregistrées dans le journal d\'audit.';
+
+  @override
+  String get labAupAccept => 'J\'accepte';
+
+  @override
+  String labAupAccepted(String date) {
+    return 'Accepté le $date. Enregistré sur cet appareil.';
+  }
+
+  @override
+  String get labLocked =>
+      'Acceptez la politique d\'utilisation ci-dessus pour débloquer le labo.';
+
+  @override
+  String get labSyntheticTitle => 'Données synthétiques uniquement';
+
+  @override
+  String get labSyntheticBody =>
+      'Chaque enregistrement ci-dessous a été inventé sur cet appareil. Ne saisissez jamais de vraies données personnelles, de vrais identifiants ou des données de production dans le labo.';
+
+  @override
+  String get labRegenerate => 'Régénérer les données synthétiques';
+
+  @override
+  String get labScenariosTitle => 'Simulation de schémas';
+
+  @override
+  String get labScenariosBody =>
+      'Chaque scénario décrit un schéma de vulnérabilité en mots et compte combien d\'enregistrements synthétiques il atteindrait, avec ou sans la défense. Le schéma n\'est jamais exécuté.';
+
+  @override
+  String get labPatternLabel => 'Schéma';
+
+  @override
+  String get labDefenseLabel => 'Défense';
+
+  @override
+  String get labDefenseToggle => 'Défense activée';
+
+  @override
+  String get labSimulate => 'Simuler';
+
+  @override
+  String labResultBlocked(int total) {
+    return 'Bloqué : 0 enregistrement synthétique atteint sur $total.';
+  }
+
+  @override
+  String labResultExposed(int exposed, int total) {
+    return 'Exposé : $exposed enregistrements synthétiques sur $total seraient atteints. Activez la défense et simulez à nouveau.';
+  }
+
+  @override
+  String get labIsolationTitle => 'Contrôle d\'isolation';
+
+  @override
+  String get labIsolationBody =>
+      'Les mêmes garde-fous qu\'un labo complet (docs/SECURITY_LAB.md), vérifiés ici : politique acceptée, données synthétiques, pas de réseau, pas de payloads, audit activé.';
+
+  @override
+  String get labIsolationCheck => 'Lancer le contrôle d\'isolation';
+
+  @override
+  String get labCheckAup => 'Politique d\'utilisation acceptée';
+
+  @override
+  String get labCheckSynthetic => 'Données synthétiques uniquement';
+
+  @override
+  String get labCheckNoNetwork => 'Le labo n\'utilise pas le réseau';
+
+  @override
+  String get labCheckNoPayloads => 'Schémas décrits, jamais exécutés';
+
+  @override
+  String get labCheckAudit => 'Audit activé';
+
+  @override
+  String get labAuditTitle => 'Événements d\'audit';
+
+  @override
+  String get labAuditEmpty => 'Aucun événement de labo pour l\'instant.';
+
+  @override
+  String get labEventAup => 'Politique d\'utilisation acceptée';
+
+  @override
+  String get labEventSimulation => 'Simulation lancée';
+
+  @override
+  String get labEventRegenerated => 'Données synthétiques régénérées';
+
+  @override
+  String get labEventIsolation => 'Contrôle d\'isolation lancé';
+
+  @override
+  String get labDocsNote =>
+      'Vous lancez votre propre labo complet ? docs/SECURITY_LAB.md du projet décrit l\'architecture : une bordure HTTPS (ports 80/443 uniquement), un réseau interne isolé sans sortie, OAuth2/OIDC avec MFA, acceptation d\'utilisation, données synthétiques uniquement et audit persistant.';
 }

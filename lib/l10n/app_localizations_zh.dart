@@ -509,4 +509,114 @@ class AppLocalizationsZh extends AppLocalizations {
   String voiceCommandPromptNotFound(String name) {
     return '未找到名为“$name”的提示词。打开提示词库查看名称。';
   }
+
+  @override
+  String get navLab => '防御实验室';
+
+  @override
+  String get labIntro =>
+      '防御训练区：了解常见漏洞模式如何运作以及修复如何阻止它们。仅限授权使用，仅使用合成数据，这里永远不会运行任何载荷。';
+
+  @override
+  String get labAupTitle => '可接受使用';
+
+  @override
+  String get labAupBody =>
+      '我只会用这个实验室学习防御，只使用提供的合成数据，绝不针对我不拥有或没有书面许可测试的系统。我理解实验室操作会记录在下面的审计列表中。';
+
+  @override
+  String get labAupAccept => '我接受';
+
+  @override
+  String labAupAccepted(String date) {
+    return '已于 $date 接受。保存在此设备上。';
+  }
+
+  @override
+  String get labLocked => '接受上面的可接受使用政策以解锁实验室。';
+
+  @override
+  String get labSyntheticTitle => '仅合成数据';
+
+  @override
+  String get labSyntheticBody => '下面的每条记录都是在此设备上虚构的。切勿在实验室中输入真实个人数据、真实凭据或生产数据。';
+
+  @override
+  String get labRegenerate => '重新生成合成数据';
+
+  @override
+  String get labScenariosTitle => '模式模拟';
+
+  @override
+  String get labScenariosBody =>
+      '每个场景用文字描述一种漏洞模式，并计算在开启或关闭防御时它会触及多少条合成记录。该模式永远不会被执行。';
+
+  @override
+  String get labPatternLabel => '模式';
+
+  @override
+  String get labDefenseLabel => '防御';
+
+  @override
+  String get labDefenseToggle => '开启防御';
+
+  @override
+  String get labSimulate => '模拟';
+
+  @override
+  String labResultBlocked(int total) {
+    return '已阻止：$total 条合成记录中触及 0 条。';
+  }
+
+  @override
+  String labResultExposed(int exposed, int total) {
+    return '已暴露：$total 条合成记录中有 $exposed 条会被触及。开启防御后再次模拟。';
+  }
+
+  @override
+  String get labIsolationTitle => '隔离检查';
+
+  @override
+  String get labIsolationBody =>
+      '与完整实验室相同的防护（docs/SECURITY_LAB.md），在此检查：已接受政策、合成数据、无网络、无载荷、审计开启。';
+
+  @override
+  String get labIsolationCheck => '运行隔离检查';
+
+  @override
+  String get labCheckAup => '已接受可接受使用政策';
+
+  @override
+  String get labCheckSynthetic => '仅合成数据';
+
+  @override
+  String get labCheckNoNetwork => '实验室不使用网络';
+
+  @override
+  String get labCheckNoPayloads => '模式仅描述，永不执行';
+
+  @override
+  String get labCheckAudit => '审计记录开启';
+
+  @override
+  String get labAuditTitle => '审计事件';
+
+  @override
+  String get labAuditEmpty => '尚无实验室事件。';
+
+  @override
+  String get labEventAup => '已接受可接受使用政策';
+
+  @override
+  String get labEventSimulation => '已运行模拟';
+
+  @override
+  String get labEventRegenerated => '已重新生成合成数据';
+
+  @override
+  String get labEventIsolation => '已运行隔离检查';
+
+  @override
+  String get labDocsNote =>
+      '要运行自己的完整实验室？项目中的 docs/SECURITY_LAB.md 描述了架构：一个 HTTPS 边缘（仅 80/443 端口）、无出口的隔离内部网络、带 MFA 的 OAuth2/OIDC、可接受使用接受、仅合成数据和持久审计记录。';
 }

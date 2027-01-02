@@ -22,7 +22,8 @@ class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.app, this.onOpenTab});
   final AppController app;
 
-  /// Switches the home tab (0 chat, 1 interview, 2 GitHub, 3 settings)
+  /// Switches the home tab (0 chat, 1 interview, 2 GitHub, 3 lab,
+  /// 4 settings)
   /// for voice
   /// commands like "abre as configurações". Null in tests that show the
   /// chat alone; navigation commands then do nothing.
@@ -321,7 +322,7 @@ class _ChatScreenState extends State<ChatScreen> {
       case VoiceIntent.openGithub:
         widget.onOpenTab?.call(2);
       case VoiceIntent.openSettings:
-        widget.onOpenTab?.call(3);
+        widget.onOpenTab?.call(4);
       case VoiceIntent.summarizePullRequest:
         // The GitHub tab lists the open pull requests and can summarize
         // them; the spoken number is kept in the command for the PR
@@ -362,6 +363,8 @@ class _ChatScreenState extends State<ChatScreen> {
         }
       case VoiceIntent.startInterview:
         widget.onOpenTab?.call(1);
+      case VoiceIntent.openDefenseLab:
+        widget.onOpenTab?.call(3);
     }
   }
 

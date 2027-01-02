@@ -534,6 +534,118 @@ class AppLocalizationsPt extends AppLocalizations {
   String voiceCommandPromptNotFound(String name) {
     return 'Nenhum prompt chamado \"$name\" foi encontrado. Abra a biblioteca de prompts para ver os nomes.';
   }
+
+  @override
+  String get navLab => 'Laboratório de Defesa';
+
+  @override
+  String get labIntro =>
+      'Um canto de treino defensivo: aprenda como padrões comuns de vulnerabilidade funcionam e como a correção os impede. Só uso autorizado, só dados sintéticos, e nada aqui executa payload.';
+
+  @override
+  String get labAupTitle => 'Uso aceitável';
+
+  @override
+  String get labAupBody =>
+      'Usarei este laboratório só para aprender defesa, só com os dados sintéticos fornecidos, e nunca contra sistemas que não são meus ou que não tenho permissão escrita para testar. Entendo que as ações no laboratório são registradas na lista de auditoria abaixo.';
+
+  @override
+  String get labAupAccept => 'Eu aceito';
+
+  @override
+  String labAupAccepted(String date) {
+    return 'Aceito em $date. Guardado neste aparelho.';
+  }
+
+  @override
+  String get labLocked =>
+      'Aceite a política de uso aceitável acima para desbloquear o laboratório.';
+
+  @override
+  String get labSyntheticTitle => 'Só dados sintéticos';
+
+  @override
+  String get labSyntheticBody =>
+      'Cada registro abaixo foi inventado neste aparelho. Nunca digite dados pessoais reais, credenciais reais ou dados de produção no laboratório.';
+
+  @override
+  String get labRegenerate => 'Gerar novos dados sintéticos';
+
+  @override
+  String get labScenariosTitle => 'Simulação de padrões';
+
+  @override
+  String get labScenariosBody =>
+      'Cada cenário descreve um padrão de vulnerabilidade em palavras e conta quantos registros sintéticos ele alcançaria, com a defesa ligada ou desligada. O padrão nunca é executado.';
+
+  @override
+  String get labPatternLabel => 'Padrão';
+
+  @override
+  String get labDefenseLabel => 'Defesa';
+
+  @override
+  String get labDefenseToggle => 'Defesa ligada';
+
+  @override
+  String get labSimulate => 'Simular';
+
+  @override
+  String labResultBlocked(int total) {
+    return 'Bloqueado: 0 de $total registros sintéticos alcançados.';
+  }
+
+  @override
+  String labResultExposed(int exposed, int total) {
+    return 'Exposto: $exposed de $total registros sintéticos seriam alcançados. Ligue a defesa e simule de novo.';
+  }
+
+  @override
+  String get labIsolationTitle => 'Checagem de isolamento';
+
+  @override
+  String get labIsolationBody =>
+      'As mesmas proteções de um laboratório completo (docs/SECURITY_LAB.md), checadas aqui: política aceita, dados sintéticos, sem rede, sem payloads, auditoria ligada.';
+
+  @override
+  String get labIsolationCheck => 'Rodar checagem de isolamento';
+
+  @override
+  String get labCheckAup => 'Política de uso aceitável aceita';
+
+  @override
+  String get labCheckSynthetic => 'Só dados sintéticos';
+
+  @override
+  String get labCheckNoNetwork => 'Laboratório não usa rede';
+
+  @override
+  String get labCheckNoPayloads => 'Padrões descritos, nunca executados';
+
+  @override
+  String get labCheckAudit => 'Auditoria ligada';
+
+  @override
+  String get labAuditTitle => 'Eventos de auditoria';
+
+  @override
+  String get labAuditEmpty => 'Nenhum evento do laboratório ainda.';
+
+  @override
+  String get labEventAup => 'Política de uso aceitável aceita';
+
+  @override
+  String get labEventSimulation => 'Simulação rodada';
+
+  @override
+  String get labEventRegenerated => 'Dados sintéticos regenerados';
+
+  @override
+  String get labEventIsolation => 'Checagem de isolamento rodada';
+
+  @override
+  String get labDocsNote =>
+      'Vai rodar um laboratório completo seu? O docs/SECURITY_LAB.md do projeto descreve a arquitetura: uma borda HTTPS (só portas 80/443), rede interna isolada sem saída para a internet, OAuth2/OIDC com MFA, aceite de uso, só dados sintéticos e auditoria persistente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
