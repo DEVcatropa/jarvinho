@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('write/execute unchecked by default, cancel disabled', (
+  testWidgets('write/execute/delete unchecked by default, cancel disabled', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'locale': 'en'});
@@ -27,9 +27,14 @@ void main() {
     final boxes = tester
         .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
         .toList();
-    expect(boxes, hasLength(2));
+    expect(boxes, hasLength(3));
     expect(boxes.every((b) => b.value == false), isTrue);
     expect(find.text('Allow running allowlisted commands'), findsOneWidget);
+    // Deletion consent is separate and off by default.
+    expect(
+      find.textContaining('Allow rollback to delete files'),
+      findsOneWidget,
+    );
     final cancel = tester.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'Cancel'),
     );

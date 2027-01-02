@@ -4,6 +4,8 @@ import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../core/security/idempotency.dart';
 import '../../core/security/permission_audit.dart';
+import 'rollback.dart';
+import 'task_graph.dart';
 import 'task_recovery.dart';
 import 'task_ui_state.dart' show TaskUiPhase;
 
@@ -11,7 +13,8 @@ export '../../core/cancellation.dart'
     show CancellationToken, CancelledException;
 import '../../core/security.dart';
 
-export '../../core/security.dart' show Operation;
+export '../../core/security.dart'
+    show Operation, isAllowedCommand, isSafeRelativePath, parseAllowedCommand;
 
 enum StepKind { read, proposeChange, runTest, sensitive }
 
@@ -31,13 +34,27 @@ enum VerificationState {
 enum ExecutionPhase { planning, proposal, execution }
 
 class TaskStep {
-  const TaskStep(this.title, this.kind, {this.command, this.path});
+  const TaskStep(
+    this.title,
+    this.kind, {
+    this.command,
+    this.path,
+    this.id,
+    this.dependsOn = const {},
+  });
   final String title;
   final StepKind kind;
   final String? command;
 
   /// Workspace-relative file for READ/CHANGE steps, when the plan named one.
   final String? path;
+
+  /// Plan-graph id (backlog #26); null for a plain sequential plan.
+  final String? id;
+
+  /// Ids of steps that must finish approved before this one runs.
+  /// A failed dependency blocks this step (never executed).
+  final Set<String> dependsOn;
 }
 
 class StepResult {
@@ -154,84 +171,6 @@ class DenyingExecutor implements SandboxExecutor {
   );
 }
 
-const _sensitiveNames = {
-  '.env',
-  'id_rsa',
-  'id_ed25519',
-  'credentials',
-  'secrets',
-  '.git',
-  '.ssh',
-  '.aws',
-  '.gnupg',
-  '.netrc',
-};
-
-/// A workspace-relative path is safe only if it cannot escape the root,
-/// reach dotfiles/secrets, or smuggle shell/URL tricks.
-bool isSafeRelativePath(String path) {
-  final p = path.trim();
-  if (p.isEmpty || p.length > 512) return false;
-  if (p.startsWith('/') || p.startsWith('~') || p.contains('\\')) return false;
-  if (RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*:').hasMatch(p)) return false;
-  if (p.contains('\n') || p.contains('\r') || p.contains('\x00')) return false;
-  for (final part in p.split('/')) {
-    if (part.isEmpty || part == '.' || part == '..') return false;
-    if (part.startsWith('.') || part.startsWith('-')) return false;
-    if (_sensitiveNames.contains(part.toLowerCase())) return false;
-  }
-  return true;
-}
-
-/// Strict allowlist parser: returns argv for an allowed read/test command
-/// or null. No shell is ever involved, so metacharacters, extra lines,
-/// command substitution, dangerous flags and sensitive paths all fail.
-List<String>? parseAllowedCommand(String command) {
-  final c = command.trim();
-  if (c.isEmpty || c.contains('\n') || c.contains('\r')) return null;
-  if (RegExp(
-    r'[;&|><`$(){}*?!#"'
-    "'"
-    ']',
-  ).hasMatch(c)) {
-    return null;
-  }
-  final argv = c.split(RegExp(r'\s+'));
-  bool safeArgs(List<String> args, {Set<String> flags = const {}}) =>
-      args.every((a) => flags.contains(a) || isSafeRelativePath(a));
-  switch (argv.join(' ')) {
-    case 'flutter analyze':
-    case 'dart analyze':
-      return argv;
-  }
-  if (argv.length >= 2 &&
-      argv[1] == 'test' &&
-      (argv[0] == 'flutter' || argv[0] == 'dart')) {
-    return safeArgs(argv.sublist(2)) ? argv : null;
-  }
-  if (argv[0] == 'git' && argv.length >= 2) {
-    if (argv[1] == 'status' &&
-        safeArgs(argv.sublist(2), flags: {'--short', '--porcelain'})) {
-      return argv;
-    }
-    if (argv[1] == 'diff' &&
-        safeArgs(
-          argv.sublist(2),
-          flags: {'--stat', '--name-only', '--cached'},
-        )) {
-      return argv;
-    }
-    return null;
-  }
-  // Deliberately no cat/ls: a lexically safe relative path can still be
-  // (or traverse) a symlink pointing outside the workspace, and the
-  // executor has no root to confine them against. File reads go through
-  // TaskWorkspace/FileWorkspace, which refuses symlink components.
-  return null;
-}
-
-bool isAllowedCommand(String command) => parseAllowedCommand(command) != null;
-
 /// Real file access for READ/CHANGE steps. Implementations must confine
 /// paths to a root (see [isSafeRelativePath]); null workspace means file
 /// steps are proposals only and are reported as not executed.
@@ -240,7 +179,9 @@ abstract class TaskWorkspace {
   Future<bool> writeFile(String path, String content);
 }
 
-class InMemoryWorkspace implements TaskWorkspace {
+/// In-memory workspace for tests and proposals; deletable so a
+/// creating patch can be rolled back (#30).
+class InMemoryWorkspace implements DeletableWorkspace {
   InMemoryWorkspace([Map<String, String>? files]) : files = {...?files};
   final Map<String, String> files;
   @override
@@ -251,6 +192,12 @@ class InMemoryWorkspace implements TaskWorkspace {
     if (!isSafeRelativePath(path)) return false;
     files[path] = content;
     return true;
+  }
+
+  @override
+  Future<bool> deleteFile(String path) async {
+    if (!isSafeRelativePath(path)) return false;
+    return files.remove(path) != null;
   }
 }
 
@@ -466,8 +413,11 @@ class SupervisedTaskRunner {
 
   /// Ceiling of operations this runner may ever perform. Default is
   /// read-only: execute/write are denied unless the caller raises the
-  /// ceiling AND authorizes them per task in [run]. Delete/network are
-  /// never granted by default and no step here performs them.
+  /// ceiling AND authorizes them per task in [run]. Delete is never
+  /// granted by default: rollback may delete a file the patch itself
+  /// created only when [Operation.delete] is in the effective set;
+  /// write + execute alone never delete. Network is never granted
+  /// by default and no step here performs it.
   final Set<Operation> permissions;
 
   /// Replay protection for sensitive steps (backlog #8). When wired, a
@@ -491,6 +441,26 @@ class SupervisedTaskRunner {
   final _writeLock = AsyncMutex();
 
   void _phase(TaskUiPhase phase) => onPhase?.call(phase);
+
+  /// Authorization set for a rollback: [effective] unchanged, except
+  /// that deleting a patch-created file also honours the permission
+  /// audit — a revoked `task_runner.rollback`/`Operation.delete`
+  /// strips delete (default-deny), and the use/denial is recorded.
+  Future<Set<Operation>> _rollbackAuthorized(
+    Set<Operation> effective,
+    List<FileSnapshot> snapshots,
+  ) async {
+    final deletesCreated = snapshots.any((snap) => snap.before == null);
+    if (!deletesCreated) return effective;
+    const tool = 'task_runner.rollback';
+    if (!effective.contains(Operation.delete) ||
+        (permissionAudit?.isRevoked(tool, Operation.delete) ?? false)) {
+      await permissionAudit?.recordDenied(tool, Operation.delete);
+      return effective.difference({Operation.delete});
+    }
+    await permissionAudit?.recordUse(tool, Operation.delete);
+    return effective;
+  }
 
   void _log(
     List<AuditEvent> audit,
@@ -532,12 +502,30 @@ class SupervisedTaskRunner {
         'user',
         'In $language, plan this task as lines "READ: <relative/path>", '
             '"CHANGE: <relative/path> :: <what to change>", '
-            '"TEST: <command>", "SENSITIVE: ...". Max 8 lines.\nTask: $task',
+            '"TEST: <command>", "SENSITIVE: ...". Max 8 lines. '
+            'When a step needs an earlier step finished first, append '
+            '"[id=<name> depends=<name>,<name>]" to its line and give '
+            'the earlier step its own "[id=<name>]".\nTask: $task',
       ),
     ], token: token);
     final steps = <TaskStep>[];
+    // Hierarchical plan graph (#26): optional [id=x depends=y,z] suffix.
+    final graphSuffix = RegExp(
+      r'\[id=([A-Za-z0-9_-]+)(?:\s+depends=([A-Za-z0-9_,-]+))?\]\s*$',
+    );
     for (final line in reply.split('\n')) {
-      final t = line.trim();
+      var t = line.trim();
+      String? id;
+      var dependsOn = const <String>{};
+      final suffix = graphSuffix.firstMatch(t);
+      if (suffix != null) {
+        id = suffix.group(1);
+        final deps = suffix.group(2);
+        if (deps != null) {
+          dependsOn = deps.split(',').where((d) => d.isNotEmpty).toSet();
+        }
+        t = t.substring(0, suffix.start).trim();
+      }
       if (t.startsWith('READ:')) {
         final path = t.substring(5).trim().split(RegExp(r'\s+')).first;
         steps.add(
@@ -545,6 +533,8 @@ class SupervisedTaskRunner {
             t.substring(5).trim(),
             StepKind.read,
             path: isSafeRelativePath(path) ? path : null,
+            id: id,
+            dependsOn: dependsOn,
           ),
         );
       } else if (t.startsWith('CHANGE:')) {
@@ -555,13 +545,30 @@ class SupervisedTaskRunner {
             rest,
             StepKind.proposeChange,
             path: isSafeRelativePath(path) ? path : null,
+            id: id,
+            dependsOn: dependsOn,
           ),
         );
       } else if (t.startsWith('TEST:')) {
         final cmd = t.substring(5).trim();
-        steps.add(TaskStep(cmd, StepKind.runTest, command: cmd));
+        steps.add(
+          TaskStep(
+            cmd,
+            StepKind.runTest,
+            command: cmd,
+            id: id,
+            dependsOn: dependsOn,
+          ),
+        );
       } else if (t.startsWith('SENSITIVE:')) {
-        steps.add(TaskStep(t.substring(10).trim(), StepKind.sensitive));
+        steps.add(
+          TaskStep(
+            t.substring(10).trim(),
+            StepKind.sensitive,
+            id: id,
+            dependsOn: dependsOn,
+          ),
+        );
       }
     }
     return steps.take(8).toList();
@@ -669,6 +676,55 @@ class SupervisedTaskRunner {
       }
     }
 
+    // Hierarchical plan graph (#26): validate dependencies and run in
+    // topological order. An invalid graph (cycle, unknown or duplicate
+    // id) executes nothing. Steps without ids get positional ids only
+    // when some step declares dependencies.
+    if (steps.any((s) => s.dependsOn.isNotEmpty || s.id != null)) {
+      try {
+        final named = [
+          for (var i = 0; i < steps.length; i++)
+            TaskStep(
+              steps[i].title,
+              steps[i].kind,
+              command: steps[i].command,
+              path: steps[i].path,
+              id: steps[i].id ?? 'step${i + 1}',
+              dependsOn: steps[i].dependsOn,
+            ),
+        ];
+        final graph = TaskGraph([
+          for (final s in named)
+            PlanNode(id: s.id!, title: s.title, dependsOn: s.dependsOn),
+        ]);
+        final byId = {for (final s in named) s.id!: s};
+        steps = [for (final n in graph.executionOrder) byId[n.id]!];
+        _log(
+          audit,
+          'requested',
+          const TaskStep('plan graph', StepKind.read),
+          'order: ${steps.map((s) => s.id).join(' -> ')}',
+        );
+      } on ArgumentError catch (e) {
+        const step = TaskStep('plan graph', StepKind.read);
+        _log(audit, 'denied', step, 'invalid plan graph: ${e.message}');
+        return TaskReport(
+          [
+            StepResult.of(
+              step,
+              VerificationState.rejected,
+              'invalid plan graph (${e.message}); nothing executed',
+            ),
+          ],
+          'conclusion: rejected; invalid plan graph',
+          auditLog: audit,
+        );
+      }
+    }
+    // Snapshots of patches applied by CHANGE steps in this run, for
+    // selective rollback (#30) if a later test step fails.
+    final appliedSnapshots = <FileSnapshot>[];
+
     Future<void> persist(List<StepResult?> results, {bool done = false}) async {
       final store = checkpoints;
       if (store == null) return;
@@ -723,6 +779,23 @@ class SupervisedTaskRunner {
           phase: ExecutionPhase.execution,
           evidence: prior.evidence,
         );
+        continue;
+      }
+      // A dependency that did not finish approved blocks this step:
+      // it is never executed (#26).
+      final blocker = step.dependsOn.where((d) {
+        final idx = steps.indexWhere((s) => s.id == d);
+        return idx < 0 || results[idx]?.state != VerificationState.approved;
+      }).firstOrNull;
+      if (blocker != null) {
+        _log(audit, 'denied', step, 'blocked by dependency $blocker');
+        results[i] = StepResult.of(
+          step,
+          VerificationState.notExecuted,
+          'blocked: dependency $blocker did not finish approved; '
+          'step not executed',
+        );
+        await persist(results);
         continue;
       }
       _log(audit, 'requested', step, step.kind.name);
@@ -793,6 +866,7 @@ class SupervisedTaskRunner {
           effective,
           audit,
           idempotencyKey: '$taskId:step$i:epoch$epoch',
+          appliedSnapshots: appliedSnapshots,
         ),
         StepKind.sensitive => await _sensitive(step),
         StepKind.runTest => await _runTestWithFixes(
@@ -806,6 +880,34 @@ class SupervisedTaskRunner {
         ),
       };
       _phase(TaskUiPhase.verifying);
+      // Automatic selective rollback (#30): a test step that fails
+      // after CHANGE steps applied patches in this run reverts those
+      // patches — only files still holding exactly what we wrote; a
+      // file changed by the user in the meantime is left untouched.
+      // Deleting a file the patch created additionally requires
+      // Operation.delete in the effective set (default-deny: write +
+      // execute alone never delete); see rollbackSnapshots.
+      if (step.kind == StepKind.runTest &&
+          results[i]!.state != VerificationState.approved &&
+          results[i]!.state != VerificationState.notExecuted &&
+          appliedSnapshots.isNotEmpty &&
+          workspace != null) {
+        final report = await rollbackSnapshots(
+          workspace!,
+          appliedSnapshots,
+          authorized: await _rollbackAuthorized(effective, appliedSnapshots),
+        );
+        _log(audit, 'executed', step, report.summary);
+        final r = results[i]!;
+        results[i] = StepResult.of(
+          r.step,
+          r.state,
+          '${r.output}\n${report.summary}',
+          phase: r.phase,
+          evidence: '${r.evidence ?? ''} ${report.summary}'.trim(),
+        );
+        appliedSnapshots.clear();
+      }
       await persist(results);
     }
     _phase(TaskUiPhase.verifying);
@@ -886,6 +988,7 @@ class SupervisedTaskRunner {
     Set<Operation> effective,
     List<AuditEvent> audit, {
     required String idempotencyKey,
+    List<FileSnapshot>? appliedSnapshots,
   }) async {
     final ws = workspace, path = step.path;
     if (ws == null || path == null) {
@@ -933,6 +1036,7 @@ class SupervisedTaskRunner {
       token,
       audit,
       idempotencyKey: idempotencyKey,
+      appliedSnapshots: appliedSnapshots,
     );
   }
 
@@ -945,6 +1049,7 @@ class SupervisedTaskRunner {
     CancellationToken? token,
     List<AuditEvent> audit, {
     required String idempotencyKey,
+    List<FileSnapshot>? appliedSnapshots,
   }) async {
     // Defense in depth: applying a patch is a write, whoever asked.
     // The fix-round path reaches here from a TEST step, so the step's
@@ -1020,6 +1125,7 @@ class SupervisedTaskRunner {
     // Recovery: if a previous run already applied this exact patch (crash
     // after write, before checkpoint), verify and report approved without
     // writing again.
+    final existedBefore = await ws.readFile(patch.path) != null;
     final currentBeforeClaim = await ws.readFile(patch.path) ?? '';
     if (currentBeforeClaim == approvedAfter &&
         approvedBefore != approvedAfter) {
@@ -1090,6 +1196,9 @@ class SupervisedTaskRunner {
             'got ${verified == null ? 'null' : 'hash=${contentHash(verified)}'}',
       );
     }
+    appliedSnapshots?.add(
+      FileSnapshot.ofPatch(patch, existedBefore: existedBefore),
+    );
     await idempotency?.complete(
       scope: 'task_runner.patch',
       key: idempotencyKey,
@@ -1185,6 +1294,7 @@ class SupervisedTaskRunner {
     }
     var result = firstResult;
     var rounds = 0;
+    final fixSnapshots = <FileSnapshot>[];
     while (result.state == VerificationState.rejected &&
         rounds < maxFixRounds) {
       rounds++;
@@ -1270,6 +1380,7 @@ class SupervisedTaskRunner {
         token,
         audit,
         idempotencyKey: '$idempotencyKey:fix$rounds',
+        appliedSnapshots: fixSnapshots,
       );
       if (applied.state != VerificationState.approved) {
         // Never retest an unapplied fix and call the result meaningful.
@@ -1292,12 +1403,29 @@ class SupervisedTaskRunner {
       }
       result = retest;
     }
+    var output = result.output;
+    var evidence = 'command=$command exit=${result.exitCode}';
+    // Verification still failing after fix patches: roll them back
+    // selectively (#30) instead of leaving a broken change behind.
+    if (result.state != VerificationState.approved &&
+        result.state != VerificationState.notExecuted &&
+        fixSnapshots.isNotEmpty &&
+        workspace != null) {
+      final report = await rollbackSnapshots(
+        workspace!,
+        fixSnapshots,
+        authorized: await _rollbackAuthorized(effective, fixSnapshots),
+      );
+      _log(audit, 'executed', step, report.summary);
+      output = '$output\n${report.summary}';
+      evidence = '$evidence ${report.summary}';
+    }
     return StepResult.of(
       step,
       result.state,
-      result.output,
+      output,
       phase: ExecutionPhase.execution,
-      evidence: 'command=$command exit=${result.exitCode}',
+      evidence: evidence,
     );
   }
 }
