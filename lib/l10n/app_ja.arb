@@ -232,5 +232,6 @@
   "setupPasteKey": "キーを貼り付け",
   "setupSaveTest": "保存してテスト",
   "setupDone": "完了！AIの設定とテストができました。",
-  "setupFailed": "まだうまくいきませんでした。"
+  "setupFailed": "まだうまくいきませんでした。",
+  "settingsNaturalVoice": "自然な音声を自動選択。"
 }

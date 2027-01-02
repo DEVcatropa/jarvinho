@@ -782,4 +782,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupFailed => 'That did not work yet.';
+
+  @override
+  String get settingsNaturalVoice =>
+      'Natural voice: the best voice on this device is picked automatically. For a better Portuguese voice on Android, install the Google text-to-speech pt-BR voice.';
 }

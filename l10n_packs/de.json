@@ -228,6 +228,7 @@
     "setupPasteKey": "Schlüssel hier einfügen",
     "setupSaveTest": "Speichern und testen",
     "setupDone": "Fertig! KI eingerichtet und getestet.",
-    "setupFailed": "Das hat noch nicht geklappt."
+    "setupFailed": "Das hat noch nicht geklappt.",
+    "settingsNaturalVoice": "Natürliche Stimme automatisch."
   }
 }

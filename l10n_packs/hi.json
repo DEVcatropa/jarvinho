@@ -228,6 +228,7 @@
     "setupPasteKey": "कुंजी यहाँ चिपकाएँ",
     "setupSaveTest": "सहेजें और परीक्षण करें",
     "setupDone": "हो गया! AI सेट और परीक्षण हो गया।",
-    "setupFailed": "अभी काम नहीं हुआ।"
+    "setupFailed": "अभी काम नहीं हुआ।",
+    "settingsNaturalVoice": "प्राकृतिक आवाज़ स्वतः।"
   }
 }

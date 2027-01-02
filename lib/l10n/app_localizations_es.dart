@@ -785,4 +785,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupFailed => 'Todavía no funcionó.';
+
+  @override
+  String get settingsNaturalVoice => 'Voz natural automática.';
 }

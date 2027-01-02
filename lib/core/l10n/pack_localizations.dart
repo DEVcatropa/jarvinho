@@ -692,4 +692,7 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get setupFailed => _s('setupFailed', super.setupFailed);
+
+  @override
+  String get settingsNaturalVoice => _s('settingsNaturalVoice', super.settingsNaturalVoice);
 }

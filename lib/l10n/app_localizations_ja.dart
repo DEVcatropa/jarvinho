@@ -765,4 +765,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get setupFailed => 'まだうまくいきませんでした。';
+
+  @override
+  String get settingsNaturalVoice => '自然な音声を自動選択。';
 }
