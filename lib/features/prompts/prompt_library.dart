@@ -112,11 +112,62 @@ class PromptLibraryStore {
     );
   }
 
+  /// Finds a prompt by the name spoken to the voice command. Exact
+  /// normalized names win; otherwise the spoken words must all appear in
+  /// the prompt name (or the other way round), ignoring word order,
+  /// articles, plurals and a few noun/verb forms, so "revisão de código"
+  /// finds "Revisar código" and "code review" finds "Review code".
+  /// An ambiguous tie returns null instead of guessing.
   SavedPrompt? findByName(String spoken, {required bool pt}) {
     final want = normalizePromptName(spoken);
-    for (final p in [...seedPrompts(pt), ...loadMine()]) {
+    final all = [...seedPrompts(pt), ...loadMine()];
+    for (final p in all) {
       if (normalizePromptName(p.name) == want) return p;
     }
-    return null;
+    final spokenTokens = _nameTokens(want);
+    if (spokenTokens.isEmpty) return null;
+    SavedPrompt? best;
+    var bestScore = 0;
+    var tied = false;
+    for (final p in all) {
+      final tokens = _nameTokens(normalizePromptName(p.name));
+      final shared = spokenTokens.intersection(tokens).length;
+      final contained =
+          shared == spokenTokens.length || shared == tokens.length;
+      if (!contained || shared == 0) continue;
+      if (shared > bestScore) {
+        best = p;
+        bestScore = shared;
+        tied = false;
+      } else if (shared == bestScore) {
+        tied = true;
+      }
+    }
+    return tied ? null : best;
   }
 }
+
+const _nameStopWords = {'de', 'do', 'da', 'dos', 'das', 'o', 'a', 'os', 'as', 'the', 'of'};
+
+/// Noun forms people say for the verb forms in the seed names.
+const _nameSynonyms = {
+  'revisao': 'revisar',
+  'explicacao': 'explicar',
+  'geracao': 'gerar',
+  'analise': 'analisar',
+  'reviewing': 'review',
+  'explanation': 'explain',
+  'generation': 'generate',
+  'analysis': 'analyze',
+};
+
+Set<String> _nameTokens(String normalized) => {
+  for (var word in normalized.split(' '))
+    if (word.isNotEmpty && !_nameStopWords.contains(word))
+      _nameSynonyms[word.endsWith('s') && word.length > 3
+              ? word.substring(0, word.length - 1)
+              : word] ??
+          (word.endsWith('s') && word.length > 3
+              ? word.substring(0, word.length - 1)
+              : word),
+};

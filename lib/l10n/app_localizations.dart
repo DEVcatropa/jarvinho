@@ -626,36 +626,6 @@ abstract class AppLocalizations {
   /// **'Summary of {repo} #{number}'**
   String githubPrSummaryTitle(String repo, int number);
 
-  /// No description provided for @voiceCommandExplainErrorSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Explaining errors by voice is not available yet.'**
-  String get voiceCommandExplainErrorSoon;
-
-  /// No description provided for @voiceCommandCompareModelsSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Comparing models by voice is not available yet.'**
-  String get voiceCommandCompareModelsSoon;
-
-  /// No description provided for @voiceCommandPromptLibrarySoon.
-  ///
-  /// In en, this message translates to:
-  /// **'The prompt library is not available yet.'**
-  String get voiceCommandPromptLibrarySoon;
-
-  /// No description provided for @voiceCommandUsePromptSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'The prompt \"{prompt}\" cannot be used yet.'**
-  String voiceCommandUsePromptSoon(String prompt);
-
-  /// No description provided for @voiceCommandInterviewSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting an interview by voice is not available yet.'**
-  String get voiceCommandInterviewSoon;
-
   /// No description provided for @voiceCommandPullRequest.
   ///
   /// In en, this message translates to:
@@ -1033,6 +1003,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is no answer to regenerate yet.'**
   String get voiceCommandNothingToRegenerate;
+
+  /// No description provided for @voiceCommandExplainErrorNeedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the error first, then say \"explain this error\" again.'**
+  String get voiceCommandExplainErrorNeedText;
+
+  /// No description provided for @voiceCommandPromptLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt \"{name}\" loaded. Complete it and send.'**
+  String voiceCommandPromptLoaded(String name);
+
+  /// No description provided for @voiceCommandPromptNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No prompt named \"{name}\" was found. Open the prompt library to see the names.'**
+  String voiceCommandPromptNotFound(String name);
 }
 
 class _AppLocalizationsDelegate

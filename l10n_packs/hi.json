@@ -150,13 +150,11 @@
     "roleCoordinator": "समन्वयक",
     "roleSpecialist": "विशेषज्ञ",
     "roleVerifier": "सत्यापक",
-    "voiceCommandExplainErrorSoon": "आवाज़ से त्रुटि समझाना अभी उपलब्ध नहीं है।",
-    "voiceCommandCompareModelsSoon": "आवाज़ से मॉडल की तुलना करना अभी उपलब्ध नहीं है।",
-    "voiceCommandPromptLibrarySoon": "प्रॉम्प्ट लाइब्रेरी अभी उपलब्ध नहीं है।",
-    "voiceCommandUsePromptSoon": "प्रॉम्प्ट \"{prompt}\" अभी इस्तेमाल नहीं किया जा सकता।",
-    "voiceCommandInterviewSoon": "आवाज़ से इंटरव्यू शुरू करना अभी उपलब्ध नहीं है।",
     "voiceCommandPullRequest": "GitHub खुल रहा है: pull request #{number}।",
     "voiceCommandBuilds": "बिल्ड देखने के लिए GitHub खुल रहा है।",
-    "voiceCommandNothingToRegenerate": "फिर से बनाने के लिए अभी कोई जवाब नहीं है।"
+    "voiceCommandNothingToRegenerate": "फिर से बनाने के लिए अभी कोई जवाब नहीं है।",
+    "voiceCommandExplainErrorNeedText": "पहले त्रुटि चिपकाएँ, फिर दोबारा \"इस त्रुटि को समझाओ\" कहें।",
+    "voiceCommandPromptLoaded": "प्रॉम्प्ट \"{name}\" लोड हो गया। इसे पूरा करके भेजें।",
+    "voiceCommandPromptNotFound": "\"{name}\" नाम का कोई प्रॉम्प्ट नहीं मिला। नाम देखने के लिए प्रॉम्प्ट लाइब्रेरी खोलें।"
   }
 }
