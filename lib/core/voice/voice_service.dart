@@ -19,6 +19,35 @@ String? pickLocale(Iterable<String> available, String lang) {
   return null;
 }
 
+/// Scores a device TTS voice for naturalness: neural/enhanced and
+/// female pt-BR voices (like the ones people compare to cloud voices)
+/// rank highest; robotic/compact ones lowest.
+int voiceScore(String name, String locale, String lang) {
+  final n = name.toLowerCase();
+  var score = 0;
+  if (locale.replaceAll('-', '_').toLowerCase() == lang.replaceAll('-', '_').toLowerCase()) { score += 50; }
+  else if (locale.split(RegExp('[-_]')).first == lang.split('_').first) { score += 20; }
+  for (final w in ['neural','enhanced','premium','natural','wavenet','studio']) {
+    if (n.contains(w)) score += 30;
+  }
+  for (final w in ['female','feminina','maria','luciana','francisca','camila','vitoria','leticia','fernanda']) {
+    if (n.contains(w)) score += 15;
+  }
+  for (final w in ['compact','robot','espeak','pico']) {
+    if (n.contains(w)) score -= 40;
+  }
+  return score;
+}
+
+/// Best voice map ({name, locale}) for [lang], or null.
+Map<String, String>? pickVoice(List<Map<String, String>> voices, String lang) {
+  if (voices.isEmpty) return null;
+  final sorted = [...voices]..sort((a, b) =>
+      voiceScore(b['name'] ?? '', b['locale'] ?? '', lang)
+          .compareTo(voiceScore(a['name'] ?? '', a['locale'] ?? '', lang)));
+  return sorted.first;
+}
+
 /// Microphone (speech_to_text) and speech (flutter_tts), in the app's language.
 class VoiceService {
   final _stt = SpeechToText();
@@ -62,6 +91,16 @@ class VoiceService {
       final id = pickLocale(langs, lang);
       if (id != null) await _tts.setLanguage(id);
       await _tts.setSpeechRate(rate);
+      await _tts.setPitch(1.05);
+      try {
+        final raw = await _tts.getVoices as List?;
+        final voices = [
+          for (final v in raw ?? const [])
+            if (v is Map) {'name': '${v['name']}', 'locale': '${v['locale']}'},
+        ];
+        final best = pickVoice(voices, lang);
+        if (best != null) await _tts.setVoice(best);
+      } catch (_) {}
       if (speech != _speech) return; // stopped or replaced while setting up
       await _tts.stop();
       try {

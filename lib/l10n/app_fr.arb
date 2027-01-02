@@ -232,5 +232,6 @@
   "setupPasteKey": "Collez votre clé ici",
   "setupSaveTest": "Enregistrer et tester",
   "setupDone": "C'est prêt ! Votre IA est configurée et testée.",
-  "setupFailed": "Cela n'a pas encore fonctionné."
+  "setupFailed": "Cela n'a pas encore fonctionné.",
+  "settingsNaturalVoice": "Voix naturelle automatique."
 }

@@ -751,4 +751,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get setupFailed => '还不行。';
+
+  @override
+  String get settingsNaturalVoice => '自动选择自然语音。';
 }
