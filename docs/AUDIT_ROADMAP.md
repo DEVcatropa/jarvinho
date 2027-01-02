@@ -67,3 +67,51 @@ lado). **Sem merge sem revisão.**
   real é desktop/condicional, web nega); diff é prefixo/sufixo, não
   Myers completo; memória sem embeddings; telas sem testes de widget;
   lock de arquivo é intra-processo, não entre processos.
+
+## Rodada P0/P1 pré-merge (2027-01-02, sem merge)
+
+- Symlink/TOCTOU: qualquer componente symlink (diretório ou arquivo
+  final) é recusado; escrita via temp exclusivo + rename (rename
+  substitui o link, não segue). Risco residual: leitura ainda tem
+  janela TOCTOU teórica (Dart sem openat/O_NOFOLLOW); mitigado com
+  re-checagem pós-leitura.
+- Execute negado por padrão: teto padrão só leitura; `run()` exige
+  autorização explícita por tarefa (`authorized`), interseção com o
+  teto. Tela de produção com write/execute desmarcados por padrão.
+- Ambiente: allowlist (PATH/HOME/LANG/...), `includeParentEnvironment:
+  false`; segredos do host não vazam para comandos.
+- Cancelamento propaga para LLM: token em `postJson`/providers
+  (`CancellableLlmProvider`); resposta cancelada é descartada e nenhum
+  passo roda sobre ela. Limite: HTTP pode concluir no servidor.
+- Patch estruturado com integridade: `PATCH` + `BASE_HASH` únicos;
+  hash revalidado dentro do lock de escrita — arquivo alterado após
+  aprovação não é sobrescrito. Diff com contexto e cabeçalho de hunk.
+- `maxOutputChars` é teto estrito, marcador de truncamento incluído.
+- Executor ligado ao fluxo de produção: tela "Task execution" no menu,
+  com autorização por tarefa, aprovação de diff e botão cancelar.
+
+## Blockers da equipe de robôs (2027-01-02)
+
+- Bypass de escrita no fix-round fechado: `_applyPatch` exige
+  `Operation.write` nas permissões efetivas da tarefa, venha o pedido
+  de CHANGE ou de TEST.
+- `_cap` com teto negativo/zero não lança; saída com whitespace
+  truncada respeita o teto.
+- Cancelamento entre aprovação e escrita impede a escrita; token já
+  cancelado não dispara requisição LLM (`postJson` checa antes).
+- Comparação exata de conteúdo é a autoridade antes de escrever
+  (FNV-32 só liga a proposta à base mostrada ao modelo); integridade
+  do patch capturada na aprovação e re-verificada.
+- Diff multi-hunk (LCS, contexto 3), teste de ambiente com processo
+  real (`/usr/bin/env`), widget test da tela, l10n pt/en e dispose.
+
+### Risco residual TOCTOU (preciso)
+Dart não expõe openat/O_NOFOLLOW. Mitigações: qualquer componente
+symlink recusado, re-checagem após criar diretórios, temp exclusivo
+com revalidação do pai, rename sobre o alvo, re-checagem pós-leitura.
+Residual: um atacante local com escrita no workspace pode trocar um
+componente entre a última checagem e o open/rename; na leitura isso
+pode expor conteúdo fora da raiz, na escrita o rename substitui o
+link final, mas um pai trocado na janela final ainda pode redirecionar.
+Fechar de vez exige companion nativo com openat2/O_NOFOLLOW — fora do
+escopo deste PR e registrado como risco conhecido, não como resolvido.

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'llm_provider.dart';
 
 /// A local model served by Ollama on the user's own computer.
-class OllamaProvider implements LlmProvider {
+class OllamaProvider implements CancellableLlmProvider {
   /// The address is checked by the app's allowlist client, not here.
   OllamaProvider({required this.baseUrl, required this.model, http.Client? client})
     : _client = client ?? http.Client();
@@ -16,7 +16,15 @@ class OllamaProvider implements LlmProvider {
   final http.Client _client;
 
   @override
-  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+  Future<String> complete(List<ChatMessage> messages, {String? system}) =>
+      completeCancellable(messages, system: system);
+
+  @override
+  Future<String> completeCancellable(
+    List<ChatMessage> messages, {
+    String? system,
+    CancellationToken? token,
+  }) async {
     final base = Uri.parse(baseUrl);
     final json = await postJson(
       _client,
@@ -30,6 +38,7 @@ class OllamaProvider implements LlmProvider {
           for (final m in messages) {'role': m.role, 'content': m.text},
         ],
       },
+      token: token,
     );
     final text = json['message']?['content'];
     if (text is! String) throw LlmException('Unexpected response from Ollama');

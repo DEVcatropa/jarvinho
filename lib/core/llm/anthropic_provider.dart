@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'llm_provider.dart';
 
 /// Claude, through the Anthropic Messages API.
-class AnthropicProvider implements LlmProvider {
+class AnthropicProvider implements CancellableLlmProvider {
   AnthropicProvider({required this.apiKey, required this.model, http.Client? client})
     : _client = client ?? http.Client();
 
@@ -15,7 +15,15 @@ class AnthropicProvider implements LlmProvider {
   final http.Client _client;
 
   @override
-  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+  Future<String> complete(List<ChatMessage> messages, {String? system}) =>
+      completeCancellable(messages, system: system);
+
+  @override
+  Future<String> completeCancellable(
+    List<ChatMessage> messages, {
+    String? system,
+    CancellationToken? token,
+  }) async {
     final json = await postJson(
       _client,
       Uri.https('api.anthropic.com', '/v1/messages'),
@@ -37,6 +45,7 @@ class AnthropicProvider implements LlmProvider {
             },
         ],
       },
+      token: token,
     );
     final content = json['content'];
     if (content is! List) throw LlmException('Unexpected response from Anthropic');

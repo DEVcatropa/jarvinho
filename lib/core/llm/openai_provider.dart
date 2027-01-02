@@ -4,7 +4,7 @@ import 'llm_provider.dart';
 
 /// OpenAI, or any OpenAI-compatible server (OpenRouter, LM Studio, Groq…),
 /// through the Chat Completions API.
-class OpenAiProvider implements LlmProvider {
+class OpenAiProvider implements CancellableLlmProvider {
   OpenAiProvider({
     required this.apiKey,
     required this.model,
@@ -23,7 +23,15 @@ class OpenAiProvider implements LlmProvider {
   final http.Client _client;
 
   @override
-  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+  Future<String> complete(List<ChatMessage> messages, {String? system}) =>
+      completeCancellable(messages, system: system);
+
+  @override
+  Future<String> completeCancellable(
+    List<ChatMessage> messages, {
+    String? system,
+    CancellationToken? token,
+  }) async {
     final json = await postJson(
       _client,
       Uri.parse('${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}/chat/completions'),
@@ -44,6 +52,7 @@ class OpenAiProvider implements LlmProvider {
             },
         ],
       },
+      token: token,
     );
     final choices = json['choices'];
     final first = choices is List && choices.isNotEmpty ? choices.first : null;

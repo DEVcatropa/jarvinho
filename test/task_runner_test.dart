@@ -50,17 +50,30 @@ void main() {
     final runner = SupervisedTaskRunner(
       Scripted([
         'READ: lib/a.dart\nTEST: flutter test\nSENSITIVE: delete files',
-        'PATCH: lib/a.dart\n<<<FILE>>>\nexpect(1, 1);\n<<<END>>>',
+        'PATCH: lib/a.dart\nBASE_HASH: ${contentHash('expect(1, 2);')}\n<<<FILE>>>\nexpect(1, 1);\n<<<END>>>',
       ]),
       sandbox,
       workspace: ws,
+      permissions: const {
+        Operation.read,
+        Operation.write,
+        Operation.execute,
+      },
       confirm: (_) async => false,
       confirmPatch: (patch) async {
         shown = patch;
         return true;
       },
     );
-    final report = await runner.run('fix tests', language: 'Português');
+    final report = await runner.run(
+      'fix tests',
+      language: 'Português',
+      authorized: const {
+        Operation.read,
+        Operation.write,
+        Operation.execute,
+      },
+    );
     expect(sandbox.ran, ['flutter test', 'flutter test']);
     expect(shown?.diff, contains('-expect(1, 2);'));
     expect(shown?.diff, contains('+expect(1, 1);'));
@@ -78,9 +91,14 @@ void main() {
     final runner = SupervisedTaskRunner(
       Scripted(['TEST: rm -rf /\n']),
       DenyingExecutor(),
+      permissions: const {Operation.read, Operation.execute},
       confirm: (_) async => true,
     );
-    final report = await runner.run('x', language: 'English');
+    final report = await runner.run(
+      'x',
+      language: 'English',
+      authorized: const {Operation.read, Operation.execute},
+    );
     expect(report.allOk, isFalse);
     expect(report.results.single.state, VerificationState.rejected);
     expect(report.results.single.output, contains('allowlist'));

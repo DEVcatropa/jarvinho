@@ -13,6 +13,9 @@ import 'package:jarvinho/features/memory/memory_store.dart';
 import 'package:jarvinho/features/tasks/task_runner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _rw = {Operation.read, Operation.write};
+const _rwx = {Operation.read, Operation.write, Operation.execute};
+
 class Scripted implements LlmProvider {
   Scripted(this.replies);
   final List<String> replies;
@@ -84,7 +87,7 @@ void main() {
   group('real cancellation', () {
     ProcessSandboxExecutor sleeper() => ProcessSandboxExecutor(
       killGrace: const Duration(milliseconds: 200),
-      startProcess: (_) => Process.start('/bin/sleep', ['30']),
+      startProcess: (_, _) => Process.start('/bin/sleep', ['30']),
     );
 
     test('cancel kills the process instead of abandoning it', () async {
@@ -147,10 +150,11 @@ void main() {
         final runner = SupervisedTaskRunner(
           Scripted([
             'CHANGE: lib/a.dart :: update',
-            'PATCH: lib/a.dart\n<<<FILE>>>\nnew\n<<<END>>>',
+            'PATCH: lib/a.dart\nBASE_HASH: ${contentHash('old')}\n<<<FILE>>>\nnew\n<<<END>>>',
           ]),
           DenyingExecutor(),
           workspace: ws,
+          permissions: _rw,
           confirm: (_) async => true,
           confirmPatch: (patch) async {
             expect(patch.diff, contains('-old'));
@@ -159,7 +163,9 @@ void main() {
             return true;
           },
         );
-        final r = (await runner.run('t', language: 'English')).results.single;
+        final r = (await runner.run('t', language: 'English', authorized: _rw))
+            .results
+            .single;
         expect(r.state, VerificationState.approved);
         expect(r.phase, ExecutionPhase.execution);
         expect(r.evidence, contains(contentHash('new')));
@@ -176,14 +182,17 @@ void main() {
       final runner = SupervisedTaskRunner(
         Scripted([
           'TEST: flutter test',
-          'PATCH: lib/a.dart\n<<<FILE>>>\nnew\n<<<END>>>',
+          'PATCH: lib/a.dart\nBASE_HASH: ${contentHash('old')}\n<<<FILE>>>\nnew\n<<<END>>>',
         ]),
         sandbox,
         workspace: ws,
+        permissions: _rwx,
         confirm: (_) async => true, // generic confirm must NOT apply patch
         confirmPatch: (_) async => false,
       );
-      final r = (await runner.run('t', language: 'English')).results.single;
+      final r = (await runner.run('t', language: 'English', authorized: _rwx))
+          .results
+          .single;
       expect(r.state, VerificationState.notExecuted);
       expect(ws.files['lib/a.dart'], 'old');
       expect(sandbox.ran, ['flutter test']); // no meaningless retest
@@ -196,10 +205,13 @@ void main() {
         Scripted(['TEST: flutter test', 'just change line 3, trust me']),
         sandbox,
         workspace: ws,
+        permissions: _rwx,
         confirm: (_) async => true,
         confirmPatch: (_) async => true,
       );
-      final r = (await runner.run('t', language: 'English')).results.single;
+      final r = (await runner.run('t', language: 'English', authorized: _rwx))
+          .results
+          .single;
       expect(r.state, VerificationState.inconclusive);
       expect(ws.files['lib/a.dart'], 'old');
       expect(sandbox.ran, hasLength(1));
@@ -210,14 +222,17 @@ void main() {
       final runner = SupervisedTaskRunner(
         Scripted([
           'CHANGE: lib/a.dart :: update',
-          'PATCH: lib/a.dart\n<<<FILE>>>\nnew\n<<<END>>>',
+          'PATCH: lib/a.dart\nBASE_HASH: ${contentHash('old')}\n<<<FILE>>>\nnew\n<<<END>>>',
         ]),
         DenyingExecutor(),
         workspace: ws,
+        permissions: _rw,
         confirm: (_) async => true,
         confirmPatch: (_) async => true,
       );
-      final r = (await runner.run('t', language: 'English')).results.single;
+      final r = (await runner.run('t', language: 'English', authorized: _rw))
+          .results
+          .single;
       expect(r.state, VerificationState.inconclusive);
       expect(r.ok, isFalse);
     });
@@ -269,11 +284,11 @@ void main() {
 
     test('patch proposal to sensitive path is rejected by parser', () {
       expect(
-        parseFileProposal('PATCH: .env\n<<<FILE>>>\nSECRET=1\n<<<END>>>'),
+        parseFileProposal('PATCH: .env\nBASE_HASH: 0123abcd\n<<<FILE>>>\nSECRET=1\n<<<END>>>'),
         isNull,
       );
       expect(
-        parseFileProposal('PATCH: ../outside.dart\n<<<FILE>>>\nx\n<<<END>>>'),
+        parseFileProposal('PATCH: ../outside.dart\nBASE_HASH: 0123abcd\n<<<FILE>>>\nx\n<<<END>>>'),
         isNull,
       );
     });
@@ -341,9 +356,14 @@ void main() {
       final runner = SupervisedTaskRunner(
         Scripted(['TEST: flutter test', 'no patch here']),
         sandbox,
+        permissions: _rwx,
         confirm: (_) async => true,
       );
-      final report = await runner.run('t', language: 'English');
+      final report = await runner.run(
+        't',
+        language: 'English',
+        authorized: _rwx,
+      );
       final everything =
           '${report.summary} ${report.auditLog} ${report.results.map((r) => r.output)}';
       expect(everything.contains('sk-'), isFalse);
@@ -368,10 +388,13 @@ void main() {
       final runner = SupervisedTaskRunner(
         provider,
         sandbox,
+        permissions: _rwx,
         confirm: (_) async => true,
         confirmPatch: (_) async => true,
       );
-      final r = (await runner.run('t', language: 'English')).results.single;
+      final r = (await runner.run('t', language: 'English', authorized: _rwx))
+          .results
+          .single;
       expect(r.state, VerificationState.inconclusive);
       expect(sandbox.ran, hasLength(1));
     });
