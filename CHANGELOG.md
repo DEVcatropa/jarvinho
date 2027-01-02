@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+Backlog batch C (#31, #39, #41, #42, #43):
+
+- Dependency analysis (#31), reusing Sentinel instead of duplicating it:
+  one report per dependency with risk and suggested action —
+  malicious (remove), vulnerable (upgrade to fixed version),
+  incompatible constraints (`resolvable` below `latest` in
+  `pub outdated --json`), major/outdated, abandoned, typosquat.
+  Unchecked dependencies report `unknown`, never "safe"; the Sentinel
+  screen accepts optional `pub outdated --json` output.
+- Long-conversation context (#39): deterministic on-device compaction
+  before each chat request. Decisions/preferences are pinned verbatim
+  (user statements + preference/project memories, latest wins per
+  subject) and persisted past the history store's 200-message cap;
+  recent turns stay verbatim, older turns become extractive snippets
+  with an honest omitted count. Provider-agnostic, so switching model
+  preserves the same context. Error bubbles/secrets never enter it.
+- Cost management (#41): per-task report in the orchestrator — calls,
+  estimated tokens (labelled estimate), latency, and cost when pricing
+  is configured (local/demo = 0, otherwise `unknown`, never invented).
+  Optional per-task token budget: alert at 80%, no new call started
+  once exceeded.
+- Intelligent fallback (#42): providers ranked by base skill plus
+  learned quality/success (shrunk for small samples), minus relative
+  measured cost, latency and a recent-failure availability penalty.
+  Specialist/coordinator/verifier roles and failover follow that
+  ranking, not insertion order or exception alone.
+- Honest task UI states (#43): state machine on the supervised task
+  screen — idle/planning/awaiting authorization/executing/verifying
+  are visible phases emitted by the runner; `completed` is reachable
+  only from verifying, with evidence, when every step is approved.
+  Cancellation shows as requested until the runner actually stops.
+
 Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
 
 - Replay protection: persisted, hashed idempotency-key registry; the same

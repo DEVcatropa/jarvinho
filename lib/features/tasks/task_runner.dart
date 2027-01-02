@@ -5,6 +5,7 @@ import '../../core/llm/llm_provider.dart';
 import '../../core/security/idempotency.dart';
 import '../../core/security/permission_audit.dart';
 import 'task_recovery.dart';
+import 'task_ui_state.dart' show TaskUiPhase;
 
 export '../../core/cancellation.dart'
     show CancellationToken, CancelledException;
@@ -446,6 +447,7 @@ class SupervisedTaskRunner {
     this.idempotency,
     this.checkpoints,
     this.permissionAudit,
+    this.onPhase,
   }) : permissions = Set.unmodifiable(permissions);
   final LlmProvider provider;
   final SandboxExecutor executor;
@@ -479,7 +481,16 @@ class SupervisedTaskRunner {
 
   /// Tool x operation x last-use audit + revocation (backlog #10).
   final PermissionAuditRegistry? permissionAudit;
+
+  /// Honest UI phase notifications (backlog #43): planning before the
+  /// plan call, awaitingAuthorization before any confirmation callback,
+  /// executing before a step touches the world, verifying after each
+  /// step result. Terminal state is derived from the report by the UI
+  /// state machine, never asserted here.
+  final void Function(TaskUiPhase phase)? onPhase;
   final _writeLock = AsyncMutex();
+
+  void _phase(TaskUiPhase phase) => onPhase?.call(phase);
 
   void _log(
     List<AuditEvent> audit,
@@ -585,6 +596,7 @@ class SupervisedTaskRunner {
       effective = effective.intersection(context.permissions);
     }
     final taskId = resumeTaskId ?? context?.id ?? ExecutionContext.fresh().id;
+    _phase(resumeTaskId == null ? TaskUiPhase.planning : TaskUiPhase.executing);
     final deadline = DateTime.now().add(maxDuration);
     List<TaskStep> steps;
     var priorStates = <int, CheckpointStep>{};
@@ -770,6 +782,7 @@ class SupervisedTaskRunner {
       await permissionAudit?.recordUse(auditTool, needed);
       // Attempt epoch distinguishes intentional resume from replay.
       final epoch = (prior?.attempts ?? 0) + 1;
+      _phase(TaskUiPhase.executing);
       results[i] = switch (step.kind) {
         StepKind.read => await _read(step),
         StepKind.proposeChange => await _change(
@@ -792,8 +805,10 @@ class SupervisedTaskRunner {
           idempotencyKey: '$taskId:step$i:epoch$epoch',
         ),
       };
+      _phase(TaskUiPhase.verifying);
       await persist(results);
     }
+    _phase(TaskUiPhase.verifying);
     final finalResults = [for (final r in results) r!];
     // Deterministic, evidence-based summary: an LLM narrative must never
     // upgrade a state it did not verify.
@@ -970,6 +985,7 @@ class SupervisedTaskRunner {
       );
     }
     final approve = confirmPatch;
+    if (approve != null) _phase(TaskUiPhase.awaitingAuthorization);
     final approvedIntegrity = patch.integrity;
     final approvedBefore = patch.before;
     final approvedAfter = patch.after;
@@ -982,6 +998,7 @@ class SupervisedTaskRunner {
         evidence: '${patch.path} hash=${contentHash(patch.before)} (unchanged)',
       );
     }
+    _phase(TaskUiPhase.executing);
     if (token?.isCancelled ?? false) {
       return StepResult.of(
         step,
@@ -1089,7 +1106,10 @@ class SupervisedTaskRunner {
   }
 
   Future<StepResult> _sensitive(TaskStep step) async {
-    if (!await confirm(step)) {
+    _phase(TaskUiPhase.awaitingAuthorization);
+    final confirmed = await confirm(step);
+    _phase(TaskUiPhase.executing);
+    if (!confirmed) {
       return StepResult.of(
         step,
         VerificationState.notExecuted,
