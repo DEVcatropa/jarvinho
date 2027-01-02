@@ -13,6 +13,7 @@ class EvaluationRecord {
     this.latencyMs = 0,
     this.userRating,
     this.atMs = 0,
+    this.confidence,
   });
   final String feature;
   final bool verified;
@@ -21,6 +22,10 @@ class EvaluationRecord {
   final int latencyMs;
   final double? userRating; // 0..1
   final int atMs;
+
+  /// Confidence declared before the outcome was known (#27), 0..1.
+  /// Null for records written before confidence tracking existed.
+  final double? confidence;
   Map<String, dynamic> toJson() => {
     'feature': feature,
     'verified': verified,
@@ -29,6 +34,7 @@ class EvaluationRecord {
     'latencyMs': latencyMs,
     'userRating': userRating,
     'atMs': atMs,
+    'confidence': confidence,
   };
   static EvaluationRecord fromJson(Map<String, dynamic> j) => EvaluationRecord(
     feature: '${j['feature'] ?? 'unknown'}'.substring(
@@ -43,6 +49,7 @@ class EvaluationRecord {
     latencyMs: ((j['latencyMs'] as num?)?.toInt() ?? 0).clamp(0, 86400000),
     userRating: (j['userRating'] as num?)?.toDouble().clamp(0, 1),
     atMs: (j['atMs'] as num?)?.toInt() ?? 0,
+    confidence: (j['confidence'] as num?)?.toDouble().clamp(0, 1),
   );
 }
 
@@ -127,4 +134,21 @@ class SelfEvaluation {
 
   List<String> regressions() =>
       {for (final r in records()) r.feature}.where(hasRegression).toList();
+
+  /// Confidence calibration (#27): mean squared error (Brier score)
+  /// between declared confidence and the verified outcome, over records
+  /// that declared one. 0 is perfect, 0.25 is coin-flip level; null when
+  /// there is not enough data to judge — never a made-up number.
+  double? calibrationError(String feature, {int minSamples = 5}) {
+    final rs = records()
+        .where((r) => r.feature == feature && r.confidence != null)
+        .toList();
+    if (rs.length < minSamples) return null;
+    var sum = 0.0;
+    for (final r in rs) {
+      final outcome = r.verified ? 1.0 : 0.0;
+      sum += (r.confidence! - outcome) * (r.confidence! - outcome);
+    }
+    return sum / rs.length;
+  }
 }

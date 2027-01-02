@@ -4,7 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/execution_context.dart';
 import '../../core/llm/llm_provider.dart';
+import '../../core/security.dart' show Operation;
 import '../tasks/task_runner.dart' show VerificationState;
+import 'cognition.dart';
+
+export 'cognition.dart';
 
 enum TaskSkill { code, review, security, explain, test, general }
 
@@ -414,6 +418,16 @@ class OrchestratedResult {
     this.issues = const [],
     this.selfVerified = false,
     this.verificationState = VerificationState.notExecuted,
+    this.confidence = 0,
+    this.confidenceReasons = const [],
+    this.unverifiedClaims = const [],
+    this.contradictions = const [],
+    this.complexity = TaskComplexity.moderate,
+    this.replans = 0,
+    this.planOrder = const [],
+    this.operation = Operation.read,
+    this.requiresApproval = false,
+    this.verifierProvider = '',
     this.costReport = const TaskCostReport([]),
   });
   final TaskSkill skill;
@@ -432,6 +446,33 @@ class OrchestratedResult {
 
   /// Explicit outcome; [verified] is true only for approved.
   final VerificationState verificationState;
+
+  /// Evidence-based confidence 0..1 (#27), with its reasons. Low means the
+  /// answer must be presented as uncertain, not as settled fact.
+  final double confidence;
+  final List<String> confidenceReasons;
+  bool get uncertain => confidence < 0.45;
+
+  /// Factual claims with no source (#24): marked, never silently trusted.
+  final List<String> unverifiedClaims;
+
+  /// Internal contradictions found by self-critique (#23).
+  final List<String> contradictions;
+
+  /// Complexity routing actually used (#28) and replans spent (#37).
+  final TaskComplexity complexity;
+  final int replans;
+
+  /// Topological execution order of the hierarchical plan (#26).
+  final List<int> planOrder;
+
+  /// What the task would do, and whether a human must approve it (#36).
+  final Operation operation;
+  final bool requiresApproval;
+
+  /// Provider that actually verified (after failover); compare with
+  /// [providerUsed] for independent verification (#38).
+  final String verifierProvider;
 
   /// Per-task calls/tokens/latency/cost + budget state (#41).
   final TaskCostReport costReport;
@@ -473,6 +514,11 @@ class OrchestratedResult {
 /// Coordinator plans, specialist executes, verifier checks — all through the
 /// chosen provider (roles are prompt roles; different providers per role
 /// when several are configured: best skill executes, another verifies).
+///
+/// P2 cognition (#23-#28, #36-#38) layers on this pipeline via
+/// `cognition.dart`: complexity routing, self-critique, claim checking,
+/// evidence-based confidence, hierarchical plans, bounded replanning,
+/// failure memory and the autonomy gate. No second agent system.
 class AgentOrchestrator {
   AgentOrchestrator(
     Map<String, LlmProvider> providers,
@@ -481,6 +527,9 @@ class AgentOrchestrator {
     this.maxCalls = 12,
     this.keyRotators = const {},
     this.providerForKey,
+    this.dynamicTeam = false,
+    this.maxReplans = 2,
+    this.failureMemory,
     Map<String, ProviderPricing> pricing = const {},
     this.budgetTokens,
     this.budgetCost,
@@ -498,6 +547,18 @@ class AgentOrchestrator {
   /// provider is rebuilt per key by [providerForKey].
   final Map<String, KeyRotator> keyRotators;
   final LlmProvider Function(String provider, String key)? providerForKey;
+
+  /// #28: route by complexity — simple tasks run the specialist alone
+  /// instead of paying for the whole team. Off by default so existing
+  /// callers keep the full pipeline; the robot-team screen enables it.
+  final bool dynamicTeam;
+
+  /// #37: cap on coordinator plan revisions after a failed verification.
+  final int maxReplans;
+
+  /// #25: when set, failures are recorded and past lessons are injected
+  /// into the specialist prompt of similar tasks.
+  final FailureMemory? failureMemory;
 
   /// Per-provider pricing for real cost reporting (#41). Providers not
   /// listed (and not local/demo) report cost as unknown.
@@ -605,7 +666,9 @@ class AgentOrchestrator {
         .firstWhere((c) => c.isNotEmpty, orElse: () => ''),
   );
 
-  Future<String> _ask(
+  /// Returns the reply and the provider that actually produced it, so
+  /// failover can never disguise self-verification as independent (#38).
+  Future<({String reply, String provider})> _ask(
     String providerName,
     TaskSkill skill,
     String prompt,
@@ -674,7 +737,7 @@ class AgentOrchestrator {
         if (after.budgetAlert != null && alerted.add(after.budgetStatus)) {
           onBudgetAlert?.call(after.budgetAlert!);
         }
-        return reply;
+        return (reply: reply, provider: name);
       } catch (e) {
         last = e;
         final tokens = estimateTokens(prompt);
@@ -706,6 +769,7 @@ class AgentOrchestrator {
     String task, {
     required String language,
     ExecutionContext? context,
+    List<String> sources = const [],
   }) async {
     final budget = CallBudget(
       context == null
@@ -714,50 +778,155 @@ class AgentOrchestrator {
     );
     if (providers.isEmpty) throw LlmException('No AI provider configured');
     final skill = classifyTask(task);
+    final complexity = assessComplexity(task, skill);
+    final operation = classifyTaskOperation(task);
     final specialist = pickProvider(skill);
+    final ledger = <CallRecord>[];
+    final alerted = <BudgetStatus>{};
+    final lessons = failureMemory?.lessonsFor(task) ?? const <String>[];
+    final lessonBlock = lessons.isEmpty
+        ? ''
+        : '\nPast failures on similar tasks — do not repeat them:\n'
+              '${lessons.map((l) => '- $l').join('\n')}';
+
+    OrchestratedResult finish({
+      required String plan,
+      required String answer,
+      required String verification,
+      required String providerUsed,
+      required bool verified,
+      required int attempts,
+      required List<String> issues,
+      required bool selfVerified,
+      required VerificationState state,
+      required int replans,
+      required String verifierProvider,
+    }) {
+      final contradictions = critiqueAnswer(answer);
+      final claims = checkClaims(answer, sources: sources);
+      final unverified = [
+        for (final c in claims)
+          if (!c.verified) c.claim,
+      ];
+      final confidence = estimateConfidence(
+        verified: verified,
+        selfVerified: selfVerified,
+        totalClaims: claims.length,
+        unverifiedClaims: unverified.length,
+        contradictions: contradictions.length,
+        attempts: attempts,
+        sources: sources.length,
+      );
+      return OrchestratedResult(
+        skill,
+        plan,
+        answer,
+        verification,
+        providerUsed,
+        verified: verified,
+        attempts: attempts,
+        issues: issues,
+        selfVerified: selfVerified,
+        verificationState: state,
+        confidence: confidence.score,
+        confidenceReasons: confidence.reasons,
+        unverifiedClaims: unverified,
+        contradictions: contradictions,
+        complexity: complexity,
+        replans: replans,
+        planOrder: PlanGraph.parse(plan).executionOrder ?? const [],
+        operation: operation,
+        requiresApproval: requiresApproval(
+          operation,
+          confidence: confidence.score,
+        ),
+        verifierProvider: verifierProvider,
+        costReport: _report(ledger),
+      );
+    }
+
+    // #28: a simple task does not wake the whole team — one specialist
+    // call, still self-critiqued and claim-checked locally. It is honestly
+    // reported as not verified (no verifier ran).
+    if (dynamicTeam && !teamFor(complexity).contains(RobotRole.verifier)) {
+      final reply = await _ask(
+        specialist,
+        skill,
+        'In $language, answer this task directly and concisely.$lessonBlock\nTask: $task',
+        budget,
+        role: 'specialist',
+        ledger: ledger,
+        alerted: alerted,
+      );
+      final contradictions = critiqueAnswer(reply.reply);
+      if (contradictions.isNotEmpty) {
+        await failureMemory?.recordFailure(
+          task: task,
+          skill: skill,
+          issues: contradictions,
+        );
+      }
+      return finish(
+        plan: '',
+        answer: reply.reply,
+        verification: '',
+        providerUsed: reply.provider,
+        verified: false,
+        attempts: 1,
+        issues: contradictions,
+        selfVerified: false,
+        state: VerificationState.notExecuted,
+        replans: 0,
+        verifierProvider: '',
+      );
+    }
+
     // Roles go to the next-best providers by cost+quality ranking (#42),
     // never a weak stand-in when a stronger one is configured.
     final others = rankedProviders(skill)
         .where((k) => k != specialist)
         .toList();
-    final ledger = <CallRecord>[];
-    final alerted = <BudgetStatus>{};
     final coordinator = others.isEmpty ? specialist : others.first;
     // Independent verifier: different from specialist (and coordinator if possible).
     final verifier = others.length > 1
         ? others[1]
         : (others.isNotEmpty ? others.first : specialist);
-    final plan = await _ask(
+    var plan = (await _ask(
       coordinator,
       skill,
-      'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. Task: $task',
+      'You are the coordinator robot. In $language, write a short numbered plan (max 5 steps) for this task. '
+      'When a step needs an earlier one, end it with "(depends: N)". Task: $task',
       budget,
       role: 'coordinator',
       ledger: ledger,
       alerted: alerted,
-    );
-    var answer = await _ask(
+    )).reply;
+    final first = await _ask(
       specialist,
       skill,
-      'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task',
+      'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.$lessonBlock\nPlan:\n$plan\nTask: $task',
       budget,
       role: 'specialist',
       ledger: ledger,
       alerted: alerted,
     );
+    var answer = first.reply;
+    var providerUsed = first.provider;
     var verification = '';
     var verdict = (
       ok: false,
       issues: <String>['not verified yet'],
       state: VerificationState.notExecuted,
     );
+    var verifierProvider = '';
+    final replans = ReplanBudget(maxReplans);
     var attempt = 0;
     while (attempt < maxAttempts) {
       attempt++;
-      verification = await _ask(
+      final checked = await _ask(
         verifier,
         skill,
-        'You are the verifier robot. Check this answer against the task. Reply first line exactly '
+        'You are the verifier robot. Check this answer against the task, including internal contradictions. Reply first line exactly '
         '"VERDICT: OK" if correct and complete, else "VERDICT: ISSUES" then one "- problem" line each. '
         'In $language.\nTask: $task\nAnswer:\n$answer',
         budget,
@@ -765,32 +934,70 @@ class AgentOrchestrator {
         ledger: ledger,
         alerted: alerted,
       );
+      verification = checked.reply;
+      verifierProvider = checked.provider;
       verdict = parseVerdict(verification);
+      // #23: local self-critique can veto a verifier OK — a contradictory
+      // answer is never delivered as verified.
+      final contradictions = critiqueAnswer(answer);
+      if (verdict.ok && contradictions.isNotEmpty) {
+        verdict = (
+          ok: false,
+          issues: contradictions,
+          state: VerificationState.rejected,
+        );
+      }
       await stats.recordQuality(specialist, skill, verdict.ok ? 1 : 0.3);
       if (verdict.ok || attempt >= maxAttempts) break;
-      answer = await _ask(
+      // #37: adapt the plan before retrying, within a hard replan budget
+      // and only when the call budget still covers correction + recheck.
+      if (budget.remaining >= 3 && replans.tryReplan()) {
+        plan = (await _ask(
+          coordinator,
+          skill,
+          'You are the coordinator robot. In $language, the previous plan failed verification. '
+          'Write a revised short numbered plan (max 5 steps, "(depends: N)" when a step needs an earlier one) that avoids these problems.\n'
+          'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nPrevious plan:\n$plan\nTask: $task',
+          budget,
+          role: 'coordinator',
+          ledger: ledger,
+          alerted: alerted,
+        )).reply;
+      }
+      final fixed = await _ask(
         specialist,
         skill,
-        'In $language, fix these problems and give the corrected full answer.\n'
-        'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nTask: $task\nPrevious answer:\n$answer',
+        'In $language, fix these problems and give the corrected full answer following the revised plan.$lessonBlock\n'
+        'Problems:\n${verdict.issues.map((i) => '- $i').join('\n')}\nPlan:\n$plan\nTask: $task\nPrevious answer:\n$answer',
         budget,
         role: 'fixer',
         ledger: ledger,
         alerted: alerted,
       );
+      answer = fixed.reply;
+      providerUsed = fixed.provider;
     }
-    return OrchestratedResult(
-      skill,
-      plan,
-      answer,
-      verification,
-      specialist,
+    // #25: an unverified outcome becomes a lesson for the next similar task.
+    if (!verdict.ok) {
+      await failureMemory?.recordFailure(
+        task: task,
+        skill: skill,
+        issues: verdict.issues,
+      );
+    }
+    return finish(
+      plan: plan,
+      answer: answer,
+      verification: verification,
+      providerUsed: providerUsed,
       verified: verdict.ok,
       attempts: attempt,
       issues: verdict.issues,
-      selfVerified: verifier == specialist,
-      verificationState: verdict.state,
-      costReport: _report(ledger),
+      // Actual providers after failover, not the intended assignment.
+      selfVerified: verifierProvider == providerUsed,
+      state: verdict.state,
+      replans: replans.used,
+      verifierProvider: verifierProvider,
     );
   }
 }

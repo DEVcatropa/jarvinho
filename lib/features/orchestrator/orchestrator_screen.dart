@@ -4,6 +4,7 @@ import '../../app_controller.dart';
 import '../../core/llm/llm_provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../evaluation/self_evaluation.dart';
+import '../memory/memory_store.dart';
 import 'orchestrator.dart';
 
 /// Robot team: coordinator plans, specialist executes, verifier checks.
@@ -36,7 +37,9 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
     final langName = widget.app.languageName(context);
     final langTag = widget.app.languageTag(context);
     try {
-      final providers = await widget.app.providersByKind(demoReply: t.demoReply);
+      final providers = await widget.app.providersByKind(
+        demoReply: t.demoReply,
+      );
       if (providers.isEmpty) throw LlmException(t.noProviderConfigured);
       // Optional per-task token budget (#41): alert at 80%, stop
       // starting new calls once exceeded. Empty = report only.
@@ -44,17 +47,27 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       final orchestrator = AgentOrchestrator(
         providers,
         LearningStats(widget.app.store.prefs),
-        budgetTokens: (budgetTokens != null && budgetTokens > 0) ? budgetTokens : null,
+        dynamicTeam: true,
+        failureMemory: FailureMemory(MemoryStore(widget.app.store.prefs)),
+        budgetTokens: (budgetTokens != null && budgetTokens > 0)
+            ? budgetTokens
+            : null,
         onBudgetAlert: (alert) {
           if (mounted) setState(() => _budgetAlert = alert);
         },
       );
       final sw = Stopwatch()..start();
       final result = await orchestrator.run(task, language: langName);
-      await SelfEvaluation(widget.app.store.prefs).record(EvaluationRecord(
-        feature: 'orchestrator', verified: result.verified,
-        attempts: result.attempts, latencyMs: sw.elapsedMilliseconds,
-        atMs: DateTime.now().millisecondsSinceEpoch));
+      await SelfEvaluation(widget.app.store.prefs).record(
+        EvaluationRecord(
+          feature: 'orchestrator',
+          verified: result.verified,
+          attempts: result.attempts,
+          latencyMs: sw.elapsedMilliseconds,
+          atMs: DateTime.now().millisecondsSinceEpoch,
+          confidence: result.confidence,
+        ),
+      );
       if (!mounted) return;
       setState(() => _result = result);
       widget.app.voice.speak(
@@ -90,7 +103,10 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _task,
-            decoration: InputDecoration(hintText: t.orchestratorTask, border: const OutlineInputBorder()),
+            decoration: InputDecoration(
+              hintText: t.orchestratorTask,
+              border: const OutlineInputBorder(),
+            ),
             minLines: 2,
             maxLines: 5,
           ),
@@ -109,14 +125,42 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
             label: Text(t.orchestratorRun),
             onPressed: _busy ? null : _run,
           ),
-          if (_busy) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
-          if (_budgetAlert != null) _card('Budget', Icons.warning_amber, _budgetAlert!),
-          if (_error != null) _card(t.orchestrator, Icons.error_outline, _error!),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: LinearProgressIndicator(),
+            ),
+          if (_budgetAlert != null)
+            _card('Budget', Icons.warning_amber, _budgetAlert!),
+          if (_error != null)
+            _card(t.orchestrator, Icons.error_outline, _error!),
           if (r != null) ...[
-            _card('${t.roleCoordinator} · ${r.skill.name}', Icons.account_tree_outlined, r.plan),
-            _card('${t.roleSpecialist} · ${r.providerUsed}', Icons.precision_manufacturing_outlined, r.answer),
-            _card(t.roleVerifier, Icons.fact_check_outlined, r.verification),
-            _card('Cost report', Icons.receipt_long_outlined, r.costReport.describe()),
+            if (r.plan.isNotEmpty)
+              _card(
+                '${t.roleCoordinator} · ${r.skill.name}',
+                Icons.account_tree_outlined,
+                r.plan,
+              ),
+            _card(
+              '${t.roleSpecialist} · ${r.providerUsed}',
+              Icons.precision_manufacturing_outlined,
+              r.answer,
+            ),
+            _card(
+              '${t.roleVerifier} · ${(r.confidence * 100).round()}%',
+              Icons.fact_check_outlined,
+              [
+                if (r.verification.isNotEmpty) r.verification,
+                if (r.uncertain) '⚠ ${r.confidenceReasons.join('; ')}',
+                for (final c in r.unverifiedClaims) '⚠ $c',
+                if (r.requiresApproval) '⚠ ${r.operation.name}',
+              ].join('\n'),
+            ),
+            _card(
+              'Cost report',
+              Icons.receipt_long_outlined,
+              r.costReport.describe(),
+            ),
           ],
         ],
       ),
