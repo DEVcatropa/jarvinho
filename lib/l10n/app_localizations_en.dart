@@ -871,4 +871,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupDeepSeek =>
       'Recommended to start: DeepSeek is low-cost and new accounts get free credits. Create your free key at the address below, then paste it here once. I cannot create the account for you.';
+
+  @override
+  String get daybreakHelp =>
+      'Daybreak is OpenAI\'s cyber-defense plugin for Codex: security scans, findings and fixes for your own repository. Honest limit: it runs locally on a computer and has no public internet address, so it cannot connect directly from the phone. If you run your own HTTP bridge to it, paste that bridge address and its token below, then tap add and test.';
+
+  @override
+  String get malwarebytesHelp =>
+      'Malwarebytes checks whether a link, email, phone number or domain is known for scams or phishing, using Malwarebytes threat intelligence. The address is already filled in and it needs no account and no key: just tap add and test, and I check the connection automatically. Honest limit: this does not scan or clean your phone; it only checks items you share.';
+
+  @override
+  String get privacyHawkHelp =>
+      'PrivacyHawk shows which companies hold your personal data, your Privacy Score, and can ask companies to delete your data. The address is already filled in, but it needs a PrivacyHawk account with OAuth sign-in (Google or Apple, the same method you used to create the account). Jarvinho has no sign-in window yet: paste an OAuth access token below if you have one, otherwise the automatic test will answer that sign-in is required.';
 }

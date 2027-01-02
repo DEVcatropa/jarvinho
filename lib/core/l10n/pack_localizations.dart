@@ -769,4 +769,10 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get selfTestFailed => _s('selfTestFailed', super.selfTestFailed);
+  @override
+  String get malwarebytesHelp => _s('malwarebytesHelp', super.malwarebytesHelp);
+  @override
+  String get privacyHawkHelp => _s('privacyHawkHelp', super.privacyHawkHelp);
+  @override
+  String get daybreakHelp => _s('daybreakHelp', super.daybreakHelp);
 }

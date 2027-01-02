@@ -51,7 +51,7 @@ class _State extends State<McpScreen> {
     }
     try {
       final tools = await McpClient(_url.text.trim(), token: _token.text.trim(),
-          client: _url.text.trim() == firecrawlMcpUrl ? widget.app.client : null)
+          client: const [firecrawlMcpUrl, malwarebytesMcpUrl, privacyHawkMcpUrl].contains(_url.text.trim()) ? widget.app.client : null)
           .testAndListTools();
       final server = {'name': _name.text.trim().isEmpty ? 'MCP' : _name.text.trim(),
         'url': _url.text.trim(), 'tools': tools.join(', ')};
@@ -131,6 +131,17 @@ class _State extends State<McpScreen> {
         Wrap(spacing: 8, children: [for (final p in mcpPresets)
           ActionChip(label: Text(p.name),
               onPressed: () => setState(() => _applyPreset(p)))]),
+        if (_preset != null && !firecrawl) ...[
+          const SizedBox(height: 8),
+          Text(_preset!.isMalwarebytes ? t.malwarebytesHelp
+              : _preset!.isPrivacyHawk ? t.privacyHawkHelp
+              : _preset!.isDaybreak ? t.daybreakHelp : ''),
+          if (_preset!.tools.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 4, children: [for (final tool in _preset!.tools)
+              Chip(label: Text(tool))]),
+          ],
+        ],
         if (firecrawl) ...[
           const SizedBox(height: 8),
           Text(t.firecrawlHelp),

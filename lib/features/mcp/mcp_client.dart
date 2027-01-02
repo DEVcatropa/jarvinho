@@ -47,6 +47,9 @@ class McpPreset {
   /// Where the user creates an API key, when the service needs one.
   final String apiKeyUrl;
   bool get isFirecrawl => name == 'Firecrawl';
+  bool get isMalwarebytes => name == 'Malwarebytes';
+  bool get isPrivacyHawk => name == 'PrivacyHawk';
+  bool get isDaybreak => name == 'Daybreak';
 }
 
 /// Firecrawl hosted MCP endpoint (documented at firecrawl.dev): the API
@@ -72,10 +75,41 @@ Map<String, dynamic> firecrawlSearchArgs(String query) =>
 Map<String, dynamic> firecrawlCrawlArgs(String url) =>
     {'url': url.trim(), 'limit': 10};
 
+/// Malwarebytes Scam Guard hosted MCP endpoint: public, no account and
+/// no API key. It checks links, emails, phone numbers and domains
+/// against Malwarebytes threat intelligence. It is NOT device
+/// protection: nothing scans or cleans the phone.
+const malwarebytesMcpUrl = 'https://scamguard.malwarebytes.com/claude/mcp';
+const malwarebytesTools = [
+  'reputation-check_link',
+  'reputation-check_email',
+  'reputation-check_phone',
+  'reputation-scan_all',
+  'reputation-whois',
+  'reputation-report',
+];
+
+/// PrivacyHawk hosted MCP endpoint: public address, but it needs a
+/// PrivacyHawk account and OAuth sign-in (Google or Apple, the same
+/// method used to create the account). Jarvinho has no OAuth window
+/// yet, so the automatic test only lists tools after the user pastes
+/// an OAuth access token; without one the server answers 401.
+const privacyHawkMcpUrl = 'https://ai.privacyhawk.com/mcp';
+
+/// Daybreak is OpenAI's cyber-defense program/plugin for Codex. Its
+/// MCP server runs locally over stdio on a computer and there is no
+/// public HTTP endpoint, so this preset is a template: the user fills
+/// the address of their own HTTP bridge to it, plus its token.
+const daybreakTools = <String>[];
+
 /// Preset templates people can add; URL/token filled by the user, except
-/// Firecrawl, whose hosted endpoint is prefilled.
+/// Firecrawl, Malwarebytes and PrivacyHawk, whose hosted endpoints are
+/// prefilled. Daybreak has no public endpoint (local stdio only).
 const mcpPresets = [
   McpPreset('Firecrawl', url: firecrawlMcpUrl, tools: firecrawlTools, apiKeyUrl: firecrawlApiKeysUrl),
+  McpPreset('Malwarebytes', url: malwarebytesMcpUrl, tools: malwarebytesTools),
+  McpPreset('PrivacyHawk', url: privacyHawkMcpUrl),
+  McpPreset('Daybreak', tools: daybreakTools),
   McpPreset('GitHub'),
   McpPreset('Google'),
   McpPreset('Gmail'),

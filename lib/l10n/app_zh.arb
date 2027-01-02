@@ -259,4 +259,8 @@
   "selfTestChecklist": "OWASP 清单。",
   "selfTestFailed": "检查失败。",
   "setupDeepSeek": "推荐从这里开始：DeepSeek 价格低，新账户有免费额度。在下方地址创建免费密钥，然后在此粘贴一次。我无法替你创建账户。"
+,
+  "daybreakHelp": "Daybreak 是 OpenAI 为 Codex 提供的网络防御插件。诚实的限制：它在电脑本地运行，没有公开互联网地址，所以不能从手机直接连接。如果你运行自己的 HTTP 桥接，把桥接地址和令牌粘贴在下面，再点添加并测试。",
+  "malwarebytesHelp": "Malwarebytes 检查链接、邮箱、电话号码或域名是否涉及诈骗或钓鱼。地址已填好，无需账户和密钥：点添加并测试即可。诚实的限制：它不会扫描或清理你的手机，只检查你分享的内容。",
+  "privacyHawkHelp": "PrivacyHawk 显示哪些公司持有你的个人数据，并可要求公司删除数据。地址已填好，但需要带 OAuth 登录（Google 或 Apple）的 PrivacyHawk 账户。Jarvinho 还没有登录窗口：如果你有 OAuth 访问令牌就粘贴在下面，否则自动测试会提示需要登录。"
 }
