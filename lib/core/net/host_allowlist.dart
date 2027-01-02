@@ -10,6 +10,7 @@ const fixedHosts = {
   'api.github.com', // GitHub panel (read-only)
   'observatory-api.mdn.mozilla.net', // security check of a website: receives only its host name
   'raw.githubusercontent.com', // language packs, only from DEVcatropa/jarvinho
+  'mcp.firecrawl.dev', // Firecrawl MCP connector: web search/scrape for research
 };
 
 /// A user-typed server address. HTTPS is always fine. Plain HTTP only when the
