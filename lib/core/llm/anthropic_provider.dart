@@ -1,11 +1,12 @@
 import 'package:http/http.dart' as http;
 
+import '../net/host_allowlist.dart';
 import 'llm_provider.dart';
 
 /// Claude, through the Anthropic Messages API.
 class AnthropicProvider implements CancellableLlmProvider {
   AnthropicProvider({required this.apiKey, required this.model, http.Client? client})
-    : _client = client ?? http.Client();
+    : _client = client ?? AllowlistClient(() => const [], () => false);
 
   static const defaultModel = 'claude-sonnet-5-5';
   static const models = ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'];

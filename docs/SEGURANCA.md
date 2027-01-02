@@ -101,16 +101,23 @@ Estas regras valem para todo código que entrar no Jarvinho. Na revisão de PR, 
 1. **Chaves só no cofre do celular.** Chaves de API e o token do GitHub ficam **apenas** no `flutter_secure_storage`. Nunca em `SharedPreferences`, arquivo, banco de dados, código-fonte ou variável global que sobreviva ao app fechar.
 2. **Chaves nunca aparecem em log.** Nada de `print`, `debugPrint`, `log` ou mensagem de erro com a chave ou com o cabeçalho que a carrega (`Authorization`, `x-api-key`). Erros de rede mostram só o código de status.
 3. **Só HTTPS.** Toda chamada de rede usa `https://`. A única exceção é o **Ollama na rede local**, e só quando o usuário liga isso de propósito numa opção clara ("Permitir conexão sem criptografia na minha rede Wi-Fi"), com o endereço que ele mesmo digitou (por exemplo `http://192.168.0.10:11434`). O app recusa `http://` para qualquer endereço que não seja de rede local (`192.168.x.x`, `10.x.x.x`, `172.16.x.x` a `172.31.x.x`).
-4. **Lista fechada de endereços (allowlist).** O app só conversa com estes servidores:
-   - `api.anthropic.com`
-   - `api.openai.com`
-   - `generativelanguage.googleapis.com`
-   - `api.github.com`
-   - `raw.githubusercontent.com` (pacotes de idioma, só deste projeto)
-   - `observatory-api.mdn.mozilla.net` (teste de segurança de site: recebe só o endereço do site, quando a pessoa pede)
-   - o endereço do Ollama que o usuário digitou
+4. **Lista fechada de endereços (allowlist).** O app só conversa com os
+   servidores fixos de `lib/core/net/host_allowlist.dart` (provedores de IA,
+   `api.github.com`, pacotes de idioma, Observatory, presets MCP e as fontes
+   do Sentinel — cada um com o motivo no código), com o endereço que o
+   usuário digitou (Ollama/servidor compatível) e com servidores MCP que
+   tenham **pelo menos uma ferramenta ativada** — servidor MCP desativado
+   sai da lista e perde o alcance de rede. Regras zero-trust: host fixo só
+   HTTPS na porta 443, credencial embutida na URL (`user:pass@host`) é
+   recusada sempre, e redirecionamentos são seguidos pelo próprio cliente
+   da allowlist revalidando cada salto e removendo cabeçalhos de
+   credencial ao trocar de host — um servidor permitido não consegue
+   desviar a requisição (nem a chave) para outro lugar. `github.com` em
+   geral **não** está na lista: a atualização usa um cliente separado,
+   preso ao caminho exato da release deste projeto
+   (`docs/SAFE_UPDATES.md`).
 
-   A lista fica num só lugar em `lib/core/`. Qualquer endereço novo exige um PR que mude essa lista e explique o motivo. Cada chave vai **só** para o seu próprio provedor (a chave da Anthropic nunca vai para a OpenAI, e o token do GitHub só vai para `api.github.com`).
+   Qualquer endereço novo exige um PR que mude essa lista e explique o motivo. Cada chave vai **só** para o seu próprio provedor (a chave da Anthropic nunca vai para a OpenAI, e o token do GitHub só vai para `api.github.com`).
 5. **Token do GitHub só de leitura.** O app pede um token *fine-grained* com permissão apenas de leitura, e só dos repositórios escolhidos.
 6. **Plugins futuros: só "fichas de configuração", nunca código.** Quando existirem plugins (Jira, Vercel, Sentry...), eles serão arquivos declarativos (por exemplo JSON) que dizem "qual endereço chamar e o que mostrar". O app **nunca** baixa e executa código de fora: nada de `eval`, scripts remotos ou pacotes carregados em tempo de execução. Cada plugin declara os endereços que usa, esses endereços passam pela allowlist, e o usuário aprova antes de ativar.
 7. **O que a IA responde é só texto.** A resposta da IA nunca vira comando, link aberto automaticamente ou ação sem o usuário tocar num botão.

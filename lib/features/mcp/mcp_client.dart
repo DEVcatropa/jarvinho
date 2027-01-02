@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../core/net/host_allowlist.dart';
+import '../update/update_check.dart' show jarvinhoVersion;
 
 class McpTool {
   const McpTool(
@@ -33,7 +34,8 @@ class McpClient {
     http.Client? client,
     this.allowLanHttp = false,
     this.timeout = const Duration(seconds: 30),
-  }) : _client = client ?? http.Client() {
+  }) : _client = client ??
+            AllowlistClient(() => [url], () => allowLanHttp) {
     if (!isAllowedUserUrl(url, allowLanHttp: allowLanHttp)) {
       throw McpException(
         'MCP address must be HTTPS (plain HTTP only to your own network, if enabled)',
@@ -121,7 +123,7 @@ class McpClient {
     await _rpc('initialize', {
       'protocolVersion': '2024-11-05',
       'capabilities': {},
-      'clientInfo': {'name': 'jarvinho', 'version': '0.6.0'},
+      'clientInfo': {'name': 'jarvinho', 'version': jarvinhoVersion},
     });
     final result = await _rpc('tools/list');
     final tools = <McpTool>[];

@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 
+import '../net/host_allowlist.dart';
 import 'llm_provider.dart';
 
 /// OpenAI, or any OpenAI-compatible server (OpenRouter, LM Studio, Groq…),
@@ -10,7 +11,7 @@ class OpenAiProvider implements CancellableLlmProvider {
     required this.model,
     this.baseUrl = openAiBaseUrl,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? AllowlistClient(() => [baseUrl], () => true);
 
   static const openAiBaseUrl = 'https://api.openai.com/v1';
 

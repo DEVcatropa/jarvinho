@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../core/net/host_allowlist.dart';
 import 'pr_summary.dart';
 
 /// One open pull request in the panel list.
@@ -38,7 +39,7 @@ class GithubException implements Exception {
 
 /// Read-only GitHub REST calls. The token is optional for public repos.
 class GithubService {
-  GithubService({this.token, http.Client? client}) : _client = client ?? http.Client();
+  GithubService({this.token, http.Client? client}) : _client = client ?? AllowlistClient(() => const [], () => false);
   final String? token;
   final http.Client _client;
 

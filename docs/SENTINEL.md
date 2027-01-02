@@ -28,12 +28,31 @@ proven-fix proposals and continuous monitoring after code lands.
 
 1. **Inventory / SBOM** — parses `pubspec.lock`, `package-lock.json`,
    `pnpm-lock.yaml`, `Cargo.lock`, `requirements.txt`, `go.mod`;
-   exports CycloneDX 1.5 and SPDX 2.3 JSON with purls.
+   exports CycloneDX 1.5 and SPDX 2.3 JSON. Source integrity is
+   carried through: lockfile pins (pub `sha256`, npm/pnpm
+   `integrity`, cargo `checksum`, requirements `--hash`) become
+   SBOM hashes, and each component is marked pinned/unpinned —
+   an unpinned component is never dressed up as verified.
+   Purls are only claimed for real registry packages (scoped npm
+   and Go module paths keep their slashes, PyPI names are
+   normalized); git/path/linked code gets no registry purl, with
+   the reason recorded in the SBOM.
 2. **Threat intel** — OSV (`api.osv.dev`, includes GitHub Advisory
    Database and `MAL-` malicious-package advisories), CISA KEV
    known-exploited catalog, ENISA EUVD lookup; offline heuristics for
    typosquatting (edit distance vs popular packages), abandoned
-   packages and maintainer changes.
+   packages and maintainer changes. Severity honesty: CVSS v3/v2
+   base scores are computed from the published vector; a
+   qualitative bucket (HIGH/…) is only a labelled floor, never an
+   exact score; a v4 vector stays unknown rather than guessed.
+   `fixedVersion` is selected only from the same package's
+   ECOSYSTEM/SEMVER range interval containing the installed
+   version (never another package's fix, a GIT commit hash, or a
+   downgrade). KEV matching uses advisory aliases, so a
+   GHSA-primary finding whose CVE alias is in KEV is marked
+   known-exploited. EUVD is fuzzy text search: pagination
+   (`total` > page read) is incompleteness, and hits that never
+   mention the queried package are unverified, not findings.
 3. **Exploitability intelligence** — findings are ranked by real risk
    (severity, known exploitation, malicious, reachability in supplied
    code, direct vs transitive, fix availability), not just counted:
@@ -66,6 +85,9 @@ proven-fix proposals and continuous monitoring after code lands.
 - Typosquatting/abandoned/maintainer signals are heuristics — warnings
   to verify, not proof.
 - EUVD/KEV enrichment is best-effort; OSV is the primary source.
+  EUVD absence is not proof of no record (fuzzy matching), and
+  `go.mod` carries no hashes — Go integrity lives in `go.sum`,
+  which is not parsed yet, so Go components report unpinned.
 - Monitoring runs when the user scans; there is no background daemon
   or push alert yet.
 - Version-range resolution beyond lockfiles is out of scope.

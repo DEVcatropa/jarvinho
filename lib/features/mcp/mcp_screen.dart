@@ -7,6 +7,7 @@ import 'mcp_store.dart';
 import 'firecrawl_research.dart';
 import '../memory/memory_store.dart';
 import '../../core/llm/llm_provider.dart';
+import '../../core/net/host_allowlist.dart';
 
 class McpScreen extends StatefulWidget {
   const McpScreen({super.key, required this.app, this.initialPreset});
@@ -46,10 +47,14 @@ class _State extends State<McpScreen> {
       return;
     }
     try {
-      final tools = await McpClient(_url.text.trim(), token: _token.text.trim(),
-          // Allowlisted client only for known preset hosts; user servers
-          // use a plain client (host allowlist would block them).
-          client: const [firecrawlMcpUrl, malwarebytesMcpUrl, privacyHawkMcpUrl].contains(_url.text.trim()) ? widget.app.client : null,
+      // Scoped allowlist client for exactly the typed address:
+      // testing a new server must not widen the shared client, and
+      // must never use a plain client (unchecked redirects could
+      // bounce the token to another host).
+      final typedUrl = _url.text.trim();
+      final tools = await McpClient(typedUrl, token: _token.text.trim(),
+          client: AllowlistClient(
+              () => [typedUrl], () => widget.app.settings.allowLanHttp),
           allowLanHttp: widget.app.settings.allowLanHttp).listTools();
       final server = McpServer(id: _url.text.trim(),
           name: _name.text.trim().isEmpty ? 'MCP' : _name.text.trim(),

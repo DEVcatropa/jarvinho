@@ -4,15 +4,31 @@
 
 ## How an update is verified
 
-1. The app reads the latest GitHub Release of `DEVcatropa/jarvinho`.
+Settings → Updates is the entry point: it shows the installed
+version, reads the latest release, and only downloads after the
+user confirms a dialog that states the provenance limits below.
+The app verifies and reports the SHA-256; it never installs (no
+`REQUEST_INSTALL_PACKAGES` permission) — installation stays a
+manual step from the release page.
+
+1. The app reads the latest GitHub Release of `DEVcatropa/jarvinho`
+   through a scoped client that can only reach the pinned
+   latest-release API path, the pinned
+   `github.com/DEVcatropa/jarvinho/releases/download/vX.Y.Z/jarvinho-vX.Y.Z.apk(.sha256)`
+   paths, and GitHub's signed asset CDN as redirect targets.
+   `github.com` in general is not on the shared host allowlist.
+   Draft/prerelease payloads and non-`vX.Y.Z` tags are refused,
+   as is any APK asset not named exactly `jarvinho-<tag>.apk`.
 2. If the tag is not newer than the installed version, nothing happens.
 3. The release must contain an `.apk` asset **and** a checksum asset named
    exactly `<apk name>.sha256` (the release workflow writes it with
    `sha256sum` from the built APK). A checksum for any other file, a
    malformed checksum, or a missing checksum refuses the update.
-4. Both assets must download over HTTPS from `github.com`,
-   `objects.githubusercontent.com` or
-   `release-assets.githubusercontent.com`; any other host is refused.
+4. Both assets must start at the pinned `github.com` release path
+   above (a matching checksum from another repo/publisher proves
+   nothing); the redirect to `objects.githubusercontent.com` /
+   `release-assets.githubusercontent.com` is re-validated hop by
+   hop like every allowlist redirect.
 5. The APK is size-capped, downloaded, and its SHA-256 is compared
    (constant-time) with the published checksum. **On mismatch the update
    is refused and the bytes are discarded** — there is no "install
@@ -23,8 +39,14 @@
 
 Note: APK and checksum come from the same release, so the hash proves the
 download was not tampered with in transit or by a mirror; it does not
-protect against a compromised release pipeline. Keep the signing key and
-the GitHub account protected (2FA).
+protect against a compromised release pipeline. There is **no**
+signature or build-attestation (SLSA/Sigstore) verification in the
+app today — do not describe an update as "verified genuine" or
+"provenance-verified". The anchors are: pinned repo/tag/asset path,
+the checksum, GitHub account + pipeline security, and Android's
+signing-key continuity. Adding attestation verification (and
+publishing attestations from the release workflow) is future work.
+Keep the signing key and the GitHub account protected (2FA).
 
 ## Rollback / Voltar para a versão anterior
 
