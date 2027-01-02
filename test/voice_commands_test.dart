@@ -59,6 +59,9 @@ void main() {
       expect(intentOf('abre o menu'), VoiceIntent.openMenu);
       expect(intentOf('open menu'), VoiceIntent.openMenu);
       expect(intentOf('quero configurar uma ia'), VoiceIntent.setupAi);
+      expect(intentOf('conecta o Firecrawl'), VoiceIntent.openFirecrawl);
+      expect(intentOf('abre o firecrawl'), VoiceIntent.openFirecrawl);
+      expect(intentOf('connect firecrawl'), VoiceIntent.openFirecrawl);
       expect(intentOf('explica esse código'), VoiceIntent.explainCode);
       expect(intentOf('explain this code'), VoiceIntent.explainCode);
       expect(intentOf('explain the code in plain words'), VoiceIntent.explainCode);

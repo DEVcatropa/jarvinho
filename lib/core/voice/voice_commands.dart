@@ -46,6 +46,7 @@ enum VoiceIntent {
   openGuide,
   openMenu,
   setupAi,
+  openFirecrawl,
   explainCode,
   openSettings,
   openGithub,
@@ -261,6 +262,11 @@ final _patterns = <(VoiceIntent, RegExp)>[
     RegExp(r'^(?:abre|abrir|abra|mostra|mostrar|open|show)(?: (?:o|a|the))? (?:menu|home)$'),
   ),
   (VoiceIntent.setupAi, RegExp(r'^(?:quero configurar|configura|configurar|setup|set up)(?: uma| a| an)? (?:ia|ai)$')),
+  // Firecrawl MCP connector: open it ready to connect/test.
+  (
+    VoiceIntent.openFirecrawl,
+    RegExp(r'^(?:abre|abrir|abra|conecta|conectar|configura|configurar|open|connect|setup|set up)(?: o| a| the)? firecrawl$'),
+  ),
   // Explain this code in plain words.
   (
     VoiceIntent.explainCode,

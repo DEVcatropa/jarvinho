@@ -718,6 +718,30 @@ class PackLocalizations extends AppLocalizationsEn {
   String get mcpFailed => _s('mcpFailed', super.mcpFailed);
 
   @override
+  String get firecrawlHelp => _s('firecrawlHelp', super.firecrawlHelp);
+
+  @override
+  String get firecrawlApiKey => _s('firecrawlApiKey', super.firecrawlApiKey);
+
+  @override
+  String get firecrawlTryInput => _s('firecrawlTryInput', super.firecrawlTryInput);
+
+  @override
+  String get firecrawlResearch => _s('firecrawlResearch', super.firecrawlResearch);
+
+  @override
+  String get firecrawlDomains => _s('firecrawlDomains', super.firecrawlDomains);
+
+  @override
+  String get firecrawlLimitReached => _s('firecrawlLimitReached', super.firecrawlLimitReached);
+
+  @override
+  String get firecrawlSources => _s('firecrawlSources', super.firecrawlSources);
+
+  @override
+  String get firecrawlSavedMemory => _s('firecrawlSavedMemory', super.firecrawlSavedMemory);
+
+  @override
   String get selfTestTitle => _s('selfTestTitle', super.selfTestTitle);
 
   @override

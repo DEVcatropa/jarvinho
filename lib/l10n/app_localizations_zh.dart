@@ -777,6 +777,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpFailed => '无法连接。';
 
   @override
+  String get firecrawlHelp =>
+      'Firecrawl 为 AI 读取网站：scrape 把一个页面变成干净文本，search 根据问题查找页面，crawl 读取一个网站的许多页面。地址已填好。粘贴你的 Firecrawl API 密钥（在 firecrawl.dev/app/api-keys 创建），或无密钥测试：scrape 和 search 免费但有限额，crawl 需要密钥。';
+
+  @override
+  String get firecrawlApiKey => 'Firecrawl API 密钥（测试时可选）';
+
+  @override
+  String get firecrawlTryInput => '要试的页面地址或问题';
+
+  @override
+  String get firecrawlResearch => '带来源调研';
+
+  @override
+  String get firecrawlDomains => '允许的域名（可选）';
+
+  @override
+  String get firecrawlLimitReached => '已达到 Firecrawl 每日上限。';
+
+  @override
+  String get firecrawlSources => '来源：';
+
+  @override
+  String get firecrawlSavedMemory => '已保存到本机内存。';
+
+  @override
   String get selfTestTitle => '测试我的系统';
 
   @override

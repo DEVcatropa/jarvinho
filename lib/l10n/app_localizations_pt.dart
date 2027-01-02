@@ -815,6 +815,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mcpFailed => 'Não consegui conectar.';
 
   @override
+  String get firecrawlHelp =>
+      'O Firecrawl lê sites para a IA: scrape transforma uma página em texto limpo, search encontra páginas a partir de uma pergunta e crawl lê várias páginas de um site. O endereço já está preenchido. Cole sua chave de API do Firecrawl abaixo (crie em firecrawl.dev/app/api-keys) ou teste sem chave: scrape e search funcionam grátis com limite, crawl precisa de chave. Depois toque em adicionar e testar — eu confiro a conexão automaticamente.';
+
+  @override
+  String get firecrawlApiKey =>
+      'Chave de API do Firecrawl (opcional para testar)';
+
+  @override
+  String get firecrawlTryInput => 'Endereço da página ou pergunta para testar';
+
+  @override
+  String get firecrawlResearch => 'Pesquisar com fontes';
+
+  @override
+  String get firecrawlDomains =>
+      'Domínios permitidos (opcional, ex.: github.com, docs.flutter.dev)';
+
+  @override
+  String get firecrawlLimitReached =>
+      'Limite diário do Firecrawl neste aparelho atingido. Tente amanhã.';
+
+  @override
+  String get firecrawlSources => 'Fontes:';
+
+  @override
+  String get firecrawlSavedMemory => 'Salvo na memória deste aparelho.';
+
+  @override
   String get selfTestTitle => 'Testar meu próprio sistema';
 
   @override

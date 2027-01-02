@@ -1508,6 +1508,54 @@ abstract class AppLocalizations {
   /// **'Could not connect.'**
   String get mcpFailed;
 
+  /// No description provided for @firecrawlHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Firecrawl reads websites for the AI: scrape turns one page into clean text, search finds pages from a question, and crawl reads many pages of a site. The address is already filled in. Paste your Firecrawl API key below (create one at firecrawl.dev/app/api-keys), or test without a key: scrape and search work free with limits, crawl needs a key. Then tap add and test — I check the connection automatically.'**
+  String get firecrawlHelp;
+
+  /// No description provided for @firecrawlApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Firecrawl API key (optional to test)'**
+  String get firecrawlApiKey;
+
+  /// No description provided for @firecrawlTryInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Page address or question to try'**
+  String get firecrawlTryInput;
+
+  /// No description provided for @firecrawlResearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Research with sources'**
+  String get firecrawlResearch;
+
+  /// No description provided for @firecrawlDomains.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed domains (optional, e.g. github.com, docs.flutter.dev)'**
+  String get firecrawlDomains;
+
+  /// No description provided for @firecrawlLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Firecrawl limit reached on this device. Try again tomorrow.'**
+  String get firecrawlLimitReached;
+
+  /// No description provided for @firecrawlSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources:'**
+  String get firecrawlSources;
+
+  /// No description provided for @firecrawlSavedMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to memory on this device.'**
+  String get firecrawlSavedMemory;
+
   /// No description provided for @selfTestTitle.
   ///
   /// In en, this message translates to:

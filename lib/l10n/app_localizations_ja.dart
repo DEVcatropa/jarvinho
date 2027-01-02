@@ -791,6 +791,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpFailed => '接続できませんでした。';
 
   @override
+  String get firecrawlHelp =>
+      'FirecrawlはAIのためにウェブサイトを読みます。scrapeは1ページをきれいなテキストに、searchは質問からページを探し、crawlはサイトの多くのページを読みます。アドレスは入力済みです。FirecrawlのAPIキー（firecrawl.dev/app/api-keysで作成）を貼るか、キーなしでテストできます。scrapeとsearchは制限付きで無料、crawlにはキーが必要です。';
+
+  @override
+  String get firecrawlApiKey => 'Firecrawl APIキー（テストでは任意）';
+
+  @override
+  String get firecrawlTryInput => '試すページのアドレスまたは質問';
+
+  @override
+  String get firecrawlResearch => '出典付きで調べる';
+
+  @override
+  String get firecrawlDomains => '許可ドメイン（任意）';
+
+  @override
+  String get firecrawlLimitReached => 'Firecrawlの1日の上限に達しました。';
+
+  @override
+  String get firecrawlSources => '出典：';
+
+  @override
+  String get firecrawlSavedMemory => 'この端末のメモリに保存しました。';
+
+  @override
   String get selfTestTitle => '自分のシステムをテスト';
 
   @override
