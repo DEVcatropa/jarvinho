@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="docs/brand/mascote-jarvinho.svg" width="160" alt="Jarvinho mascot: a friendly sarcastic robot winking">
+  <img src="docs/brand/jarvinho-wordmark.svg" width="520" alt="Jarvinho: winking robot logo with stylized jarvinho lettering">
 </p>
-
-<h1 align="center">Jarvinho</h1>
 
 <p align="center">
   <b>An open-source voice assistant for developers — and for beginners.</b><br>
