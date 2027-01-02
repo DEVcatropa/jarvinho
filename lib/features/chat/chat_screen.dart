@@ -19,6 +19,7 @@ import '../guide/guide_screen.dart';
 import '../compare/compare_screen.dart';
 import '../prompts/prompt_library_screen.dart';
 import '../mcp/tool_loop.dart';
+import '../memory/memory_store.dart';
 import '../orchestrator/orchestrator_screen.dart';
 import '../setup/provider_setup_screen.dart';
 import '../mcp/mcp_screen.dart';
@@ -202,7 +203,8 @@ class _ChatScreenState extends State<ChatScreen> {
         reply = t.noProviderConfigured;
       } else {
         final history = _messages.where((m) => m.role != 'error').toList();
-        final sys = system + await securityKnowledgeFor(text) + facts;
+        final sys = system + MemoryStore(app.store.prefs).contextFor(text) +
+            await securityKnowledgeFor(text) + facts;
         final bindings = await app.toolBindings();
         reply = bindings.isEmpty
             ? await provider.complete(history, system: sys)

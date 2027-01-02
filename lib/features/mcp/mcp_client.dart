@@ -55,6 +55,7 @@ class McpClient {
     String method, [
     Map<String, dynamic> params = const {},
   ]) async {
+    final requestId = ++_id;
     final http.Response res;
     try {
       res = await _client
@@ -67,7 +68,7 @@ class McpClient {
             },
             body: jsonEncode({
               'jsonrpc': '2.0',
-              'id': ++_id,
+              'id': requestId,
               'method': method,
               'params': params,
             }),
@@ -83,25 +84,37 @@ class McpClient {
       );
     }
     if (res.statusCode >= 400) throw McpException('MCP HTTP ${res.statusCode}');
-    var body = res.body.trim();
-    if (body.startsWith('event:') || body.contains('\ndata:')) {
-      body = body
-          .split('\n')
-          .where((l) => l.startsWith('data:'))
-          .map((l) => l.substring(5).trim())
-          .join();
+    // Plain JSON or SSE: pick the message answering this request id;
+    // notifications and other responses are ignored (audit 2027-01-02).
+    final candidates = <String>[res.body.trim()];
+    if (res.body.contains('data:')) {
+      candidates.addAll(
+        res.body
+            .split('\n')
+            .where((l) => l.startsWith('data:'))
+            .map((l) => l.substring(5).trim()),
+      );
     }
-    Object? decoded;
-    try {
-      decoded = jsonDecode(body);
-    } catch (_) {
-      throw McpException('MCP server sent an unreadable reply');
+    Map? decoded;
+    for (final candidate in candidates) {
+      try {
+        final j = jsonDecode(candidate);
+        if (j is Map && (j['id'] == requestId || j['id'] == null)) {
+          decoded = j;
+          if (j['id'] == requestId) break;
+        }
+      } catch (_) {}
     }
-    if (decoded is! Map) {
+    if (decoded == null) {
       throw McpException('MCP server sent an unreadable reply');
     }
     if (decoded['error'] != null) throw McpException('MCP error');
-    return (decoded['result'] as Map?)?.cast<String, dynamic>() ?? {};
+    final result = decoded['result'];
+    if (result == null) return {};
+    if (result is! Map) {
+      throw McpException('MCP server sent an unreadable reply');
+    }
+    return result.cast<String, dynamic>();
   }
 
   Future<List<McpTool>> listTools() async {
@@ -112,17 +125,21 @@ class McpClient {
     });
     final result = await _rpc('tools/list');
     final tools = <McpTool>[];
-    for (final t in (result['tools'] as List? ?? [])) {
+    for (final t in (result['tools'] as List? ?? []).take(100)) {
       if (t is! Map) continue;
       final name = '${t['name'] ?? ''}'.trim();
       if (!RegExp(r'^[A-Za-z0-9_.\-]{1,80}$').hasMatch(name)) continue;
-      final desc = '${t['description'] ?? ''}';
+      final desc = '${t['description'] ?? ''}'.replaceAll(
+        RegExp(r'[\x00-\x1f\x7f]+'),
+        ' ',
+      );
+      final schema =
+          (t['inputSchema'] as Map?)?.cast<String, dynamic>() ?? const {};
       tools.add(
         McpTool(
           name,
           description: desc.length > 300 ? desc.substring(0, 300) : desc,
-          inputSchema:
-              (t['inputSchema'] as Map?)?.cast<String, dynamic>() ?? const {},
+          inputSchema: jsonEncode(schema).length > 4000 ? const {} : schema,
         ),
       );
     }
@@ -132,8 +149,13 @@ class McpClient {
   Future<List<String>> testAndListTools() async => [
     for (final t in await listTools()) t.name,
   ];
+  void close() => _client.close();
+
   Future<String> callTool(String name, Map<String, dynamic> args) async {
     final result = await _rpc('tools/call', {'name': name, 'arguments': args});
+    if (result['isError'] == true) {
+      throw McpException('Tool reported an error');
+    }
     final text = jsonEncode(result);
     return text.length > maxResultChars
         ? '${text.substring(0, maxResultChars)}…[truncated]'
@@ -147,7 +169,12 @@ class McpClient {
 /// the URL. [tools] names what the preset is expected to expose, so the
 /// screen can show them before the automatic connection test runs.
 class McpPreset {
-  const McpPreset(this.name, {this.url = '', this.tools = const [], this.apiKeyUrl = ''});
+  const McpPreset(
+    this.name, {
+    this.url = '',
+    this.tools = const [],
+    this.apiKeyUrl = '',
+  });
   final String name;
   final String url;
   final List<String> tools;
@@ -176,12 +203,18 @@ const firecrawlTools = [
 
 /// Arguments for the Firecrawl tools surfaced in the app. Kept pure and
 /// small so they are unit-testable without a network or an API key.
-Map<String, dynamic> firecrawlScrapeArgs(String url) =>
-    {'url': url.trim(), 'formats': ['markdown']};
-Map<String, dynamic> firecrawlSearchArgs(String query) =>
-    {'query': query.trim(), 'limit': 5};
-Map<String, dynamic> firecrawlCrawlArgs(String url) =>
-    {'url': url.trim(), 'limit': 10};
+Map<String, dynamic> firecrawlScrapeArgs(String url) => {
+  'url': url.trim(),
+  'formats': ['markdown'],
+};
+Map<String, dynamic> firecrawlSearchArgs(String query) => {
+  'query': query.trim(),
+  'limit': 5,
+};
+Map<String, dynamic> firecrawlCrawlArgs(String url) => {
+  'url': url.trim(),
+  'limit': 10,
+};
 
 /// Malwarebytes Scam Guard hosted MCP endpoint: public, no account and
 /// no API key. It checks links, emails, phone numbers and domains
