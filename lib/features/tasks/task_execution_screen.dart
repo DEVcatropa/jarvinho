@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import 'process_executor.dart';
 import 'task_recovery.dart';
 import 'task_runner.dart';
+import 'task_ui_state.dart';
 
 /// Supervised task execution (PC Mode): the user authorizes operations
 /// per task — execute/write start unchecked — approves each patch diff
@@ -28,6 +29,8 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
   TaskReport? _report;
   String? _error;
   TaskCheckpoint? _resumable;
+  final _uiState = TaskUiStateMachine();
+  bool _cancelRequested = false;
   String? _resumeTaskId;
 
   @override
@@ -82,6 +85,9 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
       _token = token;
       _report = null;
       _error = null;
+      _cancelRequested = false;
+      _uiState.reset();
+      _uiState.transition(TaskUiPhase.planning);
     });
     try {
       final provider = await widget.app.provider(demoReply: t.demoReply);
@@ -101,6 +107,9 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
         checkpoints: widget.app.checkpoints,
         permissionAudit: widget.app.permissionAudit,
         confirm: (step) => _confirmDialog('Sensitive step', step.title),
+        onPhase: (phase) {
+          if (mounted) setState(() => _uiState.transition(phase));
+        },
         confirmPatch: (patch) => _confirmDialog(
           'Approve patch: ${patch.path}',
           '${patch.diff}\n\nbase=${patch.baseHash} integrity=${patch.integrity}',
@@ -115,9 +124,24 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
       );
       _resumeTaskId = null;
       _resumable = widget.app.checkpoints.latestIncomplete();
-      if (mounted) setState(() => _report = report);
+      if (mounted) {
+        setState(() {
+          _report = report;
+          // Completed only with verified evidence (#43); every other
+          // conclusion keeps its honest terminal label.
+          _uiState.finish(report);
+        });
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) {
+        setState(() {
+          _error = '$e';
+          _uiState.transition(
+            TaskUiPhase.failed,
+            evidence: 'run failed before a report was produced',
+          );
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -149,6 +173,29 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
                   'are off by default; every patch diff needs your approval.',
               'O Jarvinho planeja, você autoriza por tarefa. Executar e '
                   'escrever vêm desligados; todo diff precisa da sua aprovação.',
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: Icon(
+                _uiState.phase == TaskUiPhase.completed
+                    ? Icons.check_circle_outline
+                    : _uiState.phase.isActive
+                    ? Icons.hourglass_top
+                    : Icons.info_outline,
+              ),
+              title: Text(_uiState.phase.label(pt: _pt)),
+              subtitle: Text(
+                [
+                  if (_cancelRequested && _busy)
+                    _s(
+                      'Cancellation requested — waiting for the runner to stop.',
+                      'Cancelamento solicitado — aguardando o executor parar.',
+                    ),
+                  if (_uiState.evidence != null) _uiState.evidence!,
+                ].join('\n'),
+              ),
             ),
           ),
           if (_resumable != null) ...[
@@ -235,7 +282,14 @@ class _TaskExecutionScreenState extends State<TaskExecutionScreen> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.stop),
                 label: Text(_s('Cancel', 'Cancelar')),
-                onPressed: _busy ? () => _token?.cancel() : null,
+                onPressed: _busy
+                    ? () => setState(() {
+                        // Honest: cancellation is requested, not done,
+                        // until the runner returns its report.
+                        _cancelRequested = true;
+                        _token?.cancel();
+                      })
+                    : null,
               ),
             ],
           ),

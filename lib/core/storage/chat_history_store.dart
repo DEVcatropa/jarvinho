@@ -17,6 +17,7 @@ class ChatHistoryStore {
   final SharedPreferences _prefs;
 
   static const _key = 'chatHistory';
+  static const _pinnedKey = 'chatPinnedContext';
 
   /// Bounds the preferences size and the context sent with each request.
   /// Only the most recent messages are kept.
@@ -46,6 +47,7 @@ class ChatHistoryStore {
     final kept = _recent(messages);
     if (kept.isEmpty) {
       await _prefs.remove(_key);
+      await _prefs.remove(_pinnedKey);
       return;
     }
     await _prefs.setString(
@@ -58,6 +60,36 @@ class ChatHistoryStore {
 
   Future<void> clear() async {
     await _prefs.remove(_key);
+    await _prefs.remove(_pinnedKey);
+  }
+
+  /// Decisions/preferences pinned by conversation compaction (backlog
+  /// #39). They outlive the [maxMessages] trim above, so a decision made
+  /// 500 messages ago — or before a model switch — is not lost. Local
+  /// only, capped, and cleared together with the history.
+  List<String> loadPinned() {
+    final raw = _prefs.getStringList(_pinnedKey) ?? const [];
+    return [
+      for (final line in raw)
+        if (line.trim().isNotEmpty)
+          line.length > 300 ? line.substring(0, 300) : line,
+    ].take(40).toList();
+  }
+
+  Future<void> savePinned(List<String> pinned) async {
+    final kept = [
+      for (final line in pinned)
+        if (line.trim().isNotEmpty)
+          line.length > 300 ? line.substring(0, 300) : line,
+    ];
+    if (kept.isEmpty) {
+      await _prefs.remove(_pinnedKey);
+      return;
+    }
+    await _prefs.setStringList(
+      _pinnedKey,
+      kept.length <= 40 ? kept : kept.sublist(kept.length - 40),
+    );
   }
 
   static List<ChatMessage> _recent(List<ChatMessage> messages) =>

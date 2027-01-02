@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_controller.dart';
+import 'dependency_report.dart';
 import 'knowledge_engine.dart';
 import 'sentinel.dart';
 import 'threat_intel.dart';
@@ -22,10 +23,12 @@ class SentinelScreen extends StatefulWidget {
 class _SentinelScreenState extends State<SentinelScreen> {
   final _input = TextEditingController();
   final _code = TextEditingController();
+  final _outdated = TextEditingController();
   String _filename = 'pubspec.lock';
   Inventory? _inventory;
   List<Finding> _findings = const [];
   List<MonitorAlert> _alerts = const [];
+  DependencyReport? _report;
   String _status = '';
   bool _busy = false;
 
@@ -47,6 +50,12 @@ class _SentinelScreenState extends State<SentinelScreen> {
     setState(() {
       _inventory = inventory;
       _findings = const [];
+      // Backlog #31: report from Sentinel inventory + optional
+      // `pub outdated --json`; offline it says so instead of "safe".
+      _report = buildDependencyReport(
+        inventory,
+        outdated: parsePubOutdated(_outdated.text),
+      );
       _status = '${inventory.components.length} component(s) inventoried.';
       _busy = online;
     });
@@ -69,6 +78,12 @@ class _SentinelScreenState extends State<SentinelScreen> {
       if (!mounted) return;
       setState(() {
         _findings = findings;
+        _report = buildDependencyReport(
+          inventory,
+          findings: findings,
+          outdated: parsePubOutdated(_outdated.text),
+          advisoryChecked: true,
+        );
         _alerts = alerts;
         _status = summarizeFindings(findings);
         _busy = false;
@@ -87,6 +102,7 @@ class _SentinelScreenState extends State<SentinelScreen> {
   void dispose() {
     _input.dispose();
     _code.dispose();
+    _outdated.dispose();
     super.dispose();
   }
 
@@ -126,6 +142,15 @@ class _SentinelScreenState extends State<SentinelScreen> {
             maxLines: 3,
             decoration: const InputDecoration(
               labelText: 'Optional: imports/code snippet (reachability, stays on device)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _outdated,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Optional: `pub outdated --json` output (outdated/incompatible report)',
               border: OutlineInputBorder(),
             ),
           ),
@@ -185,6 +210,29 @@ class _SentinelScreenState extends State<SentinelScreen> {
                 ),
               ],
             ),
+          ],
+          if (_report != null && _report!.entries.isNotEmpty) ...[
+            const Divider(),
+            Text(
+              'Dependency report',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(_report!.summary),
+            for (final e in _report!.entries.take(100))
+              ListTile(
+                dense: true,
+                leading: Icon(
+                  e.risk == DependencyRisk.upToDate
+                      ? Icons.check_circle_outline
+                      : e.risk == DependencyRisk.unknown
+                      ? Icons.help_outline
+                      : Icons.warning_amber,
+                ),
+                title: Text(
+                  '${e.component.name} ${e.component.version} — ${e.risk.name}',
+                ),
+                subtitle: Text([e.action, ...e.reasons].join('\n')),
+              ),
           ],
           if (_findings.isNotEmpty) ...[
             const Divider(),

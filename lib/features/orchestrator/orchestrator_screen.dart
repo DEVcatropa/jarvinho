@@ -17,6 +17,8 @@ class OrchestratorScreen extends StatefulWidget {
 
 class _OrchestratorScreenState extends State<OrchestratorScreen> {
   final _task = TextEditingController();
+  final _budget = TextEditingController();
+  String? _budgetAlert;
   bool _busy = false;
   OrchestratedResult? _result;
   String? _error;
@@ -29,13 +31,24 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
       _busy = true;
       _error = null;
       _result = null;
+      _budgetAlert = null;
     });
     final langName = widget.app.languageName(context);
     final langTag = widget.app.languageTag(context);
     try {
       final providers = await widget.app.providersByKind(demoReply: t.demoReply);
       if (providers.isEmpty) throw LlmException(t.noProviderConfigured);
-      final orchestrator = AgentOrchestrator(providers, LearningStats(widget.app.store.prefs));
+      // Optional per-task token budget (#41): alert at 80%, stop
+      // starting new calls once exceeded. Empty = report only.
+      final budgetTokens = int.tryParse(_budget.text.trim());
+      final orchestrator = AgentOrchestrator(
+        providers,
+        LearningStats(widget.app.store.prefs),
+        budgetTokens: (budgetTokens != null && budgetTokens > 0) ? budgetTokens : null,
+        onBudgetAlert: (alert) {
+          if (mounted) setState(() => _budgetAlert = alert);
+        },
+      );
       final sw = Stopwatch()..start();
       final result = await orchestrator.run(task, language: langName);
       await SelfEvaluation(widget.app.store.prefs).record(EvaluationRecord(
@@ -82,17 +95,28 @@ class _OrchestratorScreenState extends State<OrchestratorScreen> {
             maxLines: 5,
           ),
           const SizedBox(height: 12),
+          TextField(
+            controller: _budget,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Optional token budget for this task (alert at 80%)',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
           FilledButton.icon(
             icon: const Icon(Icons.smart_toy_outlined),
             label: Text(t.orchestratorRun),
             onPressed: _busy ? null : _run,
           ),
           if (_busy) const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator()),
+          if (_budgetAlert != null) _card('Budget', Icons.warning_amber, _budgetAlert!),
           if (_error != null) _card(t.orchestrator, Icons.error_outline, _error!),
           if (r != null) ...[
             _card('${t.roleCoordinator} · ${r.skill.name}', Icons.account_tree_outlined, r.plan),
             _card('${t.roleSpecialist} · ${r.providerUsed}', Icons.precision_manufacturing_outlined, r.answer),
             _card(t.roleVerifier, Icons.fact_check_outlined, r.verification),
+            _card('Cost report', Icons.receipt_long_outlined, r.costReport.describe()),
           ],
         ],
       ),
