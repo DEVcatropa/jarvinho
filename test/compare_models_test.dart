@@ -146,6 +146,15 @@ void main() {
       expect(configured.map((c) => c.kind), [ProviderKind.demo]);
       expect(await configured.single.provider.complete(const [ChatMessage('user', 'hi')]), 'canned');
     });
+
+    test('providersByKind is the hosted AIs by name, demo only as a fallback', () async {
+      final keyed = await makeApp(secrets: {'anthropicKey': 'a', 'geminiKey': 'g'});
+      // Demo is chosen by default, but the robot team never plans or
+      // verifies with the canned answer when a real AI is set up.
+      expect((await keyed.providersByKind(demoReply: 'canned')).keys, ['anthropic', 'gemini']);
+      final bare = await makeApp();
+      expect((await bare.providersByKind(demoReply: 'canned')).keys, ['demo']);
+    });
   });
 
   group('CompareScreen', () {

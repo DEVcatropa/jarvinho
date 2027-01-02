@@ -471,4 +471,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cameraCodeAsk => 'この写真のコードを読み取り、書き起こして、何をするか説明し、バグや改善点を指摘してください。';
+
+  @override
+  String get orchestrator => 'ロボットチーム';
+
+  @override
+  String get orchestratorHint => 'コーディネーターが計画し、スペシャリストが実行し、検証者が確認します。';
+
+  @override
+  String get orchestratorTask => 'タスクを説明';
+
+  @override
+  String get orchestratorRun => 'オーケストレート';
+
+  @override
+  String get roleCoordinator => 'コーディネーター';
+
+  @override
+  String get roleSpecialist => 'スペシャリスト';
+
+  @override
+  String get roleVerifier => '検証者';
 }

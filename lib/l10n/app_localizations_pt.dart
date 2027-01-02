@@ -486,6 +486,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cameraCodeAsk =>
       'Leia o código desta foto, transcreva, explique o que faz e aponte bugs ou melhorias.';
+
+  @override
+  String get orchestrator => 'Equipe de robôs';
+
+  @override
+  String get orchestratorHint =>
+      'O coordenador planeja, o especialista executa, o verificador confere. A melhor IA para a tarefa é escolhida automaticamente.';
+
+  @override
+  String get orchestratorTask => 'Descreva a tarefa';
+
+  @override
+  String get orchestratorRun => 'Orquestrar';
+
+  @override
+  String get roleCoordinator => 'Coordenador';
+
+  @override
+  String get roleSpecialist => 'Especialista';
+
+  @override
+  String get roleVerifier => 'Verificador';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

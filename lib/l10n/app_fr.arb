@@ -146,5 +146,12 @@
   "interviewAnsweredCount": "Questions répondues : {count}",
   "interviewNewPractice": "Nouvel entraînement",
   "cameraCode": "Scanner le code",
-  "cameraCodeAsk": "Lis le code sur cette photo, transcris-le, explique ce qu’il fait et signale les bugs ou améliorations."
+  "cameraCodeAsk": "Lis le code sur cette photo, transcris-le, explique ce qu’il fait et signale les bugs ou améliorations.",
+  "orchestrator": "Équipe de robots",
+  "orchestratorHint": "Le coordinateur planifie, le spécialiste exécute, le vérificateur contrôle.",
+  "orchestratorTask": "Décrivez la tâche",
+  "orchestratorRun": "Orchestrer",
+  "roleCoordinator": "Coordinateur",
+  "roleSpecialist": "Spécialiste",
+  "roleVerifier": "Vérificateur"
 }

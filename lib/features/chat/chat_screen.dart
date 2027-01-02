@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import 'explain_error.dart';
 import '../compare/compare_screen.dart';
 import '../prompts/prompt_library_screen.dart';
+import '../orchestrator/orchestrator_screen.dart';
 import 'security_check_sheet.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -311,6 +312,16 @@ class _ChatScreenState extends State<ChatScreen> {
             tooltip: t.cameraCode,
             icon: const Icon(Icons.photo_camera_outlined),
             onPressed: _busy ? null : _scanCode,
+          ),
+          IconButton(
+            tooltip: t.orchestrator,
+            icon: const Icon(Icons.smart_toy_outlined),
+            onPressed: _busy
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => OrchestratorScreen(app: widget.app)),
+                  ),
           ),
           IconButton(
             tooltip: t.securityCheck,

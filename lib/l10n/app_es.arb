@@ -146,5 +146,12 @@
   "interviewAnsweredCount": "Preguntas respondidas: {count}",
   "interviewNewPractice": "Nueva práctica",
   "cameraCode": "Escanear código",
-  "cameraCodeAsk": "Lee el código de esta foto, transcríbelo, explica qué hace y señala errores o mejoras."
+  "cameraCodeAsk": "Lee el código de esta foto, transcríbelo, explica qué hace y señala errores o mejoras.",
+  "orchestrator": "Equipo de robots",
+  "orchestratorHint": "El coordinador planifica, el especialista ejecuta, el verificador comprueba.",
+  "orchestratorTask": "Describe la tarea",
+  "orchestratorRun": "Orquestar",
+  "roleCoordinator": "Coordinador",
+  "roleSpecialist": "Especialista",
+  "roleVerifier": "Verificador"
 }

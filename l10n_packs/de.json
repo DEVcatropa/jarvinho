@@ -142,6 +142,13 @@
     "interviewAnsweredCount": "Beantwortete Fragen: {count}",
     "interviewNewPractice": "Neue Übung",
     "cameraCode": "Code scannen",
-    "cameraCodeAsk": "Lies den Code auf diesem Foto, transkribiere ihn, erkläre ihn und zeige Fehler oder Verbesserungen."
+    "cameraCodeAsk": "Lies den Code auf diesem Foto, transkribiere ihn, erkläre ihn und zeige Fehler oder Verbesserungen.",
+    "orchestrator": "Roboter-Team",
+    "orchestratorHint": "Koordinator plant, Spezialist führt aus, Prüfer kontrolliert.",
+    "orchestratorTask": "Aufgabe beschreiben",
+    "orchestratorRun": "Orchestrieren",
+    "roleCoordinator": "Koordinator",
+    "roleSpecialist": "Spezialist",
+    "roleVerifier": "Prüfer"
   }
 }
