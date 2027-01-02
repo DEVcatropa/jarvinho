@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "O Jarvinho usa o microfone para você falar com sua IA por voz.";
+"NSSpeechRecognitionUsageDescription" = "O Jarvinho usa reconhecimento de fala para transformar sua voz em texto.";
+"NSCameraUsageDescription" = "O Jarvinho usa a câmera para você fotografar código e perguntar sobre ele.";
+"NSPhotoLibraryUsageDescription" = "O Jarvinho pode escolher uma foto de código para você perguntar sobre ela.";
