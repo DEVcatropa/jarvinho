@@ -9,6 +9,7 @@ import '../prompts/prompt_library_screen.dart';
 import '../setup/provider_setup_screen.dart';
 import '../mcp/mcp_screen.dart';
 import '../tasks/task_execution_screen.dart';
+import '../sentinel/sentinel_screen.dart';
 
 /// Menu window shown when Jarvinho opens: everything it can do, one tap each.
 class HomeMenuScreen extends StatelessWidget {
@@ -34,6 +35,7 @@ class HomeMenuScreen extends StatelessWidget {
       (Icons.auto_awesome, t.setupTitle, () => push(ProviderSetupScreen(app: app))),
       (Icons.extension_outlined, t.mcpTitle, () => push(McpScreen(app: app))),
       (Icons.task_alt_outlined, 'Task execution', () => push(TaskExecutionScreen(app: app))),
+      (Icons.shield_outlined, 'Sentinel', () => push(SentinelScreen(app: app))),
       (Icons.settings_outlined, t.navSettings, () => onOpenTab(4)),
     ];
     return Scaffold(
