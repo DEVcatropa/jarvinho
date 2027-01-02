@@ -64,9 +64,14 @@ class ProcessSandboxExecutor implements SandboxExecutor {
     if (!truncated && text.length <= maxOutputChars) return text;
     const marker = '\n[truncated]';
     if (maxOutputChars <= marker.length) {
-      return text.substring(0, maxOutputChars);
+      final end = maxOutputChars < text.length
+          ? maxOutputChars
+          : text.length;
+      return text.substring(0, end);
     }
-    return text.substring(0, maxOutputChars - marker.length) + marker;
+    final room = maxOutputChars - marker.length;
+    final end = room < text.length ? room : text.length;
+    return text.substring(0, end) + marker;
   }
 
   @override
@@ -146,17 +151,17 @@ class ProcessSandboxExecutor implements SandboxExecutor {
       out.write(chunk.length <= room ? chunk : chunk.substring(0, room));
     }
 
-    final subs = [
-      process.stdout.transform(utf8.decoder).listen(collect),
-      process.stderr.transform(utf8.decoder).listen(collect),
-    ];
+    final drained = Future.wait([
+      process.stdout.transform(utf8.decoder).forEach(collect),
+      process.stderr.transform(utf8.decoder).forEach(collect),
+    ]);
     final exitCode = await process.exitCode;
+    // Drain stdout/stderr fully: exitCode can complete before buffered
+    // output is delivered, which would silently drop it.
+    await drained;
     timeoutTimer?.cancel();
     killTimer?.cancel();
     unregister?.call();
-    for (final sub in subs) {
-      await sub.cancel();
-    }
 
     if (timedOut) {
       return ExecResult(
