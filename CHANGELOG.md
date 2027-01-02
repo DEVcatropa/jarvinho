@@ -1,0 +1,64 @@
+# Changelog
+
+## 0.5.0 — 2027-01-02
+
+The biggest Jarvinho release so far: it goes from answering to executing,
+verifying and proving what it did — with security first.
+
+### Phases 1–5: a real agent core
+- **MCP reaches the brain (#63):** the model can discover and call tools from
+  connected MCP servers in a bounded loop, only tools the user enabled,
+  results treated as untrusted data. Secure transport: allowlist client,
+  HTTPS required before sending tokens, explicit timeouts, tokens only in
+  secure storage, per-tool permissions, capped results.
+- **Orchestrator v2 (#64):** plan → execute → evaluate → correct →
+  revalidate with attempt/call budgets; structured verdicts (no success
+  without verifier evidence); KeyRotator wired into real execution with
+  provider failover; learning by quality, cost, latency and failures.
+- **Memory v2 (#66):** structured local memory — preferences, projects and
+  technical knowledge with confidence, source, relevance retrieval,
+  contradiction replacement, stale detection and auto-forgetting of
+  temporary notes.
+- **Supervised task execution (#67):** plans with confirmation before
+  sensitive steps, sandbox command allowlist (the app never runs a shell),
+  test-error interpretation, bounded retests and a final report.
+- **Self-evaluation (#68):** verifiable local records and regression
+  detection against a baseline.
+
+### Independent audit (#72)
+- Fixed a critical sandbox allowlist bypass (newline/sensitive-path/argument
+  injection), a verifier that could approve itself, prompt injection via
+  MCP tool descriptions, fragile MCP client parsing, distorted learning,
+  and crashes on corrupted local data. Long-term memory now actually reaches
+  the model and self-evaluation is actually recorded. 226 tests passing.
+
+### Security presets and research
+- Firecrawl MCP connector with smart research and cited sources (#60).
+- Codex Security preset template and security-review prompt (#61).
+- Malwarebytes, PrivacyHawk and Daybreak MCP presets (#65).
+- DeepSeek as the suggested default provider, each user with their own key
+  (#62). Jarvinho still has no AI of its own and never embeds anyone's key.
+
+### Backlog and agents (#71)
+- Technical backlog of 40 improvements prioritized P0–P3 with acceptance
+  criteria, and the five-agent architecture (Watchdog, Researcher,
+  Developer, Security, Evaluator): defined responsibility, authorized
+  tools, execution limits, success criteria, independent verification and
+  auditable logs.
+
+### Safer updates
+- `flutter_secure_storage` moved to v10 so saved API keys survive the
+  update (#12) — jumping straight to v11 would have made keys saved by
+  older versions unusable.
+- Free automatic update check via GitHub Releases (#56).
+
+### Also since 0.4.0
+- New winking-robot logo and stylized wordmark in the top bar (#59, #69).
+- Modern and banking/enterprise languages, including COBOL (#52).
+- Persistent personal memory, real-time translator, safe calculator
+  (#53–#55).
+- Bilingual README (English and Portuguese) and providers guide (#57, #58).
+
+## 0.4.0
+
+Previous release, published with signed Android APK on GitHub Releases.
