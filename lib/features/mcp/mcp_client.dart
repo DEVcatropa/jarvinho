@@ -115,4 +115,11 @@ const mcpPresets = [
   McpPreset('Gmail'),
   McpPreset('WhatsApp'),
   McpPreset('Android'),
+  // Codex Security runs as a local stdio MCP server (`codex-security --mcp`,
+  // npm `@openai/codex-security`); no public HTTP endpoint, stdio cannot run
+  // on a phone. Template: point it at your own HTTP MCP bridge exposing
+  // Codex Security, URL + token filled by the user. See docs/CODEX_SECURITY.md.
+  McpPreset(codexSecurityPreset),
 ];
+
+const codexSecurityPreset = 'Codex Security';
