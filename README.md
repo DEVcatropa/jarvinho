@@ -19,9 +19,22 @@ Talk to the AI you choose, and check on your projects from anywhere. Ask
 plain words" — and hear the answer. **Bring your own AI:** Jarvinho has
 no server and no account; your API keys stay on your device.
 
+Open Jarvinho and a home menu shows everything it can do, one tap each:
+chat, plain-language code explanation, GitHub, model comparison, prompt
+library, interview practice, camera code, robot team, Defense Lab,
+beginner guide, guided AI setup, MCP connectors, **Task execution** and
+**Sentinel**. Current release: **v0.6.0** (Sentinel + verified real
+execution); the backlog P0/P1 protections below are already on `main`
+for the next release. A [docs robot](docs/DOCS_ROBOT.md) refreshes this
+page and its previews as features land.
+
 <p align="center">
-  <img src="docs/screenshots/demo.svg" width="260" alt="Demo: chat, settings, GitHub panel and chat in Japanese">
+  <img src="docs/screenshots/home-menu.svg" width="340" alt="Home menu preview: every feature one tap away, including Task execution and Sentinel">
+  <img src="docs/screenshots/demo.svg" width="220" alt="Demo: chat, settings, GitHub panel and chat in Japanese">
 </p>
+
+<sub>Home-menu preview rendered from the app's current labels/order
+(`python3 tool/generate_previews.py`); demo cycles real screenshots.</sub>
 
 > 🚧 Early stage, actively developed. Contributions are very welcome —
 > see [Contributing](#contributing) and the
@@ -56,7 +69,6 @@ and model for you. No key? **Demo mode** and a local
 **[Ollama](https://ollama.com)** model work with no key at all.
 Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
-- 🔌 **Claude (Anthropic)**, **OpenAI**, **Google Gemini**, any
 - 🔌 **DeepSeek** (suggested first in the setup wizard: low-cost, free
   credits on signup — still your own key, pasted once), **Anthropic
   (Claude)**, **OpenAI**, **Google Gemini**, any
@@ -86,6 +98,36 @@ Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
   plus your own saved prompts.
 - 🎤 **Interview practice:** pick a topic and level, answer by text or
   voice, get a correction and a score per answer and a summary at the end.
+- 🧑‍💻 **Many programming languages:** detects and explains modern and
+  banking/enterprise code — Python, Java, JavaScript/TypeScript, COBOL
+  (incl. CICS), C/C++/C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Dart, SQL,
+  PL/I, RPG/ILE, ABAP, JCL, DB2 and more — with plain-language
+  translation/modernization help and a banking glossary.
+- 🧠 **Local memory:** Jarvinho remembers preferences, projects and
+  technical notes on the device only, retrieves what is relevant, and
+  replaces contradicted facts instead of piling them up.
+- 🌐 **Real-time translator** (voice/text, conversation mode) and a
+  **safe calculator** (voice/text, step-by-step plain explanation, no
+  `eval`).
+- 🔄 **Free update check:** Jarvinho checks GitHub Releases and offers
+  the new version; the APK's SHA-256 is verified against the published
+  `.sha256` before anything is handed to the installer
+  ([docs/SAFE_UPDATES.md](docs/SAFE_UPDATES.md)).
+
+### MCP connectors
+
+- 🔌 **MCP tool loop in chat:** the model can call tools from MCP
+  servers **you** enable — per-tool permission, results treated as
+  untrusted data that can never authorize an action, size/time caps.
+- 🔎 **Firecrawl preset:** internet research inside Jarvinho with
+  numbered sources/links; useful results saved to local memory; domain
+  and daily-call limits, your key only as a Bearer token, never in a URL.
+- 🛡️ **Security presets:** Malwarebytes scam/phishing checks (direct,
+  no key), PrivacyHawk data-removal (needs your PrivacyHawk OAuth
+  token — no in-app OAuth window yet), and bridge templates for
+  Daybreak and Codex Security (they run as local stdio servers, so
+  they need your own HTTP bridge; stdio cannot run on a phone).
+  Details: [docs/SECURITY_MCP.md](docs/SECURITY_MCP.md).
 
 ### For beginners
 
@@ -122,6 +164,35 @@ Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
   isolated internal network with no egress, OAuth2/OIDC + MFA,
   acceptable-use acceptance and audit, synthetic data only.
 
+- 🛡️ **Sentinel (supply-chain guard):** inventories dependencies from
+  common lockfiles, exports an SBOM (CycloneDX/SPDX), checks OSV,
+  CISA KEV and ENISA EUVD, flags malicious/typosquatting/abandoned
+  packages, and prioritizes by real risk — known-exploited and code
+  actually in use first ("18 known, 3 affect code in use, 1
+  known-exploited"). It proposes proven fixes with evidence and a
+  re-scan plan, but **never applies anything without your explicit
+  authorization**. Knowledge comes only from verified official sources,
+  recorded with source/date/version; external content is data and can
+  never change instructions or permissions.
+  [docs/SENTINEL.md](docs/SENTINEL.md) ·
+  [docs/SENTINEL_KNOWLEDGE.md](docs/SENTINEL_KNOWLEDGE.md)
+- ✅ **Task execution (verified, supervised):** plans, reads real files
+  inside a confined workspace, and changes code only through a
+  structured patch you approve from a real diff — revalidated by exact
+  content before writing and hash-checked after. Cancellation/timeout
+  really kills the process. Every run ends in an explicit state
+  (approved / rejected / not executed / timeout / inconclusive) based
+  on evidence, never on the model's say-so.
+- 🔐 **Default-deny permissions** per operation
+  (read/write/delete/execute/network — one grant never implies
+  another), symlink/path-traversal confinement, an environment
+  allowlist so host secrets never leak to commands, **replay
+  protection** (the same sensitive operation claimed twice is refused,
+  even after restart), a **permission audit** with one-tap
+  revoke/restore, interrupted-task **recovery** that never re-executes
+  verified steps and never restores permissions, per-task isolation,
+  and a written [threat model](docs/THREAT_MODEL.md).
+
 ### Languages and privacy
 
 - 🌍 Six languages built in (English, Português (Brasil), Español,
@@ -156,15 +227,11 @@ Full plain-language guide: [docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
 
 ## Getting started
 
-Say or tap **"I want to set up an AI"**: the guided setup detects a
-local Ollama model, offers demo mode instantly, or opens the
-provider's key page so you paste your Claude/OpenAI/Gemini key once —
-Jarvinho tests it, saves it on your device and selects the model.
-For Ollama, enter your computer's address instead, for example
-`http://192.168.0.10:11434`. (In the web version, Ollama must allow
-the page's origin through `OLLAMA_ORIGINS`.) Details:
-[docs/AI_PROVIDERS.md](docs/AI_PROVIDERS.md).
-Open the guided setup (or **Settings**): DeepSeek is suggested first
+Say or tap **"I want to set up an AI"** (or open **Settings**):
+the guided setup detects a local Ollama model, offers demo mode
+instantly, or opens the provider's key page so you paste your key
+once — Jarvinho tests it, saves it on your device and selects the
+model. DeepSeek is suggested first
 because it is low-cost with free signup credits, so you can start
 without hunting for a key — create it at
 [platform.deepseek.com](https://platform.deepseek.com/api_keys) and
@@ -221,8 +288,16 @@ Not sure where to begin? Open a
 - [x] Voice commands wired to every feature
 - [x] Beginner guide, plain-language code mode, Windows guide
 - [x] Defense Lab tab and defensive lab architecture docs
+- [x] MCP connectors + tool loop, Firecrawl research, security presets
+- [x] Languages (modern + banking), local memory, translator, calculator
+- [x] Sentinel supply-chain guard + Knowledge Engine (v0.6.0)
+- [x] Verified task execution, default-deny permissions (v0.6.0)
+- [x] Backlog P0/P1: replay protection, permission audit, recovery,
+  isolation, safe updates, threat model (on `main`, next release)
+- [ ] Backlog P2/P3: autonomy/planning, performance, cost, UX
 - [ ] Build-failure notifications
-- [ ] "PC mode": run allowed commands (tests, logs) on your computer
+- [ ] PC companion: run allowed commands on your computer under
+  desktop permissions (Android stays the control/approval surface)
 - [ ] Community plugins (Jira, Vercel, Sentry…)
 
 ## License
