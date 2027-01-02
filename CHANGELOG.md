@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.6.0 — 2027-01-02
+
+Security release: Jarvinho Sentinel and verified real execution.
+
+### Sentinel (#75)
+- Supply-chain guard: dependency inventory and SBOM export (CycloneDX/SPDX)
+  from common lockfiles, threat intelligence from OSV, CISA KEV and ENISA
+  EUVD, malicious/typosquatting/abandoned-package heuristics, and
+  exploitability prioritization (known-exploited and code actually in use
+  first).
+- Knowledge Engine: verified official sources only, with source/date/version
+  evidence, threat-change history, scanner evaluation and false-positive/
+  negative registry. External content is data and can never alter
+  instructions, permissions or policies.
+- Proven-fix proposals with explicit human authorization; Sentinel never
+  applies anything on its own. Continuous local monitoring with alerts.
+
+### Verified real execution (#74)
+- Real cancellation: timeout/cancel kills the process (SIGTERM, then
+  SIGKILL), including grandchild-safe output draining.
+- Real patch flow: structured proposal, multi-hunk diff, explicit approval,
+  exact-content revalidation before writing, post-write hash verification.
+- Explicit verification states — approved, rejected, not executed, timeout,
+  inconclusive — with conclusions based on verifiable evidence.
+- Default-deny permissions per operation (read/write/delete/execute/network),
+  symlink/TOCTOU file confinement, environment allowlist so host secrets
+  never leak to executed commands, strict output caps and audit log.
+
+316 tests passing, CI green.
+
 ## 0.5.0 — 2027-01-02
 
 The biggest Jarvinho release so far: it goes from answering to executing,
