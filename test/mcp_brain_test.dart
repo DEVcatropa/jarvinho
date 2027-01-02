@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jarvinho/core/llm/llm_provider.dart';
+import 'package:jarvinho/core/security.dart';
 import 'package:jarvinho/features/mcp/mcp_client.dart';
 import 'package:jarvinho/features/mcp/mcp_store.dart';
 import 'package:jarvinho/features/mcp/tool_loop.dart';
@@ -132,13 +133,18 @@ void main() {
       '{"tool":"S.boom","arguments":{}}',
       'Giving up gracefully.',
     ]);
-    final loop = ToolUseLoop(provider, [
-      ToolBinding(
-        server: server,
-        tool: const McpTool('boom'),
-        call: (args) async => throw McpException('down'),
-      ),
-    ], maxIterations: 2);
+    final loop = ToolUseLoop(
+      provider,
+      [
+        ToolBinding(
+          server: server,
+          tool: const McpTool('boom'),
+          call: (args) async => throw McpException('down'),
+        ),
+      ],
+      maxIterations: 2,
+      allowedOperations: const {Operation.execute},
+    );
     final r = await loop.run([const ChatMessage('user', 'try')]);
     expect(r.answer, 'Giving up gracefully.');
     expect(r.calls.every((c) => !c.ok), isTrue);

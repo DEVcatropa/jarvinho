@@ -7,7 +7,7 @@ import 'openai_provider.dart';
 /// Suggested first in the setup wizard: it is low-cost and new accounts
 /// get free credits, so people can start without hunting for a key.
 /// It still needs the user's own API key, like every cloud provider.
-class DeepSeekProvider implements LlmProvider {
+class DeepSeekProvider implements CancellableLlmProvider {
   DeepSeekProvider({required this.apiKey, this.model = defaultModel, http.Client? client})
     : _inner = OpenAiProvider(apiKey: apiKey, model: model, baseUrl: baseUrl, client: client);
 
@@ -23,4 +23,11 @@ class DeepSeekProvider implements LlmProvider {
   @override
   Future<String> complete(List<ChatMessage> messages, {String? system}) =>
       _inner.complete(messages, system: system);
+
+  @override
+  Future<String> completeCancellable(
+    List<ChatMessage> messages, {
+    String? system,
+    CancellationToken? token,
+  }) => _inner.completeCancellable(messages, system: system, token: token);
 }

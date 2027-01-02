@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/llm/llm_provider.dart';
+import '../tasks/task_runner.dart' show VerificationState;
 
 enum TaskSkill { code, review, security, explain, test, general }
 
@@ -241,6 +242,7 @@ class OrchestratedResult {
     this.attempts = 1,
     this.issues = const [],
     this.selfVerified = false,
+    this.verificationState = VerificationState.notExecuted,
   });
   final TaskSkill skill;
   final String plan;
@@ -255,11 +257,16 @@ class OrchestratedResult {
 
   /// Verifier was the same provider as the specialist (only one configured).
   final bool selfVerified;
+
+  /// Explicit outcome; [verified] is true only for approved.
+  final VerificationState verificationState;
 }
 
 /// Structured verifier verdict parsed from `VERDICT: OK` or
 /// `VERDICT: ISSUES` followed by `- problem` lines.
-({bool ok, List<String> issues}) parseVerdict(String text) {
+({bool ok, List<String> issues, VerificationState state}) parseVerdict(
+  String text,
+) {
   // Only the first non-empty line counts: a verdict quoted inside the
   // answer or the issues must never approve itself (audit 2027-01-02).
   final first = text
@@ -267,16 +274,24 @@ class OrchestratedResult {
       .map((l) => l.trim().toUpperCase())
       .firstWhere((l) => l.isNotEmpty, orElse: () => '');
   if (first == 'VERDICT: OK' || first == 'OK') {
-    return (ok: true, issues: const []);
+    return (ok: true, issues: const [], state: VerificationState.approved);
   }
   final issues = [
     for (final line in text.split('\n'))
       if (line.trim().startsWith('-') || line.trim().startsWith('•'))
         line.trim().substring(1).trim(),
   ].where((l) => l.isNotEmpty).toList();
+  if (first == 'VERDICT: ISSUES') {
+    return (
+      ok: false,
+      issues: issues.isEmpty ? ['verifier rejected without details'] : issues,
+      state: VerificationState.rejected,
+    );
+  }
   return (
     ok: false,
-    issues: issues.isEmpty ? ['verifier did not approve'] : issues,
+    issues: ['verifier gave no explicit verdict'],
+    state: VerificationState.inconclusive,
   );
 }
 
@@ -404,7 +419,11 @@ class AgentOrchestrator {
       'You are the specialist robot for ${skill.name}. In $language, execute this task following the plan.\nPlan:\n$plan\nTask: $task',
     );
     var verification = '';
-    var verdict = (ok: false, issues: <String>['not verified yet']);
+    var verdict = (
+      ok: false,
+      issues: <String>['not verified yet'],
+      state: VerificationState.notExecuted,
+    );
     var attempt = 0;
     while (attempt < maxAttempts) {
       attempt++;
@@ -435,6 +454,7 @@ class AgentOrchestrator {
       attempts: attempt,
       issues: verdict.issues,
       selfVerified: verifier == specialist,
+      verificationState: verdict.state,
     );
   }
 }

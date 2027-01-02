@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 5
     labels: ["dependencies"]
+    ignore:
+      # v11 cannot read keys saved by v9: stay on v10 until a release with v10 has shipped
+      - dependency-name: "flutter_secure_storage"
+        versions: [">=11.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

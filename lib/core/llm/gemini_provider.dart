@@ -5,7 +5,7 @@ import 'llm_provider.dart';
 /// Google Gemini through the Generative Language API (`generateContent`).
 ///
 /// The key goes in the `x-goog-api-key` header, so it never lands in a URL.
-class GeminiProvider implements LlmProvider {
+class GeminiProvider implements CancellableLlmProvider {
   GeminiProvider({
     required this.apiKey,
     required this.model,
@@ -24,7 +24,15 @@ class GeminiProvider implements LlmProvider {
   final http.Client _client;
 
   @override
-  Future<String> complete(List<ChatMessage> messages, {String? system}) async {
+  Future<String> complete(List<ChatMessage> messages, {String? system}) =>
+      completeCancellable(messages, system: system);
+
+  @override
+  Future<String> completeCancellable(
+    List<ChatMessage> messages, {
+    String? system,
+    CancellationToken? token,
+  }) async {
     final json = await postJson(
       _client,
       Uri.parse(
@@ -41,6 +49,7 @@ class GeminiProvider implements LlmProvider {
               ]},
         ],
       },
+      token: token,
     );
     final candidates = json['candidates'];
     final first = candidates is List && candidates.isNotEmpty ? candidates.first : null;
