@@ -464,4 +464,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cameraCodeAsk => '读取这张照片中的代码，转录并解释其作用，指出错误或改进之处。';
+
+  @override
+  String get orchestrator => '机器人团队';
+
+  @override
+  String get orchestratorHint => '协调者计划，专家执行，验证者检查。';
+
+  @override
+  String get orchestratorTask => '描述任务';
+
+  @override
+  String get orchestratorRun => '编排';
+
+  @override
+  String get roleCoordinator => '协调者';
+
+  @override
+  String get roleSpecialist => '专家';
+
+  @override
+  String get roleVerifier => '验证者';
 }

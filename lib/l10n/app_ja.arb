@@ -146,5 +146,12 @@
   "interviewAnsweredCount": "回答した質問: {count}",
   "interviewNewPractice": "新しい練習",
   "cameraCode": "コードを撮影",
-  "cameraCodeAsk": "この写真のコードを読み取り、書き起こして、何をするか説明し、バグや改善点を指摘してください。"
+  "cameraCodeAsk": "この写真のコードを読み取り、書き起こして、何をするか説明し、バグや改善点を指摘してください。",
+  "orchestrator": "ロボットチーム",
+  "orchestratorHint": "コーディネーターが計画し、スペシャリストが実行し、検証者が確認します。",
+  "orchestratorTask": "タスクを説明",
+  "orchestratorRun": "オーケストレート",
+  "roleCoordinator": "コーディネーター",
+  "roleSpecialist": "スペシャリスト",
+  "roleVerifier": "検証者"
 }

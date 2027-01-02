@@ -142,6 +142,13 @@
     "interviewAnsweredCount": "उत्तर दिए गए प्रश्न: {count}",
     "interviewNewPractice": "नया अभ्यास",
     "cameraCode": "कोड स्कैन करें",
-    "cameraCodeAsk": "इस फ़ोटो का कोड पढ़ें, लिखें, समझाएं और बग या सुधार बताएं।"
+    "cameraCodeAsk": "इस फ़ोटो का कोड पढ़ें, लिखें, समझाएं और बग या सुधार बताएं।",
+    "orchestrator": "रोबोट टीम",
+    "orchestratorHint": "समन्वयक योजना बनाता है, विशेषज्ञ करता है, सत्यापक जांचता है।",
+    "orchestratorTask": "कार्य बताएं",
+    "orchestratorRun": "ऑर्केस्ट्रेट",
+    "roleCoordinator": "समन्वयक",
+    "roleSpecialist": "विशेषज्ञ",
+    "roleVerifier": "सत्यापक"
   }
 }

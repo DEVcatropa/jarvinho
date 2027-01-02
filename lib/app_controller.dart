@@ -155,6 +155,24 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  /// The configured AIs by kind name, for the robot team, which routes
+  /// between providers by name. The hosted AIs with a saved key are the
+  /// team; a chosen demo, compatible server or Ollama only stands in when
+  /// no hosted AI is set up, so the canned demo answer never plans or
+  /// verifies a task a real AI could do.
+  Future<Map<String, LlmProvider>> providersByKind({required String demoReply}) async {
+    final configured = await configuredProviders(demoReply: demoReply);
+    final hosted = [
+      for (final c in configured)
+        if (c.kind == ProviderKind.anthropic ||
+            c.kind == ProviderKind.openai ||
+            c.kind == ProviderKind.gemini)
+          c,
+    ];
+    final team = hosted.isNotEmpty ? hosted : configured;
+    return {for (final c in team) c.kind.name: c.provider};
+  }
+
   String systemPrompt(BuildContext context) =>
       'You are Jarvinho, a concise voice assistant for software developers. '
       'Answer in ${languageName(context)}. Keep replies short and easy to listen to.';

@@ -943,6 +943,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements.'**
   String get cameraCodeAsk;
+
+  /// No description provided for @orchestrator.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot team'**
+  String get orchestrator;
+
+  /// No description provided for @orchestratorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator plans, specialist executes, verifier checks. The best AI for the task is picked automatically.'**
+  String get orchestratorHint;
+
+  /// No description provided for @orchestratorTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the task'**
+  String get orchestratorTask;
+
+  /// No description provided for @orchestratorRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Orchestrate'**
+  String get orchestratorRun;
+
+  /// No description provided for @roleCoordinator.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinator'**
+  String get roleCoordinator;
+
+  /// No description provided for @roleSpecialist.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialist'**
+  String get roleSpecialist;
+
+  /// No description provided for @roleVerifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifier'**
+  String get roleVerifier;
 }
 
 class _AppLocalizationsDelegate

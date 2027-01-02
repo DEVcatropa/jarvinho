@@ -426,4 +426,25 @@ class PackLocalizations extends AppLocalizationsEn {
 
   @override
   String get interviewNewPractice => _s('interviewNewPractice', super.interviewNewPractice);
+
+  @override
+  String get orchestrator => _s('orchestrator', super.orchestrator);
+
+  @override
+  String get orchestratorHint => _s('orchestratorHint', super.orchestratorHint);
+
+  @override
+  String get orchestratorTask => _s('orchestratorTask', super.orchestratorTask);
+
+  @override
+  String get orchestratorRun => _s('orchestratorRun', super.orchestratorRun);
+
+  @override
+  String get roleCoordinator => _s('roleCoordinator', super.roleCoordinator);
+
+  @override
+  String get roleSpecialist => _s('roleSpecialist', super.roleSpecialist);
+
+  @override
+  String get roleVerifier => _s('roleVerifier', super.roleVerifier);
 }

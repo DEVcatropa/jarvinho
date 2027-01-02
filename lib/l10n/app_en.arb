@@ -276,5 +276,12 @@
   },
   "interviewNewPractice": "New practice",
   "cameraCode": "Scan code with camera",
-  "cameraCodeAsk": "Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements."
+  "cameraCodeAsk": "Read the code in this photo, transcribe it, explain what it does and point out bugs or improvements.",
+  "orchestrator": "Robot team",
+  "orchestratorHint": "Coordinator plans, specialist executes, verifier checks. The best AI for the task is picked automatically.",
+  "orchestratorTask": "Describe the task",
+  "orchestratorRun": "Orchestrate",
+  "roleCoordinator": "Coordinator",
+  "roleSpecialist": "Specialist",
+  "roleVerifier": "Verifier"
 }

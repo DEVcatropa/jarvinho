@@ -146,5 +146,12 @@
   "interviewAnsweredCount": "已回答问题：{count}",
   "interviewNewPractice": "新的练习",
   "cameraCode": "拍摄代码",
-  "cameraCodeAsk": "读取这张照片中的代码，转录并解释其作用，指出错误或改进之处。"
+  "cameraCodeAsk": "读取这张照片中的代码，转录并解释其作用，指出错误或改进之处。",
+  "orchestrator": "机器人团队",
+  "orchestratorHint": "协调者计划，专家执行，验证者检查。",
+  "orchestratorTask": "描述任务",
+  "orchestratorRun": "编排",
+  "roleCoordinator": "协调者",
+  "roleSpecialist": "专家",
+  "roleVerifier": "验证者"
 }
