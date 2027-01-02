@@ -253,29 +253,29 @@ Agente diferente revisa o executor.
 - **Aceitação:** verificador ≠ executor quando há 2+ provedores; auto-verificação sinalizada.
 - **Implementação:** Evaluator agent. **[parcial: #64, #68]**
 
-### 39. Contexto de conversa longa
+### 39. Contexto de conversa longa **[implementado: compactação local extrativa com decisões/preferências fixadas verbatim, resumo persistido independente de provedor, preferências explícitas viram memória durável]**
 Não perder informação importante; troca de modelo preserva contexto.
 - **Aceitação:** conversa longa resumida sem perder decisões/preferências.
 - **Implementação:** sumarização + memória (itens 12–13). **[parcial: #27 histórico]**
 
-### 40. Benchmark de autonomia
+### 40. Benchmark de autonomia **[implementado: suíte padrão por skill sobre o orquestrador, placar reproduzível, "concluiu sem evidência" contado à parte, registro na autoavaliação]**
 Medir tarefas concluídas sem intervenção, falhas e "concluiu sem evidência".
 - **Aceitação:** suíte de tarefas padrão com placar reproduzível.
 - **Implementação:** sobre autoavaliação. **[parcial: #68]**
 
 ## P3 — Desempenho, custos e experiência
 
-### 41. Gestão de custos
+### 41. Gestão de custos **[implementado: ledger por tarefa (chamadas/tokens estimados/latência/custo estimado), orçamento com alerta e autorização antes de exceder, histórico persistido com alerta diário]**
 Tokens, chamadas, latência e custo real por tarefa.
 - **Aceitação:** relatório por tarefa; alerta de orçamento.
 - **Implementação:** contadores no orquestrador. **[parcial: #64]**
 
-### 42. Fallback inteligente
+### 42. Fallback inteligente **[implementado: ranking por capacidade + qualidade medida − preço/latência/indisponibilidade (cooldown), fallback por qualidade na correção, perfil DeepSeek]**
 Outro modelo por capacidade/custo/disponibilidade, não só por exceção.
 - **Aceitação:** roteamento considera custo e qualidade medida.
 - **Implementação:** scoring do aprendizado. **[parcial: #64]**
 
-### 43. Experiência do usuário: estados honestos
+### 43. Experiência do usuário: estados honestos **[implementado: máquina de estados guardada — concluído verificado só com evidência aprovada; banner na tela do orquestrador]**
 Mostrando planejando/aguardando autorização/executando/verificando,
 sem fingir conclusão.
 - **Aceitação:** cada estado visível; "concluído" só com evidência.

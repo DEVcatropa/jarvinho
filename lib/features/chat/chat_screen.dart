@@ -19,6 +19,7 @@ import '../guide/guide_screen.dart';
 import '../compare/compare_screen.dart';
 import '../prompts/prompt_library_screen.dart';
 import '../mcp/tool_loop.dart';
+import '../memory/conversation_context.dart';
 import '../memory/memory_store.dart';
 import '../orchestrator/orchestrator_screen.dart';
 import '../setup/provider_setup_screen.dart';
@@ -202,13 +203,39 @@ class _ChatScreenState extends State<ChatScreen> {
       if (provider == null) {
         reply = t.noProviderConfigured;
       } else {
+        // Long conversations (backlog #39): older messages are compacted
+        // locally into a persisted summary pinning decisions/preferences,
+        // the recent tail goes verbatim. The summary is provider-neutral,
+        // so switching models preserves context; it also stops resending
+        // (and paying for) the whole history on every message (#41).
         final history = _messages.where((m) => m.role != 'error').toList();
-        final sys = system + MemoryStore(app.store.prefs).contextFor(text) +
+        final compacted = const ConversationCompactor().compact(
+          history,
+          previousSummary: app.history.loadSummary(),
+        );
+        if (compacted.compacted) {
+          await app.history.saveSummary(compacted.summary);
+          // Explicit preferences leaving the window become durable memory.
+          final memory = MemoryStore(app.store.prefs);
+          final known = memory.all().toSet();
+          for (final fact in extractDurableFacts(
+            compacted.summarized,
+          )) {
+            if (known.contains(fact)) continue;
+            await memory.add(
+              fact,
+              category: MemoryCategory.preference,
+              source: 'conversation-summary',
+            );
+          }
+        }
+        final sys = system + compacted.systemBlock +
+            MemoryStore(app.store.prefs).contextFor(text) +
             await securityKnowledgeFor(text) + facts;
         final bindings = await app.toolBindings();
         reply = bindings.isEmpty
-            ? await provider.complete(history, system: sys)
-            : (await ToolUseLoop(provider, bindings, permissionAudit: app.permissionAudit, idempotency: app.idempotency).run(history, system: sys)).answer;
+            ? await provider.complete(compacted.recent, system: sys)
+            : (await ToolUseLoop(provider, bindings, permissionAudit: app.permissionAudit, idempotency: app.idempotency).run(compacted.recent, system: sys)).answer;
       }
       if (provider != null) {
         role = 'assistant';

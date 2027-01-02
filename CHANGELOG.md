@@ -2,6 +2,40 @@
 
 ## Unreleased
 
+Backlog items 39-43 (long context, autonomy benchmark, costs, smart
+fallback, honest UX states):
+
+- Long conversation context (#39): older chat messages are compacted
+  locally (extractive, no AI call, no cost) into a persisted,
+  provider-neutral summary that pins decisions/preferences verbatim;
+  the recent tail stays word-for-word, switching models or restarting
+  preserves context, explicit preferences become durable memory, and
+  clearing the chat clears the summary.
+- Autonomy benchmark (#40): fixed standard suite (one case per routed
+  skill) through the orchestrator with a reproducible scorecard —
+  verified, autonomous (no correction rounds), unverified claims
+  ("completed" without evidence, including verifier-approved answers
+  missing required content) and failures counted separately; recorded
+  into self-evaluation; runs only on user request from the robot-team
+  screen because it spends provider calls.
+- Cost management (#41): per-task ledger (calls incl. failures,
+  estimated tokens, latency, estimated USD by provider), configurable
+  price estimates (not billing truth), budget warning at 80% and a
+  hard stop/authorization prompt before exceeding the cap, persisted
+  cost history with a daily budget alert.
+- Smart fallback (#42): providers ranked before any call by capability
+  plus measured quality/success, minus price (weighted by task
+  difficulty), latency and unavailability penalties; repeatedly failing
+  providers cool down without being excluded; corrections fall back to
+  the next provider when the specialist's measured quality is poor;
+  DeepSeek got a real skill profile (it previously scored the unknown
+  default and was never picked).
+- Honest UX states (#43): guarded task-phase machine
+  (planning/waiting-for-authorization/executing/verifying/correcting);
+  "completed and verified" is reachable only with approved evidence,
+  unverified finishes are labelled as such, and the robot-team screen
+  shows the live phase, cost report and fallbacks.
+
 Backlog P0/P1 batch (#8, #9, #10, #17, #18, #20, #22):
 
 - Replay protection: persisted, hashed idempotency-key registry; the same

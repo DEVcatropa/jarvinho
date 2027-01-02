@@ -17,6 +17,10 @@ class ChatHistoryStore {
   final SharedPreferences _prefs;
 
   static const _key = 'chatHistory';
+  static const _summaryKey = 'chatHistorySummary';
+
+  /// Cap for the persisted compaction summary (backlog #39).
+  static const maxSummaryChars = 4000;
 
   /// Bounds the preferences size and the context sent with each request.
   /// Only the most recent messages are kept.
@@ -56,8 +60,37 @@ class ChatHistoryStore {
     );
   }
 
+  /// The local compaction summary of older messages (backlog #39).
+  /// Stored apart from the messages and independent of the configured
+  /// provider, so switching models — or restarting — preserves the
+  /// decisions/preferences pinned in it. Empty when never compacted.
+  String loadSummary() {
+    final raw = _prefs.getString(_summaryKey);
+    if (raw == null) return '';
+    return raw.length > maxSummaryChars
+        ? raw.substring(0, maxSummaryChars)
+        : raw;
+  }
+
+  Future<void> saveSummary(String summary) async {
+    final trimmed = summary.trim();
+    if (trimmed.isEmpty) {
+      await _prefs.remove(_summaryKey);
+      return;
+    }
+    await _prefs.setString(
+      _summaryKey,
+      trimmed.length > maxSummaryChars
+          ? trimmed.substring(0, maxSummaryChars)
+          : trimmed,
+    );
+  }
+
   Future<void> clear() async {
     await _prefs.remove(_key);
+    // Clearing the chat clears its summary too: "forgotten" must mean
+    // forgotten, not still sent to the model as context.
+    await _prefs.remove(_summaryKey);
   }
 
   static List<ChatMessage> _recent(List<ChatMessage> messages) =>
