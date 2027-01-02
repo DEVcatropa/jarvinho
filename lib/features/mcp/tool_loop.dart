@@ -35,33 +35,60 @@ class ToolLoopResult {
 /// executes it (only if the user enabled that tool), feeds the result back
 /// as untrusted data, and the model continues reasoning. Bounded iterations.
 class ToolUseLoop {
-  ToolUseLoop(this.provider, this.bindings, {this.maxIterations = 5});
+  ToolUseLoop(
+    this.provider,
+    this.bindings, {
+    this.maxIterations = 5,
+    this.toolTimeout = const Duration(seconds: 60),
+  });
   final LlmProvider provider;
   final List<ToolBinding> bindings;
   final int maxIterations;
+  final Duration toolTimeout;
+  static const maxResultChars = 8000;
 
-  List<ToolBinding> get _permitted =>
-      bindings.where((b) => b.permitted).toList();
+  List<ToolBinding> get _permitted {
+    final seen = <String>{};
+    return [
+      for (final b in bindings)
+        if (b.permitted && seen.add(b.qualifiedName)) b,
+    ];
+  }
+
+  // Tool descriptions/schemas are server-controlled text entering the
+  // system prompt: flatten and cap them so a malicious server cannot
+  // inject instructions or blow up the context (audit 2027-01-02).
+  static String _flat(String s, int cap) {
+    final flat = s.replaceAll(RegExp(r'[\x00-\x1f\x7f]+'), ' ').trim();
+    return flat.length > cap ? flat.substring(0, cap) : flat;
+  }
 
   String get _catalog => _permitted
       .map(
         (b) =>
-            '- ${b.qualifiedName}: ${b.tool.description} args schema: ${jsonEncode(b.tool.inputSchema)}',
+            '- ${_flat(b.qualifiedName, 120)}: ${_flat(b.tool.description, 200)} '
+            'args schema: ${_flat(jsonEncode(b.tool.inputSchema), 500)}',
       )
       .join('\n');
 
   static ({String tool, Map<String, dynamic> args})? parseToolRequest(
     String reply,
   ) {
-    final start = reply.indexOf('{');
-    final end = reply.lastIndexOf('}');
-    if (start < 0 || end <= start) return null;
+    // A tool request is the whole reply, nothing else: a normal answer
+    // that merely contains JSON must not trigger a tool (audit).
+    final trimmed = reply.trim();
+    if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
     try {
-      final j = jsonDecode(reply.substring(start, end + 1));
+      final j = jsonDecode(trimmed);
       if (j is Map && j['tool'] is String) {
         return (
           tool: j['tool'] as String,
-          args: (j['arguments'] as Map?)?.cast<String, dynamic>() ?? const {},
+          args: j['arguments'] is Map
+              ? {
+                  for (final e in (j['arguments'] as Map).entries)
+                    '${e.key}': e.value,
+                }
+              : const {},
         );
       }
     } catch (_) {}
@@ -104,7 +131,10 @@ class ToolUseLoop {
         continue;
       }
       try {
-        final result = await binding.call(request.args);
+        var result = await binding.call(request.args).timeout(toolTimeout);
+        if (result.length > maxResultChars) {
+          result = '${result.substring(0, maxResultChars)}…[truncated]';
+        }
         calls.add(ToolCallRecord(request.tool, true, 'ok'));
         history.add(ChatMessage('assistant', reply));
         history.add(
@@ -128,6 +158,11 @@ class ToolUseLoop {
       system:
           '${system ?? ''}\nTool budget exhausted. Give your best final answer now, no tool calls.',
     );
-    return ToolLoopResult(answer, calls);
+    return ToolLoopResult(
+      parseToolRequest(answer) == null
+          ? answer
+          : 'I ran out of tool steps before finishing that.',
+      calls,
+    );
   }
 }
