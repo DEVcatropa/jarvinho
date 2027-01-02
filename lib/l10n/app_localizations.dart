@@ -1405,6 +1405,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap one thing, or say \"open menu\" anytime.'**
   String get menuSubtitle;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up an AI'**
+  String get setupTitle;
+
+  /// No description provided for @setupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'I will do the setup for you. Pick demo to start now, Ollama if it runs on your computer, or paste a cloud key once. I cannot create accounts or keys for you.'**
+  String get setupIntro;
+
+  /// No description provided for @setupDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with demo (no key)'**
+  String get setupDemo;
+
+  /// No description provided for @setupOllama.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Ollama on my computer'**
+  String get setupOllama;
+
+  /// No description provided for @setupCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud AI: create a free key on the provider site, then paste it here once.'**
+  String get setupCloud;
+
+  /// No description provided for @setupPasteKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste your key here'**
+  String get setupPasteKey;
+
+  /// No description provided for @setupSaveTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and test for me'**
+  String get setupSaveTest;
+
+  /// No description provided for @setupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All set! Your AI is configured and tested.'**
+  String get setupDone;
+
+  /// No description provided for @setupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work yet.'**
+  String get setupFailed;
 }
 
 class _AppLocalizationsDelegate

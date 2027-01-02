@@ -219,6 +219,15 @@
     "plainCameraCodeAsk": "Lies den Code auf diesem Foto und erkläre ihn einem völligen Anfänger in Alltagsworten, mit genau diesen Abschnitten: 1. Was er tut 2. Was er fragt oder braucht 3. Was du tun kannst / nächste Schritte 4. Wörter erklärt (kleines Glossar). Wiederhole keine Geheimnisse oder privaten Werte.",
     "voiceCommandExplainCodeNeedText": "Füge den Code zuerst ein oder diktiere ihn und sage dann noch einmal „erkläre diesen Code“.",
     "menuTitle": "Was kann ich für dich tun?",
-    "menuSubtitle": "Tippe auf etwas oder sage „Menü öffnen\"."
+    "menuSubtitle": "Tippe auf etwas oder sage „Menü öffnen\".",
+    "setupTitle": "KI einrichten",
+    "setupIntro": "Ich richte alles ein. Demo, Ollama oder einmal Schlüssel einfügen. Konten/Schlüssel kann ich nicht erstellen.",
+    "setupDemo": "Mit Demo starten",
+    "setupOllama": "Ollama verwenden",
+    "setupCloud": "Cloud-KI: kostenlosen Schlüssel erstellen und einmal einfügen.",
+    "setupPasteKey": "Schlüssel hier einfügen",
+    "setupSaveTest": "Speichern und testen",
+    "setupDone": "Fertig! KI eingerichtet und getestet.",
+    "setupFailed": "Das hat noch nicht geklappt."
   }
 }

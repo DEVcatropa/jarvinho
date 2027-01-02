@@ -405,5 +405,14 @@
   "plainCameraCodeAsk": "Read the code in this photo and explain it to a complete beginner in everyday words, with exactly these sections: 1. What it does 2. What it asks or needs 3. What you can do / next steps 4. Words explained (tiny glossary). Do not repeat secrets or private values.",
   "voiceCommandExplainCodeNeedText": "Paste or dictate the code first, then say \"explain this code\" again.",
   "menuTitle": "What can I do for you?",
-  "menuSubtitle": "Tap one thing, or say \"open menu\" anytime."
+  "menuSubtitle": "Tap one thing, or say \"open menu\" anytime.",
+  "setupTitle": "Set up an AI",
+  "setupIntro": "I will do the setup for you. Pick demo to start now, Ollama if it runs on your computer, or paste a cloud key once. I cannot create accounts or keys for you.",
+  "setupDemo": "Start with demo (no key)",
+  "setupOllama": "Use Ollama on my computer",
+  "setupCloud": "Cloud AI: create a free key on the provider site, then paste it here once.",
+  "setupPasteKey": "Paste your key here",
+  "setupSaveTest": "Save and test for me",
+  "setupDone": "All set! Your AI is configured and tested.",
+  "setupFailed": "That did not work yet."
 }

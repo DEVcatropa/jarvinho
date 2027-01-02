@@ -58,6 +58,7 @@ void main() {
       expect(intentOf('open the help'), VoiceIntent.openGuide);
       expect(intentOf('abre o menu'), VoiceIntent.openMenu);
       expect(intentOf('open menu'), VoiceIntent.openMenu);
+      expect(intentOf('quero configurar uma ia'), VoiceIntent.setupAi);
       expect(intentOf('explica esse código'), VoiceIntent.explainCode);
       expect(intentOf('explain this code'), VoiceIntent.explainCode);
       expect(intentOf('explain the code in plain words'), VoiceIntent.explainCode);

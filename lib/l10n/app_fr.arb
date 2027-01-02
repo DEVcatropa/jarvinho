@@ -223,5 +223,14 @@
   "plainCameraCodeAsk": "Lisez le code sur cette photo et expliquez-le à un débutant complet en mots de tous les jours, avec exactement ces sections : 1. Ce qu'il fait 2. Ce qu'il demande ou lui faut 3. Ce que vous pouvez faire / prochaines étapes 4. Mots expliqués (petit glossaire). Ne répétez aucun secret ni valeur privée.",
   "voiceCommandExplainCodeNeedText": "Collez ou dictez d'abord le code, puis dites à nouveau « explique ce code ».",
   "menuTitle": "Que puis-je faire pour vous ?",
-  "menuSubtitle": "Touchez une chose, ou dites « ouvre le menu »."
+  "menuSubtitle": "Touchez une chose, ou dites « ouvre le menu ».",
+  "setupTitle": "Configurer une IA",
+  "setupIntro": "Je fais la configuration. Choisissez démo, Ollama ou collez une clé une fois. Je ne peux pas créer de comptes ni de clés.",
+  "setupDemo": "Commencer en démo",
+  "setupOllama": "Utiliser Ollama sur mon ordinateur",
+  "setupCloud": "IA cloud : créez une clé gratuite puis collez-la ici une fois.",
+  "setupPasteKey": "Collez votre clé ici",
+  "setupSaveTest": "Enregistrer et tester",
+  "setupDone": "C'est prêt ! Votre IA est configurée et testée.",
+  "setupFailed": "Cela n'a pas encore fonctionné."
 }
