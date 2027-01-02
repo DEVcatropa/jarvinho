@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'sentinel.dart';
+import 'threat_intel.dart' show parseOsvVuln;
 
 /// Sentinel Knowledge Engine.
 ///
@@ -504,6 +505,22 @@ AdvisoryResult parseGitHubAdvisoriesDetailed(String text, {DateTime? at}) {
       continue;
     }
     final sev = '${raw['severity']}'.toLowerCase();
+    // Prefer the published CVSS score (cvss_severities) over the
+    // qualitative bucket; the bucket is only a ranking floor.
+    double? publishedScore;
+    final cvssSeverities = raw['cvss_severities'];
+    if (cvssSeverities is Map) {
+      for (final entry in cvssSeverities.values) {
+        if (entry is Map) {
+          final score = double.tryParse('${entry['score']}');
+          if (score != null && score >= 0 && score <= 10) {
+            publishedScore = publishedScore == null
+                ? score
+                : (score > publishedScore ? score : publishedScore);
+          }
+        }
+      }
+    }
     out.add(
       KnowledgeRecord(
         id: id,
@@ -514,13 +531,14 @@ AdvisoryResult parseGitHubAdvisoriesDetailed(String text, {DateTime? at}) {
           cap: 64,
         ),
         summary: sanitizeField(raw['summary'], cap: 300),
-        severity: switch (sev) {
-          'critical' => 9,
-          'high' => 7,
-          'medium' => 5,
-          'low' => 2,
-          _ => 0,
-        },
+        severity: publishedScore ??
+            switch (sev) {
+              'critical' => 9,
+              'high' => 7,
+              'medium' => 5,
+              'low' => 2,
+              _ => 0,
+            },
       ),
     );
   }
@@ -671,6 +689,42 @@ class ScannerFinding {
   String get key => '$componentKey|$vulnId';
 }
 
+/// Grype severity: published CVSS baseScore when present, else the
+/// qualitative bucket as a ranking floor.
+double _grypeSeverity(Map vuln) {
+  var best = 0.0;
+  final cvss = vuln['cvss'];
+  if (cvss is List) {
+    for (final entry in cvss) {
+      if (entry is Map && entry['metrics'] is Map) {
+        final score = double.tryParse(
+          '${(entry['metrics'] as Map)['baseScore']}',
+        );
+        if (score != null && score > best && score <= 10) best = score;
+      }
+    }
+  }
+  return best > 0 ? best : _sevWord(vuln['severity']);
+}
+
+/// Trivy CVSS is a per-source map of {V2Score, V3Score, ...};
+/// take the highest published score, else the bucket floor.
+double _trivySeverity(Map v) {
+  var best = 0.0;
+  final cvss = v['CVSS'];
+  if (cvss is Map) {
+    for (final entry in cvss.values) {
+      if (entry is Map) {
+        for (final key in ['V3Score', 'V2Score']) {
+          final score = double.tryParse('${entry[key]}');
+          if (score != null && score > best && score <= 10) best = score;
+        }
+      }
+    }
+  }
+  return best > 0 ? best : _sevWord(v['Severity']);
+}
+
 double _sevWord(Object? raw) => switch ('$raw'.toLowerCase()) {
   'critical' => 9,
   'high' => 7,
@@ -723,7 +777,7 @@ ScannerResult parseGrypeDetailed(String text) {
         'grype',
         'generic:$name@$version',
         id,
-        _sevWord(vuln['severity']),
+        _grypeSeverity(vuln),
       ),
     );
   }
@@ -786,10 +840,7 @@ ScannerResult parseTrivyDetailed(String text) {
           'trivy',
           'generic:$name@$version',
           id,
-          double.tryParse(
-                '${v['CVSS'] is Map ? (v['CVSS'] as Map).values.firstOrNull : ''}',
-              ) ??
-              _sevWord(v['Severity']),
+          _trivySeverity(v),
         ),
       );
     }
@@ -863,7 +914,7 @@ ScannerResult parseOsvScannerDetailed(String text) {
           dropped++;
           continue;
         }
-        out.add(ScannerFinding('osv-scanner', '$eco:$name@$version', id, 0));
+        out.add(ScannerFinding('osv-scanner', '$eco:$name@$version', id, parseOsvVuln(v)?.severity ?? 0));
       }
     }
   }

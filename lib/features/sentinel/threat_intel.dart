@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../core/net/host_allowlist.dart';
 import 'sentinel.dart';
 
 /// Threat-intelligence sources for Sentinel phase 2.
@@ -18,13 +19,7 @@ const osvHost = 'api.osv.dev';
 const kevHost = 'www.cisa.gov';
 const euvdHost = 'euvdservices.enisa.europa.eu';
 
-const _osvEcosystem = {
-  'pub': 'Pub',
-  'npm': 'npm',
-  'cargo': 'crates.io',
-  'pypi': 'PyPI',
-  'go': 'Go',
-};
+const _osvEcosystem = {'pub': 'Pub', 'npm': 'npm', 'cargo': 'crates.io', 'pypi': 'PyPI', 'go': 'Go'};
 
 const maxIntelResponseChars = 4000000;
 const maxVulnsPerComponent = 50;
@@ -61,11 +56,7 @@ class EuvdResult with ScanCompleteness {
 const maxKevEntries = 10000;
 
 class ThreatIntel {
-  ThreatIntel({
-    this.client,
-    this.fetcher,
-    this.timeout = const Duration(seconds: 20),
-  });
+  ThreatIntel({this.client, this.fetcher, this.timeout = const Duration(seconds: 20)});
 
   final http.Client? client;
   final IntelFetcher? fetcher;
@@ -75,37 +66,25 @@ class ThreatIntel {
   /// [maxIntelResponseChars]. Truncation is surfaced by callers as an
   /// incompleteness issue; a truncated JSON body must never parse
   /// (or fail to parse) into a clean verdict.
-  Future<({String text, bool truncated})> _fetch(
-    Uri url, {
-    String? body,
-  }) async {
+  Future<({String text, bool truncated})> _fetch(Uri url, {String? body}) async {
     final fetcher = this.fetcher;
     final String text;
     if (fetcher != null) {
       text = await fetcher(url, body: body).timeout(timeout);
     } else {
-      final client = this.client ?? http.Client();
+      // Default is still allowlisted: a plain client would follow
+      // redirects from an intel host anywhere.
+      final client = this.client ?? AllowlistClient(() => const [], () => false);
       final response = body == null
           ? await client.get(url).timeout(timeout)
-          : await client
-                .post(
-                  url,
-                  headers: {'Content-Type': 'application/json'},
-                  body: body,
-                )
-                .timeout(timeout);
+          : await client.post(url, headers: {'Content-Type': 'application/json'}, body: body).timeout(timeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw http.ClientException(
-          'threat intel HTTP ${response.statusCode}',
-          url,
-        );
+        throw http.ClientException('threat intel HTTP ${response.statusCode}', url);
       }
       text = response.body;
     }
     return (
-      text: text.length > maxIntelResponseChars
-          ? text.substring(0, maxIntelResponseChars)
-          : text,
+      text: text.length > maxIntelResponseChars ? text.substring(0, maxIntelResponseChars) : text,
       truncated: text.length > maxIntelResponseChars,
     );
   }
@@ -146,19 +125,13 @@ class ThreatIntel {
       'queries': [
         for (final c in comps)
           {
-            'package': {
-              'name': c.name,
-              'ecosystem': _osvEcosystem[c.ecosystem],
-            },
+            'package': {'name': c.name, 'ecosystem': _osvEcosystem[c.ecosystem]},
             'version': c.version,
           },
       ],
     });
     try {
-      final fetched = await _fetch(
-        Uri.https(osvHost, '/v1/querybatch'),
-        body: payload,
-      );
+      final fetched = await _fetch(Uri.https(osvHost, '/v1/querybatch'), body: payload);
       final parsed = parseOsvBatchDetailed(fetched.text, comps);
       return OsvResult(parsed.vulns, [
         ...issues,
@@ -200,10 +173,7 @@ class ThreatIntel {
   Future<KevResult> fetchKevDetailed() async {
     try {
       final fetched = await _fetch(
-        Uri.https(
-          kevHost,
-          '/sites/default/files/feeds/known_exploited_vulnerabilities.json',
-        ),
+        Uri.https(kevHost, '/sites/default/files/feeds/known_exploited_vulnerabilities.json'),
       );
       final parsed = parseKevDetailed(fetched.text);
       return KevResult(parsed.ids, [
@@ -240,14 +210,12 @@ class ThreatIntel {
   Future<EuvdResult> queryEuvdDetailed(String packageName) async {
     final safe = sanitizeField(packageName, cap: 100);
     if (safe.isEmpty) {
-      return const EuvdResult([], [
-        ScanIssue('intel-unavailable', 'EUVD query had no package name'),
-      ]);
+      return const EuvdResult([], [ScanIssue('intel-unavailable', 'EUVD query had no package name')]);
     }
     final url = Uri.https(euvdHost, '/api/search', {'text': safe});
     try {
       final fetched = await _fetch(url);
-      final parsed = parseEuvdDetailed(fetched.text);
+      final parsed = parseEuvdDetailed(fetched.text, packageName: safe);
       return EuvdResult(parsed.vulns, [
         if (fetched.truncated)
           const ScanIssue(
@@ -259,10 +227,7 @@ class ThreatIntel {
       ]);
     } catch (e) {
       return EuvdResult(const [], [
-        ScanIssue(
-          'intel-unavailable',
-          'EUVD lookup failed (${e.runtimeType}); status is unknown',
-        ),
+        ScanIssue('intel-unavailable', 'EUVD lookup failed (${e.runtimeType}); status is unknown'),
       ]);
     }
   }
@@ -292,11 +257,7 @@ OsvResult parseOsvBatchDetailed(String text, List<Component> comps) {
   ];
   Object? decoded;
   try {
-    decoded = jsonDecode(
-      text.length > maxIntelResponseChars
-          ? text.substring(0, maxIntelResponseChars)
-          : text,
-    );
+    decoded = jsonDecode(text.length > maxIntelResponseChars ? text.substring(0, maxIntelResponseChars) : text);
   } catch (_) {
     return OsvResult(const {}, [
       ...issues,
@@ -310,10 +271,7 @@ OsvResult parseOsvBatchDetailed(String text, List<Component> comps) {
   if (decoded is! Map || decoded['results'] is! List) {
     return OsvResult(const {}, [
       ...issues,
-      const ScanIssue(
-        'intel-unreadable',
-        'OSV response had no results list; vulnerability status is unknown',
-      ),
+      const ScanIssue('intel-unreadable', 'OSV response had no results list; vulnerability status is unknown'),
     ]);
   }
   final results = decoded['results'] as List;
@@ -345,7 +303,7 @@ OsvResult parseOsvBatchDetailed(String text, List<Component> comps) {
     if (vulns.length > maxVulnsPerComponent) capped++;
     final list = <Vulnerability>[];
     for (final raw in vulns.take(maxVulnsPerComponent)) {
-      final v = parseOsvVuln(raw);
+      final v = parseOsvVuln(raw, component: comps[i]);
       if (v == null) {
         dropped++;
       } else {
@@ -385,62 +343,251 @@ OsvResult parseOsvBatchDetailed(String text, List<Component> comps) {
   return OsvResult(out, issues);
 }
 
-Map<String, List<Vulnerability>> parseOsvBatch(
-  String text,
-  List<Component> comps,
-) => parseOsvBatchDetailed(text, comps).vulns;
+Map<String, List<Vulnerability>> parseOsvBatch(String text, List<Component> comps) =>
+    parseOsvBatchDetailed(text, comps).vulns;
 
-Vulnerability? parseOsvVuln(Object? raw) {
+/// CVSS v3.0/v3.1 base score from a vector string, or null when the
+/// vector is not a complete v3 base vector. OSV publishes severity
+/// as vectors (`CVSS:3.1/AV:N/...`), not numbers — parsing them as
+/// doubles silently yielded "severity unknown" for real advisories.
+double? cvssV3BaseScore(String vector) {
+  final parts = vector.trim().split('/');
+  if (parts.length < 9 || !RegExp(r'^CVSS:3\.[01]$').hasMatch(parts.first)) {
+    return null;
+  }
+  final m = <String, String>{};
+  for (final part in parts.skip(1)) {
+    final kv = part.split(':');
+    if (kv.length != 2) return null;
+    m[kv[0]] = kv[1];
+  }
+  const av = {'N': 0.85, 'A': 0.62, 'L': 0.55, 'P': 0.2};
+  const ac = {'L': 0.77, 'H': 0.44};
+  const ui = {'N': 0.85, 'R': 0.62};
+  const cia = {'N': 0.0, 'L': 0.22, 'H': 0.56};
+  final scope = m['S'];
+  if (scope != 'U' && scope != 'C') return null;
+  final pr = scope == 'U'
+      ? const {'N': 0.85, 'L': 0.62, 'H': 0.27}[m['PR']]
+      : const {'N': 0.85, 'L': 0.68, 'H': 0.5}[m['PR']];
+  final values = [av[m['AV']], ac[m['AC']], pr, ui[m['UI']], cia[m['C']], cia[m['I']], cia[m['A']]];
+  if (values.any((v) => v == null)) return null;
+  final iss = 1 - (1 - values[4]!) * (1 - values[5]!) * (1 - values[6]!);
+  final impact = scope == 'U' ? 6.42 * iss : 7.52 * (iss - 0.029) - 3.25 * _pow15(iss - 0.02);
+  if (impact <= 0) return 0;
+  final exploitability = 8.22 * values[0]! * values[1]! * values[2]! * values[3]!;
+  final base = scope == 'U' ? impact + exploitability : 1.08 * (impact + exploitability);
+  return _cvssRoundUp(base > 10 ? 10 : base);
+}
+
+double _pow15(double x) {
+  var r = 1.0;
+  for (var i = 0; i < 15; i++) {
+    r *= x;
+  }
+  return r;
+}
+
+/// CVSS round-up to one decimal (spec: 5-decimal intermediate).
+double _cvssRoundUp(double v) {
+  final scaled = (v * 100000).round();
+  if (scaled % 10000 == 0) return scaled / 100000;
+  return ((scaled / 10000).floor() + 1) / 10;
+}
+
+/// CVSS v2 base score from a vector (`AV:N/AC:L/Au:N/C:P/I:P/A:P`).
+double? cvssV2BaseScore(String vector) {
+  final cleaned = vector.trim().replaceAll(RegExp(r'^\(|\)$'), '');
+  final m = <String, String>{};
+  for (final part in cleaned.split('/')) {
+    final kv = part.split(':');
+    if (kv.length != 2) return null;
+    m[kv[0]] = kv[1];
+  }
+  const av = {'N': 1.0, 'A': 0.646, 'L': 0.395};
+  const ac = {'L': 0.71, 'M': 0.61, 'H': 0.35};
+  const au = {'N': 0.704, 'S': 0.56, 'M': 0.45};
+  const cia = {'N': 0.0, 'P': 0.275, 'C': 0.66};
+  final values = [av[m['AV']], ac[m['AC']], au[m['Au']], cia[m['C']], cia[m['I']], cia[m['A']]];
+  if (values.any((v) => v == null)) return null;
+  final impact = 10.41 * (1 - (1 - values[3]!) * (1 - values[4]!) * (1 - values[5]!));
+  final exploitability = 20 * values[0]! * values[1]! * values[2]!;
+  final f = impact == 0 ? 0.0 : 1.176;
+  final base = ((0.6 * impact) + (0.4 * exploitability) - 1.5) * f;
+  if (base <= 0) return 0;
+  return (base * 10).round() / 10;
+}
+
+/// Loose version ordering for fixed-version selection across
+/// ecosystems: numeric dot segments, `v` prefix ignored, a
+/// prerelease suffix sorts before the release. Not a full
+/// ecosystem comparator — used only to pick, among the advisory's
+/// own fixed events for this package, the smallest one that is
+/// actually newer than the installed version.
+int compareLooseVersions(String a, String b) {
+  List<Object> parse(String v) {
+    var s = v.trim().toLowerCase();
+    if (s.startsWith('v')) s = s.substring(1);
+    s = s.split('+').first;
+    final dash = s.indexOf('-');
+    final core = dash < 0 ? s : s.substring(0, dash);
+    final pre = dash < 0 ? '' : s.substring(dash + 1);
+    return [for (final seg in core.split('.')) int.tryParse(RegExp(r'^\d+').firstMatch(seg)?.group(0) ?? '') ?? 0, pre];
+  }
+
+  final pa = parse(a);
+  final pb = parse(b);
+  final preA = pa.removeLast() as String;
+  final preB = pb.removeLast() as String;
+  for (var i = 0; i < pa.length || i < pb.length; i++) {
+    final x = i < pa.length ? pa[i] as int : 0;
+    final y = i < pb.length ? pb[i] as int : 0;
+    if (x != y) return x.compareTo(y);
+  }
+  if (preA == preB) return 0;
+  if (preA.isEmpty) return 1; // release > prerelease
+  if (preB.isEmpty) return -1;
+  return preA.compareTo(preB);
+}
+
+List<String> _parseAliases(Object? raw, String selfId) {
+  final out = <String>[];
+  void add(Object? v) {
+    for (final token in '$v'.split(RegExp(r'[\s,;]+'))) {
+      final id = sanitizeField(token, cap: 80);
+      if (id.isNotEmpty &&
+          id.toUpperCase() != selfId.toUpperCase() &&
+          RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(id) &&
+          !out.contains(id) &&
+          out.length < 10) {
+        out.add(id);
+      }
+    }
+  }
+
+  if (raw is List) {
+    for (final e in raw) {
+      add(e);
+    }
+  } else if (raw != null) {
+    add(raw);
+  }
+  return out;
+}
+
+/// The fixed version *for this component*: only `affected` entries
+/// for the same package/ecosystem, only ECOSYSTEM/SEMVER ranges
+/// (a GIT range's "fixed" is a commit hash, not a version), only
+/// the interval that actually contains the installed version, and
+/// the smallest such fix newer than it. Anything else — another
+/// package's fix, a later branch's fix, a downgrade — is not a fix
+/// for this component and must not be proposed as one.
+String? _fixedVersionFor(Object? affected, Component? component) {
+  if (affected is! List) return null;
+  final candidates = <String>[];
+  for (final a in affected) {
+    if (a is! Map) continue;
+    if (component != null && a['package'] is Map) {
+      final pkg = a['package'] as Map;
+      final name = sanitizeField(pkg['name']).toLowerCase();
+      final eco = sanitizeField(pkg['ecosystem'], cap: 40);
+      final wantName = component.ecosystem == 'pypi'
+          ? component.name.toLowerCase().replaceAll(RegExp(r'[-_.]+'), '-')
+          : component.name.toLowerCase();
+      final gotName = component.ecosystem == 'pypi' ? name.replaceAll(RegExp(r'[-_.]+'), '-') : name;
+      final ecoOk =
+          eco.isEmpty || eco == _osvEcosystem[component.ecosystem] || eco.toLowerCase() == component.ecosystem;
+      if (gotName != wantName || !ecoOk) continue;
+    }
+    final ranges = a['ranges'];
+    if (ranges is! List) continue;
+    for (final r in ranges) {
+      if (r is! Map) continue;
+      final type = '${r['type'] ?? 'ECOSYSTEM'}'.toUpperCase();
+      if (type != 'ECOSYSTEM' && type != 'SEMVER') continue;
+      final events = r['events'];
+      if (events is! List) continue;
+      var introduced = '0';
+      for (final e in events) {
+        if (e is! Map) continue;
+        if (e['introduced'] != null) {
+          introduced = sanitizeField(e['introduced'], cap: 64);
+        }
+        if (e['fixed'] != null) {
+          final fixed = sanitizeField(e['fixed'], cap: 64);
+          final looksVersion = RegExp(r'^v?\d').hasMatch(fixed) && !RegExp(r'^[0-9a-fA-F]{40}$').hasMatch(fixed);
+          if (!looksVersion) continue;
+          if (component == null) {
+            candidates.add(fixed);
+          } else if (compareLooseVersions(component.version, introduced) >= 0 &&
+              compareLooseVersions(component.version, fixed) < 0) {
+            candidates.add(fixed);
+          }
+          introduced = fixed;
+        }
+      }
+    }
+  }
+  if (candidates.isEmpty) return null;
+  candidates.sort(compareLooseVersions);
+  return candidates.first;
+}
+
+Vulnerability? parseOsvVuln(Object? raw, {Component? component}) {
   if (raw is! Map) return null;
   final id = sanitizeField(raw['id'], cap: 80);
   if (id.isEmpty || !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(id)) return null;
   var severity = 0.0;
+  var basis = '';
   final severities = raw['severity'];
   if (severities is List) {
     for (final s in severities) {
-      if (s is Map) {
-        final score = double.tryParse('${s['score']}');
-        if (score != null && score > severity && score <= 10) severity = score;
+      if (s is! Map) continue;
+      final score = '${s['score'] ?? ''}'.trim();
+      final type = '${s['type'] ?? ''}'.toUpperCase();
+      // Vector first: that is what OSV actually publishes. A v4
+      // vector is not computed here and stays honestly unknown
+      // (or bucket-floored below), never guessed.
+      final computed =
+          cvssV3BaseScore(score) ?? (type.contains('V2') || score.startsWith('AV:') ? cvssV2BaseScore(score) : null);
+      if (computed != null && computed > severity) {
+        severity = computed;
+        basis = score.startsWith('CVSS:3') ? 'cvss-v3' : 'cvss-v2';
+        continue;
+      }
+      final numeric = double.tryParse(score);
+      if (numeric != null && numeric > severity && numeric <= 10 && !score.contains('/')) {
+        severity = numeric;
+        basis = 'published';
       }
     }
   }
   final dbSpecific = raw['database_specific'];
   if (dbSpecific is Map) {
     final sev = '${dbSpecific['severity']}'.toUpperCase();
-    severity = switch (sev) {
-      'CRITICAL' => severity < 9 ? 9 : severity,
-      'HIGH' => severity < 7 ? 7 : severity,
-      'MODERATE' || 'MEDIUM' => severity < 5 ? 5 : severity,
-      'LOW' => severity < 2 ? 2 : severity,
-      _ => severity,
+    // A qualitative bucket is a floor for ranking, labelled as
+    // such — never presented as an exact CVSS score.
+    final floor = switch (sev) {
+      'CRITICAL' => 9.0,
+      'HIGH' => 7.0,
+      'MODERATE' || 'MEDIUM' => 5.0,
+      'LOW' => 2.0,
+      _ => 0.0,
     };
-  }
-  String? fixed;
-  final affected = raw['affected'];
-  if (affected is List) {
-    for (final a in affected) {
-      if (a is! Map) continue;
-      final ranges = a['ranges'];
-      if (ranges is! List) continue;
-      for (final r in ranges) {
-        if (r is! Map) continue;
-        final events = r['events'];
-        if (events is! List) continue;
-        for (final e in events) {
-          if (e is Map && e['fixed'] != null) {
-            fixed = sanitizeField(e['fixed'], cap: 64);
-          }
-        }
-      }
+    if (floor > severity) {
+      severity = floor;
+      basis = 'bucket:$sev (floor, not a CVSS score)';
     }
   }
   return Vulnerability(
     id: id,
     summary: sanitizeField(raw['summary'] ?? raw['details'], cap: 300),
     severity: severity,
-    fixedVersion: (fixed == null || fixed.isEmpty) ? null : fixed,
+    severityBasis: basis,
+    fixedVersion: _fixedVersionFor(raw['affected'], component),
     malicious: id.startsWith('MAL-'),
     source: 'OSV/GitHub Advisory',
+    aliases: _parseAliases(raw['aliases'], id),
   );
 }
 
@@ -455,11 +602,7 @@ KevResult parseKevDetailed(String text) {
   ];
   Object? decoded;
   try {
-    decoded = jsonDecode(
-      text.length > maxIntelResponseChars
-          ? text.substring(0, maxIntelResponseChars)
-          : text,
-    );
+    decoded = jsonDecode(text.length > maxIntelResponseChars ? text.substring(0, maxIntelResponseChars) : text);
   } catch (_) {
     return KevResult(const {}, [
       ...issues,
@@ -535,7 +678,13 @@ KevResult parseKevDetailed(String text) {
 
 Set<String> parseKev(String text) => parseKevDetailed(text).ids;
 
-EuvdResult parseEuvdDetailed(String text) {
+/// EUVD is a free-text search, not a package-keyed lookup: hits are
+/// fuzzy matches that may be about other products, and results are
+/// paginated. Honesty rules: a `total` larger than the page read is
+/// incompleteness, and when [packageName] is known an item that
+/// never mentions it is an unverified match — dropped and reported,
+/// never presented as a finding for that package.
+EuvdResult parseEuvdDetailed(String text, {String packageName = ''}) {
   final issues = <ScanIssue>[
     if (text.length > maxIntelResponseChars)
       const ScanIssue(
@@ -546,11 +695,7 @@ EuvdResult parseEuvdDetailed(String text) {
   ];
   Object? decoded;
   try {
-    decoded = jsonDecode(
-      text.length > maxIntelResponseChars
-          ? text.substring(0, maxIntelResponseChars)
-          : text,
-    );
+    decoded = jsonDecode(text.length > maxIntelResponseChars ? text.substring(0, maxIntelResponseChars) : text);
   } catch (_) {
     return EuvdResult(const [], [
       ...issues,
@@ -561,17 +706,24 @@ EuvdResult parseEuvdDetailed(String text) {
       ),
     ]);
   }
-  final items = decoded is Map
-      ? (decoded['items'] ?? decoded['results'])
-      : decoded;
+  final items = decoded is Map ? (decoded['items'] ?? decoded['results']) : decoded;
   if (items is! List) {
     return EuvdResult(const [], [
       ...issues,
-      const ScanIssue(
-        'intel-unreadable',
-        'EUVD response had no items list; status is unknown',
-      ),
+      const ScanIssue('intel-unreadable', 'EUVD response had no items list; status is unknown'),
     ]);
+  }
+  if (decoded is Map && decoded['total'] is num) {
+    final total = (decoded['total'] as num).toInt();
+    if (total > items.length) {
+      issues.add(
+        ScanIssue(
+          'intel-cap',
+          'EUVD reported $total match(es) but only ${items.length} '
+              'were read (first page); results are incomplete',
+        ),
+      );
+    }
   }
   if (items.length > maxVulnsPerComponent) {
     issues.add(
@@ -582,29 +734,46 @@ EuvdResult parseEuvdDetailed(String text) {
       ),
     );
   }
+  final needle = packageName.toLowerCase().trim();
   final out = <Vulnerability>[];
   var dropped = 0;
+  var unverified = 0;
   for (final raw in items.take(maxVulnsPerComponent)) {
     if (raw is! Map) {
       dropped++;
       continue;
     }
-    final id = sanitizeField(
-      raw['id'] ?? raw['euvdId'] ?? raw['cveId'],
-      cap: 80,
-    );
+    final id = sanitizeField(raw['id'] ?? raw['euvdId'] ?? raw['cveId'], cap: 80);
     if (id.isEmpty || !RegExp(r'^[A-Za-z0-9._-]+$').hasMatch(id)) {
       dropped++;
       continue;
     }
-    final score =
-        double.tryParse('${raw['baseScore'] ?? raw['cvssScore'] ?? ''}') ?? 0;
+    final summary = sanitizeField(raw['description'] ?? raw['summary'], cap: 300);
+    final aliases = [..._parseAliases(raw['aliases'], id), ..._parseAliases(raw['cveId'], id)];
+    if (needle.isNotEmpty) {
+      final haystack =
+          '$id $summary ${aliases.join(' ')} '
+                  '${sanitizeField(raw['product'] ?? raw['vendor'])}'
+              .toLowerCase();
+      final token = needle.split(RegExp(r'[^a-z0-9]+')).last;
+      if (!haystack.contains(needle) && (token.length < 3 || !haystack.contains(token))) {
+        unverified++;
+        continue;
+      }
+    }
+    final rawScore = raw['baseScore'] ?? raw['cvssScore'];
+    final score = rawScore is num ? rawScore.toDouble() : double.tryParse('${rawScore ?? ''}');
+    final scoreOk = score != null && score >= 0 && score <= 10;
+    final exploited = raw['exploited'] == true || sanitizeField(raw['exploitedSince'], cap: 40).isNotEmpty;
     out.add(
       Vulnerability(
         id: id,
-        summary: sanitizeField(raw['description'] ?? raw['summary'], cap: 300),
-        severity: score.clamp(0, 10).toDouble(),
-        source: 'ENISA EUVD',
+        summary: summary,
+        severity: scoreOk ? score : 0,
+        severityBasis: scoreOk && score > 0 ? 'published' : '',
+        knownExploited: exploited,
+        source: needle.isEmpty ? 'ENISA EUVD (unverified text search)' : 'ENISA EUVD',
+        aliases: aliases.toSet().toList(),
       ),
     );
   }
@@ -617,31 +786,35 @@ EuvdResult parseEuvdDetailed(String text) {
       ),
     );
   }
+  if (unverified > 0) {
+    issues.add(
+      ScanIssue(
+        'unverified-match',
+        '$unverified EUVD text-search hit(s) never mentioned '
+            '"$packageName" and were not counted as findings for it; '
+            'EUVD matching is fuzzy, so absence here is not proof '
+            'of no EUVD record',
+      ),
+    );
+  }
   return EuvdResult(out, issues);
 }
 
 List<Vulnerability> parseEuvd(String text) => parseEuvdDetailed(text).vulns;
 
-/// Mark findings whose id/alias is in KEV as known-exploited.
-Map<String, List<Vulnerability>> applyKev(
-  Map<String, List<Vulnerability>> vulns,
-  Set<String> kevIds,
-) {
+/// Mark findings whose id *or any alias* is in KEV as
+/// known-exploited. KEV is keyed by CVE while OSV/GitHub findings
+/// are often GHSA-primary with the CVE only in `aliases`; matching
+/// the primary id alone silently missed those.
+Map<String, List<Vulnerability>> applyKev(Map<String, List<Vulnerability>> vulns, Set<String> kevIds) {
   if (kevIds.isEmpty) return vulns;
+  final kev = {for (final id in kevIds) id.toUpperCase()};
   return {
     for (final e in vulns.entries)
       e.key: [
         for (final v in e.value)
-          kevIds.contains(v.id.toUpperCase())
-              ? Vulnerability(
-                  id: v.id,
-                  summary: v.summary,
-                  severity: v.severity,
-                  fixedVersion: v.fixedVersion,
-                  knownExploited: true,
-                  malicious: v.malicious,
-                  source: '${v.source}+KEV',
-                )
+          v.allIds.any(kev.contains)
+              ? v.copyWith(knownExploited: true, source: v.source.contains('KEV') ? v.source : '${v.source}+KEV')
               : v,
       ],
   };

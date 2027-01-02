@@ -1,12 +1,14 @@
 import 'package:http/http.dart' as http;
 
+import '../net/host_allowlist.dart';
 import 'llm_provider.dart';
 
 /// A local model served by Ollama on the user's own computer.
 class OllamaProvider implements CancellableLlmProvider {
-  /// The address is checked by the app's allowlist client, not here.
+  /// The address is checked by the allowlist client (the app's, or
+  /// a scoped one for exactly this address by default).
   OllamaProvider({required this.baseUrl, required this.model, http.Client? client})
-    : _client = client ?? http.Client();
+    : _client = client ?? AllowlistClient(() => [baseUrl], () => true);
 
   static const defaultModel = 'llama3.2';
   static const models = ['llama3.2', 'qwen2.5-coder', 'gemma3'];

@@ -5,6 +5,7 @@ import '../../core/llm/llm_provider.dart';
 import '../../core/storage/settings_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../guide/guide_screen.dart';
+import '../update/update_check.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.app});
@@ -26,6 +27,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _ghToken = TextEditingController();
   String? _error;
   bool _testing = false;
+  bool _checkingUpdate = false;
+  String? _updateStatus;
 
   @override
   void initState() {
@@ -115,6 +118,86 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     setState(() => _testing = false);
     messenger.showSnackBar(SnackBar(content: Text(result)));
+  }
+
+
+  /// Check for a newer release, then — only after the user confirms
+  /// in a dialog that states the provenance limits — download and
+  /// SHA-256-verify it. The app never installs: verified bytes are
+  /// reported with their hash and installation stays manual.
+  Future<void> _checkUpdate() async {
+    final pt = Localizations.localeOf(context).languageCode == 'pt';
+    setState(() { _checkingUpdate = true; _updateStatus = null; });
+    try {
+      final release = await widget.app.checkLatestRelease();
+      if (!mounted) return;
+      if (release == null) {
+        setState(() => _updateStatus = pt
+            ? 'Não foi possível ler a release mais recente; nada foi baixado.'
+            : 'Could not read the latest release; nothing was downloaded.');
+        return;
+      }
+      if (compareVersions(release.tag, jarvinhoVersion) <= 0) {
+        setState(() => _updateStatus = pt
+            ? 'Você já está na versão mais recente ($jarvinhoVersion).'
+            : 'You are on the latest version ($jarvinhoVersion).');
+        return;
+      }
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(pt ? 'Atualização ${release.tag}' : 'Update ${release.tag}'),
+          content: Text(pt
+              ? 'Baixar o APK de $updateRepo e verificar o SHA-256 publicado '
+                  'na mesma release? Isso prova que o download não foi '
+                  'adulterado no caminho, não que a release é genuína. '
+                  'O app não instala nada: a instalação continua manual.'
+              : 'Download the APK from $updateRepo and verify the SHA-256 '
+                  'published in the same release? That proves the download '
+                  'was not tampered with in transit, not that the release '
+                  'itself is genuine. The app installs nothing: '
+                  'installation stays manual.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context).cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(pt ? 'Baixar e verificar' : 'Download and verify'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      final update = await widget.app.downloadVerifiedUpdate();
+      if (!mounted) return;
+      setState(() => _updateStatus = update == null
+          ? (pt ? 'Nenhuma versão mais nova.' : 'No newer version.')
+          : (pt
+              ? 'Verificado: ${update.assetName} (${update.tag})\n'
+                  'SHA-256 ${update.sha256}\n'
+                  'Instale manualmente a partir da release no GitHub; '
+                  'o Android recusa APK com chave de assinatura diferente.'
+              : 'Verified: ${update.assetName} (${update.tag})\n'
+                  'SHA-256 ${update.sha256}\n'
+                  'Install manually from the GitHub release; Android '
+                  'refuses an APK signed with a different key.'));
+    } on UpdateVerificationException catch (e) {
+      if (mounted) {
+        setState(() => _updateStatus = pt
+            ? 'Atualização recusada: ${e.reason}. Nada foi instalado.'
+            : 'Update refused: ${e.reason}. Nothing was installed.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _updateStatus = pt
+            ? 'Falha ao verificar atualização; nada foi instalado.'
+            : 'Update check failed; nothing was installed.');
+      }
+    } finally {
+      if (mounted) setState(() => _checkingUpdate = false);
+    }
   }
 
   Future<void> _pickPackLanguage() async {
@@ -320,6 +403,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: Text(t.settingsMoreLanguages),
             onPressed: _pickPackLanguage,
           ),
+          const Divider(height: 32),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.system_update_outlined),
+            title: Text(
+              Localizations.localeOf(context).languageCode == 'pt'
+                  ? 'Atualizações'
+                  : 'Updates',
+            ),
+            subtitle: Text(
+              Localizations.localeOf(context).languageCode == 'pt'
+                  ? 'Versão instalada $jarvinhoVersion. A verificação baixa '
+                      'só de $updateRepo e confere o SHA-256 da release.'
+                  : 'Installed version $jarvinhoVersion. Checks download '
+                      'only from $updateRepo and verify the release SHA-256.',
+            ),
+          ),
+          OutlinedButton.icon(
+            icon: _checkingUpdate
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.update),
+            label: Text(
+              Localizations.localeOf(context).languageCode == 'pt'
+                  ? 'Verificar atualização'
+                  : 'Check for updates',
+            ),
+            onPressed: _checkingUpdate ? null : _checkUpdate,
+          ),
+          if (_updateStatus != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: SelectableText(_updateStatus!),
+            ),
         ],
       ),
     );

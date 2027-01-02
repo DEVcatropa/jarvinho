@@ -4,6 +4,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../net/host_allowlist.dart';
+
 /// A downloaded translation. Data only: plain strings, never code.
 class LanguagePack {
   const LanguagePack(this.locale, this.name, this.strings);
@@ -96,7 +98,7 @@ void _checkPlainText(String key, String v) {
 
 /// Downloads packs from the project's repository, validates and caches them.
 class LanguagePackService {
-  LanguagePackService(this._prefs, {http.Client? client, this.template}) : _client = client ?? http.Client();
+  LanguagePackService(this._prefs, {http.Client? client, this.template}) : _client = client ?? AllowlistClient(() => const [], () => false);
 
   static const baseUrl = 'https://raw.githubusercontent.com/DEVcatropa/jarvinho/main/l10n_packs';
 

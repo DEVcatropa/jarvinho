@@ -69,24 +69,63 @@ class Component {
     required this.ecosystem,
     this.direct = false,
     this.source = '',
+    this.integrity = '',
+    this.sourceKind = '',
+    this.sourceUrl = '',
   });
   final String name;
   final String version;
   final String ecosystem; // pub, npm, cargo, pypi, go
   final bool direct;
+
+  /// Manifest the component was inventoried from (e.g. pubspec.lock).
   final String source;
 
-  String get purl {
-    final type = switch (ecosystem) {
-      'pub' => 'pub',
-      'npm' => 'npm',
-      'cargo' => 'cargo',
-      'pypi' => 'pypi',
-      'go' => 'golang',
-      _ => 'generic',
+  /// Lockfile integrity pin as written there, normalized to
+  /// `sha256:<hex>` / `sha512:<base64>` / `sha1:<hex>` when the
+  /// lockfile carries one; empty when it does not. An SBOM must say
+  /// which: a component with no pin is not integrity-verified, and
+  /// inventing a hash for it would be a false claim.
+  final String integrity;
+
+  /// Where the lockfile says this code comes from: `registry` (the
+  /// ecosystem's public registry), `git`, `path` (local/linked),
+  /// `direct-url` (a tarball URL, not the registry package), or
+  /// empty when the manifest does not say. A git/path component is
+  /// NOT the registry package of the same name/version, so it must
+  /// not be given that package's purl.
+  final String sourceKind;
+
+  /// Registry/download URL the lockfile recorded, when it recorded
+  /// one (https only; anything else is dropped at parse time).
+  final String sourceUrl;
+
+  bool get hasIntegrity => integrity.isNotEmpty;
+
+  /// Package URL, or null when claiming one would be dishonest:
+  /// git/path-sourced code and unknown ecosystems get no registry
+  /// purl. Scoped npm names and Go module paths keep their slashes
+  /// (purl spec); PyPI names are normalized (`-_.` -> `-`, lower).
+  String? get purlOrNull {
+    if (sourceKind == 'git' || sourceKind == 'path' || sourceKind == 'direct-url') return null;
+    final v = Uri.encodeComponent(version);
+    return switch (ecosystem) {
+      'pub' => 'pkg:pub/${Uri.encodeComponent(name.toLowerCase())}@$v',
+      'npm' =>
+        name.startsWith('@') && name.contains('/')
+            ? 'pkg:npm/%40${Uri.encodeComponent(name.substring(1).split('/').first)}'
+                  '/${Uri.encodeComponent(name.split('/').skip(1).join('/'))}@$v'
+            : 'pkg:npm/${Uri.encodeComponent(name)}@$v',
+      'cargo' => 'pkg:cargo/${Uri.encodeComponent(name)}@$v',
+      'pypi' => 'pkg:pypi/${name.toLowerCase().replaceAll(RegExp(r'[-_.]+'), '-')}@$v',
+      'go' => 'pkg:golang/${name.split('/').map(Uri.encodeComponent).join('/')}@$v',
+      _ => null,
     };
-    return 'pkg:$type/${Uri.encodeComponent(name)}@${Uri.encodeComponent(version)}';
   }
+
+  /// Back-compat view; empty when [purlOrNull] is null. Prefer
+  /// [purlOrNull] in new code so "no honest purl" is explicit.
+  String get purl => purlOrNull ?? '';
 
   String get key => '$ecosystem:$name@$version';
 
@@ -96,6 +135,9 @@ class Component {
     'ecosystem': ecosystem,
     'direct': direct,
     'source': source,
+    'integrity': integrity,
+    'sourceKind': sourceKind,
+    'sourceUrl': sourceUrl,
   };
 
   static Component? fromJson(Object? raw) {
@@ -109,16 +151,75 @@ class Component {
       ecosystem: sanitizeField(raw['ecosystem'], cap: 32),
       direct: raw['direct'] == true,
       source: sanitizeField(raw['source'], cap: 64),
+      integrity: sanitizeField(raw['integrity'], cap: 200),
+      sourceKind: sanitizeField(raw['sourceKind'], cap: 32),
+      sourceUrl: _httpsUrlOrEmpty(raw['sourceUrl']),
     );
   }
 }
 
+/// Only an https URL with no userinfo may be recorded as provenance;
+/// a lockfile pointing at http/file/git-with-credentials is data to
+/// flag via sourceKind, not a URL to republish in an SBOM.
+String _httpsUrlOrEmpty(Object? raw) {
+  final s = sanitizeField(raw, cap: 500);
+  final uri = Uri.tryParse(s);
+  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty || uri.userInfo.isNotEmpty) {
+    return '';
+  }
+  return s;
+}
+
+/// Normalizes a lockfile integrity value to `alg:value`, or '' when
+/// it is not a recognizable sha1/sha256/sha512 pin. Accepts the
+/// shapes lockfiles actually write: `sha512-<base64>` (npm/pnpm),
+/// bare hex (pub sha256, cargo checksum, requirements --hash), and
+/// `sha256:<hex>`.
+String normalizeIntegrity(Object? raw, {String defaultAlg = 'sha256'}) {
+  var s = sanitizeField(raw, cap: 300);
+  if (s.isEmpty) return '';
+  var alg = defaultAlg;
+  final m = RegExp(r'^(sha1|sha256|sha512)[-:](.+)$').firstMatch(s);
+  if (m != null) {
+    alg = m.group(1)!;
+    s = m.group(2)!;
+  }
+  final hexLen = {'sha1': 40, 'sha256': 64, 'sha512': 128}[alg]!;
+  if (RegExp('^[0-9a-fA-F]{$hexLen}\$').hasMatch(s)) {
+    return '$alg:${s.toLowerCase()}';
+  }
+  // Base64 digest (npm integrity). Length must match the algorithm.
+  try {
+    final bytes = base64Decode(s);
+    final want = {'sha1': 20, 'sha256': 32, 'sha512': 64}[alg]!;
+    if (bytes.length == want) return '$alg:$s';
+  } catch (_) {}
+  return '';
+}
+
+/// CycloneDX/SPDX hash entry for [integrity], or null. Base64
+/// digests are converted to the hex both formats require.
+({String cdxAlg, String spdxAlg, String hex})? integrityHash(String integrity) {
+  final m = RegExp(r'^(sha1|sha256|sha512):(.+)$').firstMatch(integrity);
+  if (m == null) return null;
+  final alg = m.group(1)!;
+  var value = m.group(2)!;
+  if (!RegExp(r'^[0-9a-f]+$').hasMatch(value)) {
+    try {
+      value = base64Decode(value).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    } catch (_) {
+      return null;
+    }
+  }
+  return (
+    cdxAlg: {'sha1': 'SHA-1', 'sha256': 'SHA-256', 'sha512': 'SHA-512'}[alg]!,
+    spdxAlg: alg.toUpperCase(),
+    hex: value,
+  );
+}
+
 class Inventory with ScanCompleteness {
-  const Inventory(
-    this.components, {
-    this.manifest = '',
-    this.issues = const [],
-  });
+  const Inventory(this.components, {this.manifest = '', this.issues = const []});
   final List<Component> components;
   final String manifest;
 
@@ -129,7 +230,12 @@ class Inventory with ScanCompleteness {
   @override
   final List<ScanIssue> issues;
 
-  /// CycloneDX 1.5 SBOM.
+  /// CycloneDX 1.5 SBOM. Honesty rules: a component only gets a
+  /// purl when it really is the registry package (git/path code
+  /// gets none, with the reason as a property), hashes appear only
+  /// when the lockfile pinned one (`jarvinho:integrity` says
+  /// pinned/unpinned per component), and an incomplete inventory
+  /// says so in the document itself.
   Map<String, Object?> toCycloneDx() => {
     'bomFormat': 'CycloneDX',
     'specVersion': '1.5',
@@ -138,62 +244,91 @@ class Inventory with ScanCompleteness {
       'tools': [
         {'vendor': 'Jarvinho', 'name': 'Sentinel', 'version': '1'},
       ],
-      if (manifest.isNotEmpty)
-        'component': {'type': 'application', 'name': sanitizeField(manifest)},
-      // An SBOM from a partial parse must say so in the document
-      // itself, not just in the UI that generated it.
+      if (manifest.isNotEmpty) 'component': {'type': 'application', 'name': sanitizeField(manifest)},
       'properties': [
         {'name': 'jarvinho:complete', 'value': '$isComplete'},
-        for (final issue in issues)
-          {'name': 'jarvinho:scan-issue', 'value': sanitizeField('$issue')},
+        for (final issue in issues) {'name': 'jarvinho:scan-issue', 'value': sanitizeField('$issue')},
       ],
     },
     'components': [
       for (final c in components)
         {
           'type': 'library',
+          'bom-ref': c.purlOrNull ?? c.key,
           'name': c.name,
           'version': c.version,
-          'purl': c.purl,
+          if (c.purlOrNull != null) 'purl': c.purlOrNull,
+          if (integrityHash(c.integrity) != null)
+            'hashes': [
+              {'alg': integrityHash(c.integrity)!.cdxAlg, 'content': integrityHash(c.integrity)!.hex},
+            ],
+          if (c.sourceUrl.isNotEmpty)
+            'externalReferences': [
+              {'type': 'distribution', 'url': c.sourceUrl},
+            ],
           'properties': [
             {'name': 'jarvinho:direct', 'value': '${c.direct}'},
             {'name': 'jarvinho:ecosystem', 'value': c.ecosystem},
+            {'name': 'jarvinho:integrity', 'value': c.hasIntegrity ? 'pinned' : 'unpinned'},
+            if (c.sourceKind.isNotEmpty) {'name': 'jarvinho:source-kind', 'value': c.sourceKind},
+            if (c.purlOrNull == null)
+              {
+                'name': 'jarvinho:purl-omitted',
+                'value':
+                    'not a registry package (source: '
+                    '${c.sourceKind.isEmpty ? 'unknown ecosystem' : c.sourceKind})',
+              },
           ],
         },
     ],
   };
 
-  /// SPDX 2.3 JSON SBOM.
+  /// SPDX 2.3 JSON SBOM, same honesty rules as [toCycloneDx]:
+  /// checksums only from real lockfile pins, downloadLocation is
+  /// the recorded https source or NOASSERTION (never invented),
+  /// purl externalRef only for real registry packages.
   Map<String, Object?> toSpdx() => {
     'spdxVersion': 'SPDX-2.3',
     'dataLicense': 'CC0-1.0',
     'SPDXID': 'SPDXRef-DOCUMENT',
     'name': sanitizeField(manifest.isEmpty ? 'jarvinho-sentinel' : manifest),
-    'documentNamespace':
-        'https://jarvinho.invalid/sentinel/${DateTime.now().millisecondsSinceEpoch}',
+    'documentNamespace': 'https://jarvinho.invalid/sentinel/${DateTime.now().millisecondsSinceEpoch}',
     'creationInfo': {
       'created': DateTime.now().toUtc().toIso8601String(),
       'creators': ['Tool: Jarvinho-Sentinel-1'],
     },
-    if (!isComplete)
-      'comment': sanitizeField(
-        'INCOMPLETE inventory: ${issues.join('; ')}',
-        cap: 500,
-      ),
+    'comment': sanitizeField(
+      [
+        if (!isComplete) 'INCOMPLETE inventory: ${issues.join('; ')}',
+        'Components without a checksum had no integrity pin in the '
+            'lockfile; git/path components carry no registry purl.',
+      ].join(' '),
+      cap: 500,
+    ),
     'packages': [
       for (var i = 0; i < components.length; i++)
         {
           'SPDXID': 'SPDXRef-Package-$i',
           'name': components[i].name,
           'versionInfo': components[i].version,
-          'downloadLocation': 'NOASSERTION',
-          'externalRefs': [
-            {
-              'referenceCategory': 'PACKAGE-MANAGER',
-              'referenceType': 'purl',
-              'referenceLocator': components[i].purl,
-            },
-          ],
+          'downloadLocation': components[i].sourceUrl.isEmpty ? 'NOASSERTION' : components[i].sourceUrl,
+          'filesAnalyzed': false,
+          'supplier': 'NOASSERTION',
+          if (integrityHash(components[i].integrity) != null)
+            'checksums': [
+              {
+                'algorithm': integrityHash(components[i].integrity)!.spdxAlg,
+                'checksumValue': integrityHash(components[i].integrity)!.hex,
+              },
+            ],
+          if (components[i].purlOrNull != null)
+            'externalRefs': [
+              {
+                'referenceCategory': 'PACKAGE-MANAGER',
+                'referenceType': 'purl',
+                'referenceLocator': components[i].purlOrNull,
+              },
+            ],
         },
     ],
   };
@@ -213,9 +348,7 @@ ScanIssue _dropped(int count, String what) => ScanIssue(
       'their vulnerabilities are unknown',
 );
 
-({List<Component> components, List<ScanIssue> issues}) _dedupe(
-  Iterable<Component> items,
-) {
+({List<Component> components, List<ScanIssue> issues}) _dedupe(Iterable<Component> items) {
   final seen = <String>{};
   final out = <Component>[];
   var invalid = 0;
@@ -247,8 +380,7 @@ ScanIssue _dropped(int count, String what) => ScanIssue(
   );
 }
 
-String _bounded(String text) =>
-    text.length > maxManifestChars ? text.substring(0, maxManifestChars) : text;
+String _bounded(String text) => text.length > maxManifestChars ? text.substring(0, maxManifestChars) : text;
 
 const _supportedManifests = {
   'pubspec.lock',
@@ -283,9 +415,7 @@ Inventory parseManifest(String filename, String text) {
     return Inventory(
       const [],
       manifest: name,
-      issues: [
-        ScanIssue('empty-manifest', '$name is empty; nothing was inventoried'),
-      ],
+      issues: [ScanIssue('empty-manifest', '$name is empty; nothing was inventoried')],
     );
   }
   final issues = <ScanIssue>[
@@ -309,9 +439,7 @@ Inventory parseManifest(String filename, String text) {
     };
     // 'empty-requirements' is the parser's marker for a legitimately
     // empty requirements file, not an incompleteness issue.
-    final legitimatelyEmpty = outcome.issues.any(
-      (i) => i.kind == 'empty-requirements',
-    );
+    final legitimatelyEmpty = outcome.issues.any((i) => i.kind == 'empty-requirements');
     issues.addAll(outcome.issues.where((i) => i.kind != 'empty-requirements'));
     final deduped = _dedupe(outcome.components);
     issues.addAll(deduped.issues);
@@ -350,6 +478,16 @@ _ParseOutcome _parsePubspecLock(String body) {
   var dropped = 0;
   String? current;
   var direct = false;
+  var sourceKind = '';
+  var integrity = '';
+  var sourceUrl = '';
+  void reset() {
+    direct = false;
+    sourceKind = '';
+    integrity = '';
+    sourceUrl = '';
+  }
+
   for (final line in body.split('\n')) {
     final pkg = RegExp(r'^  ([a-zA-Z0-9_]+):\s*$').firstMatch(line);
     if (pkg != null) {
@@ -357,13 +495,31 @@ _ParseOutcome _parsePubspecLock(String body) {
       // truncated/malformed entry, counted instead of forgotten.
       if (current != null && current != 'sdks') dropped++;
       current = pkg.group(1);
-      direct = false;
+      reset();
       continue;
     }
-    if (current == null) continue;
+    if (current == null || current == 'sdks') continue;
     if (line.contains('dependency: "direct')) direct = true;
+    final src = RegExp(r'^\s+source:\s*(\S+)\s*$').firstMatch(line);
+    if (src != null) {
+      sourceKind = switch (src.group(1)) {
+        'hosted' => 'registry',
+        'git' => 'git',
+        'path' => 'path',
+        'sdk' => 'path',
+        _ => '',
+      };
+    }
+    // sha256/url appear inline in `description: {...}` or as nested
+    // description fields; either way they are this package's pin.
+    final sha = RegExp(r'sha256:\s*"?([0-9a-fA-F]{64})"?').firstMatch(line);
+    if (sha != null) integrity = normalizeIntegrity(sha.group(1));
+    final url = RegExp(r'url:\s*"?([^"\s,}]+)"?').firstMatch(line);
+    if (url != null && sourceKind != 'git') {
+      sourceUrl = _httpsUrlOrEmpty(url.group(1));
+    }
     final v = RegExp(r'^\s+version:\s*"?([^"\s]+)"?\s*$').firstMatch(line);
-    if (v != null && current != 'sdks') {
+    if (v != null) {
       out.add(
         Component(
           name: current,
@@ -371,25 +527,24 @@ _ParseOutcome _parsePubspecLock(String body) {
           ecosystem: 'pub',
           direct: direct,
           source: 'pubspec.lock',
+          integrity: integrity,
+          sourceKind: sourceKind,
+          sourceUrl: sourceUrl,
         ),
       );
       current = null;
+      reset();
     }
   }
   if (current != null && current != 'sdks') dropped++;
-  return _ParseOutcome(out, [
-    if (dropped > 0) _dropped(dropped, 'pubspec.lock package entries'),
-  ]);
+  return _ParseOutcome(out, [if (dropped > 0) _dropped(dropped, 'pubspec.lock package entries')]);
 }
 
 _ParseOutcome _parsePackageLock(String body) {
   final decoded = jsonDecode(body); // throws -> malformed-manifest
   if (decoded is! Map) {
     return _ParseOutcome(const [], [
-      const ScanIssue(
-        'malformed-manifest',
-        'package-lock.json is not a JSON object; nothing was inventoried',
-      ),
+      const ScanIssue('malformed-manifest', 'package-lock.json is not a JSON object; nothing was inventoried'),
     ]);
   }
   final out = <Component>[];
@@ -402,13 +557,13 @@ _ParseOutcome _parsePackageLock(String body) {
       final idx = p.lastIndexOf('node_modules/');
       if (idx < 0) return; // root project entry, not a dependency
       final name = p.substring(idx + 'node_modules/'.length);
-      final version = meta is Map
-          ? sanitizeField(meta['version'], cap: 64)
-          : '';
+      final version = meta is Map ? sanitizeField(meta['version'], cap: 64) : '';
       if (version.isEmpty) {
         dropped++;
         return;
       }
+      final metaMap = meta is Map ? meta : const {};
+      final resolved = _httpsUrlOrEmpty(metaMap['resolved']);
       out.add(
         Component(
           name: name,
@@ -416,18 +571,26 @@ _ParseOutcome _parsePackageLock(String body) {
           ecosystem: 'npm',
           direct: !p.substring(0, idx).contains('node_modules'),
           source: 'package-lock.json',
+          integrity: normalizeIntegrity(metaMap['integrity']),
+          // A linked workspace package or a file:/git: version is
+          // not the registry package of that name.
+          sourceKind: metaMap['link'] == true || version.startsWith('file:') || version.startsWith('link:')
+              ? 'path'
+              : version.startsWith('git') || version.contains('://')
+              ? 'git'
+              : 'registry',
+          sourceUrl: resolved,
         ),
       );
     });
   } else if (deps is Map) {
     deps.forEach((name, meta) {
-      final version = meta is Map
-          ? sanitizeField(meta['version'], cap: 64)
-          : '';
+      final version = meta is Map ? sanitizeField(meta['version'], cap: 64) : '';
       if (version.isEmpty) {
         dropped++;
         return;
       }
+      final metaMap = meta is Map ? meta : const {};
       out.add(
         Component(
           name: '$name',
@@ -435,6 +598,9 @@ _ParseOutcome _parsePackageLock(String body) {
           ecosystem: 'npm',
           direct: true,
           source: 'package-lock.json',
+          integrity: normalizeIntegrity(metaMap['integrity']),
+          sourceKind: 'registry',
+          sourceUrl: _httpsUrlOrEmpty(metaMap['resolved']),
         ),
       );
     });
@@ -447,28 +613,49 @@ _ParseOutcome _parsePackageLock(String body) {
       ),
     ]);
   }
-  return _ParseOutcome(out, [
-    if (dropped > 0) _dropped(dropped, 'package-lock.json entries'),
-  ]);
+  return _ParseOutcome(out, [if (dropped > 0) _dropped(dropped, 'package-lock.json entries')]);
 }
 
 _ParseOutcome _parsePnpmLock(String body) {
   final out = <Component>[];
+  // Package keys are followed by an indented resolution line that
+  // may carry the integrity pin; attach it to the package above.
+  Component? pending;
+  void flush() {
+    if (pending != null) out.add(pending!);
+    pending = null;
+  }
+
   for (final line in body.split('\n')) {
-    final m = RegExp(
-      r"^\s{2}'?/?(@?[a-zA-Z0-9._-]+(?:/[a-zA-Z0-9._-]+)?)@([^':(\s]+)",
-    ).firstMatch(line);
+    final m = RegExp(r"^\s{2}'?/?(@?[a-zA-Z0-9._-]+(?:/[a-zA-Z0-9._-]+)?)@([^':(\s]+)").firstMatch(line);
     if (m != null) {
-      out.add(
-        Component(
-          name: m.group(1)!,
-          version: m.group(2)!,
-          ecosystem: 'npm',
-          source: 'pnpm-lock.yaml',
-        ),
+      flush();
+      pending = Component(
+        name: m.group(1)!,
+        version: m.group(2)!,
+        ecosystem: 'npm',
+        source: 'pnpm-lock.yaml',
+        sourceKind: 'registry',
       );
+      continue;
+    }
+    if (pending != null) {
+      final integ = RegExp(r'integrity:\s*(sha(?:1|256|512)-[A-Za-z0-9+/=]+)').firstMatch(line);
+      if (integ != null) {
+        final c = pending!;
+        pending = Component(
+          name: c.name,
+          version: c.version,
+          ecosystem: c.ecosystem,
+          direct: c.direct,
+          source: c.source,
+          integrity: normalizeIntegrity(integ.group(1)),
+          sourceKind: c.sourceKind,
+        );
+      }
     }
   }
+  flush();
   // No reliable per-entry dropped signal in this line format; the
   // zero-components guard in parseManifest covers total failure.
   return _ParseOutcome(out);
@@ -478,47 +665,72 @@ _ParseOutcome _parseCargoLock(String body) {
   final out = <Component>[];
   var dropped = 0;
   String? name;
+  String? version;
+  var sourceKind = '';
+  var integrity = '';
+  void flush() {
+    if (name == null && version == null) return;
+    if (name == null || version == null) {
+      dropped++; // truncated entry: name without version or vice versa
+    } else {
+      out.add(
+        Component(
+          name: name!,
+          version: version!,
+          ecosystem: 'cargo',
+          source: 'Cargo.lock',
+          integrity: integrity,
+          sourceKind: sourceKind,
+        ),
+      );
+    }
+    name = null;
+    version = null;
+    sourceKind = '';
+    integrity = '';
+  }
+
   for (final raw in body.split('\n')) {
     final line = raw.trim();
     if (line == '[[package]]') {
-      if (name != null) dropped++; // previous package had no version
-      name = null;
+      flush();
       continue;
     }
     final n = RegExp(r'^name\s*=\s*"([^"]+)"').firstMatch(line);
     if (n != null) {
-      if (name != null) dropped++;
+      if (name != null) flush();
       name = n.group(1);
       continue;
     }
     final v = RegExp(r'^version\s*=\s*"([^"]+)"').firstMatch(line);
     if (v != null) {
-      if (name == null) {
-        dropped++; // version without a package: truncated entry
-      } else {
-        out.add(
-          Component(
-            name: name,
-            version: v.group(1)!,
-            ecosystem: 'cargo',
-            source: 'Cargo.lock',
-          ),
-        );
-        name = null;
-      }
+      version = v.group(1);
+      continue;
     }
+    final src = RegExp(r'^source\s*=\s*"([^"]+)"').firstMatch(line);
+    if (src != null) {
+      final value = src.group(1)!;
+      sourceKind = value.startsWith('registry+')
+          ? 'registry'
+          : value.startsWith('git+')
+          ? 'git'
+          : '';
+      continue;
+    }
+    final sum = RegExp(r'^checksum\s*=\s*"([0-9a-fA-F]{64})"').firstMatch(line);
+    if (sum != null) integrity = normalizeIntegrity(sum.group(1));
   }
-  if (name != null) dropped++;
-  return _ParseOutcome(out, [
-    if (dropped > 0) _dropped(dropped, 'Cargo.lock package entries'),
-  ]);
+  flush();
+  return _ParseOutcome(out, [if (dropped > 0) _dropped(dropped, 'Cargo.lock package entries')]);
 }
 
 _ParseOutcome _parseRequirements(String body) {
   final out = <Component>[];
   var dropped = 0;
   var sawRequirement = false;
-  for (final raw in body.split('\n')) {
+  // Join backslash continuations first: --hash pins live there.
+  final logical = body.replaceAll(RegExp(r'\\\n\s*'), ' ');
+  for (final raw in logical.split('\n')) {
     final line = raw.split('#').first.trim();
     if (line.isEmpty) continue;
     sawRequirement = true;
@@ -528,9 +740,9 @@ _ParseOutcome _parseRequirements(String body) {
       dropped++;
       continue;
     }
-    final m = RegExp(
-      r'^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?\s*==\s*([A-Za-z0-9.+!-]+)',
-    ).firstMatch(line);
+    final hash = RegExp(r'--hash=sha256:([0-9a-fA-F]{64})').firstMatch(line);
+    final integrity = hash == null ? '' : normalizeIntegrity(hash.group(1));
+    final m = RegExp(r'^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?\s*==\s*([A-Za-z0-9.+!-]+)').firstMatch(line);
     if (m != null) {
       out.add(
         Component(
@@ -539,24 +751,46 @@ _ParseOutcome _parseRequirements(String body) {
           ecosystem: 'pypi',
           direct: true,
           source: 'requirements.txt',
+          integrity: integrity,
+          sourceKind: 'registry',
         ),
       );
-    } else {
-      // Unpinned/ranged/URL requirement: the installed version is
-      // unknown, so it cannot be checked and must not vanish.
-      dropped++;
+      continue;
     }
+    // Direct reference `name @ https://.../pkg-1.0.tar.gz#sha256=...`:
+    // real code, but not the PyPI package of that name — no purl.
+    final direct = RegExp(r'^([A-Za-z0-9._-]+)(?:\[[^\]]*\])?\s*@\s*(https://\S+)').firstMatch(raw.trim());
+    if (direct != null) {
+      final url = direct.group(2)!;
+      final frag = RegExp(r'#sha256=([0-9a-fA-F]{64})').firstMatch(url);
+      final versionGuess = RegExp(r'[-_]([0-9][A-Za-z0-9.+!]*)\.(?:tar\.gz|whl|zip)').firstMatch(url);
+      if (versionGuess == null) {
+        dropped++;
+        continue;
+      }
+      out.add(
+        Component(
+          name: direct.group(1)!.toLowerCase(),
+          version: versionGuess.group(1)!,
+          ecosystem: 'pypi',
+          direct: true,
+          source: 'requirements.txt',
+          integrity: frag == null ? integrity : normalizeIntegrity(frag.group(1)),
+          sourceKind: 'direct-url',
+          sourceUrl: _httpsUrlOrEmpty(url.split('#').first),
+        ),
+      );
+      continue;
+    }
+    // Unpinned/ranged/URL requirement: the installed version is
+    // unknown, so it cannot be checked and must not vanish.
+    dropped++;
   }
   return _ParseOutcome(out, [
-    if (dropped > 0)
-      _dropped(
-        dropped,
-        'requirements.txt lines (unpinned, ranged or included)',
-      ),
+    if (dropped > 0) _dropped(dropped, 'requirements.txt lines (unpinned, ranged or included)'),
     // Comments/blank only is a legitimately empty requirements file;
     // signal that to parseManifest's zero-components guard.
-    if (!sawRequirement)
-      const ScanIssue('empty-requirements', 'no requirements listed'),
+    if (!sawRequirement) const ScanIssue('empty-requirements', 'no requirements listed'),
   ]);
 }
 
@@ -580,9 +814,8 @@ _ParseOutcome _parseGoMod(String body) {
       dropped++;
       continue;
     }
-    final m = RegExp(
-      r'^\s*(?:require\s+)?([a-zA-Z0-9./_-]+\.[a-z]{2,}[a-zA-Z0-9./_-]*)\s+(v[0-9][^\s]*)',
-    ).firstMatch(raw);
+    final m = RegExp(r'^\s*(?:require\s+)?([a-zA-Z0-9./_-]+\.[a-z]{2,}[a-zA-Z0-9./_-]*)\s+(v[0-9][^\s]*)')
+        .firstMatch(raw);
     if (m != null) {
       out.add(
         Component(
@@ -591,6 +824,9 @@ _ParseOutcome _parseGoMod(String body) {
           ecosystem: 'go',
           direct: !raw.contains('// indirect'),
           source: 'go.mod',
+          // Module proxy code; hashes live in go.sum, which this
+          // parser does not read — integrity stays honestly empty.
+          sourceKind: 'registry',
         ),
       );
     } else if (line.startsWith('require ') || inRequireBlock) {
@@ -688,11 +924,7 @@ int levenshtein(String a, String b) {
     final cur = [i, ...List.filled(b.length, 0)];
     for (var j = 1; j <= b.length; j++) {
       final cost = a[i - 1] == b[j - 1] ? 0 : 1;
-      cur[j] = [
-        prev[j] + 1,
-        cur[j - 1] + 1,
-        prev[j - 1] + cost,
-      ].reduce((x, y) => x < y ? x : y);
+      cur[j] = [prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost].reduce((x, y) => x < y ? x : y);
     }
     prev = cur;
   }
@@ -701,28 +933,21 @@ int levenshtein(String a, String b) {
 
 class Signal {
   const Signal(this.kind, this.detail, {this.severity = 0});
-  final String
-  kind; // typosquat, abandoned, maintainer-change, malicious, known-exploited
+  final String kind; // typosquat, abandoned, maintainer-change, malicious, known-exploited
   final String detail;
   final double severity; // 0..10
 }
 
 /// Heuristic signals that need no network. A near-miss of a popular name
 /// is a warning to verify, never proof of malice.
-List<Signal> heuristicSignals(
-  Component c, {
-  DateTime? lastPublished,
-  bool maintainerChanged = false,
-  DateTime? now,
-}) {
+List<Signal> heuristicSignals(Component c, {DateTime? lastPublished, bool maintainerChanged = false, DateTime? now}) {
   final out = <Signal>[];
   final base = c.name.split('/').last.toLowerCase();
   for (final popular in popularPackages[c.ecosystem] ?? const <String>[]) {
     if (base == popular) continue;
     final d = levenshtein(base, popular);
     final transposed =
-        base.length == popular.length &&
-        (base.split('')..sort()).join() == (popular.split('')..sort()).join();
+        base.length == popular.length && (base.split('')..sort()).join() == (popular.split('')..sort()).join();
     if (d == 1 || transposed || (d == 2 && popular.length >= 7)) {
       out.add(
         Signal(
@@ -737,13 +962,7 @@ List<Signal> heuristicSignals(
   if (lastPublished != null) {
     final age = (now ?? DateTime.now()).difference(lastPublished).inDays;
     if (age > 730) {
-      out.add(
-        Signal(
-          'abandoned',
-          'No release in $age days — may be abandoned or unmaintained.',
-          severity: 4,
-        ),
-      );
+      out.add(Signal('abandoned', 'No release in $age days — may be abandoned or unmaintained.', severity: 4));
     }
   }
   if (maintainerChanged) {
@@ -765,18 +984,50 @@ class Vulnerability {
     required this.id,
     this.summary = '',
     this.severity = 0,
+    this.severityBasis = '',
     this.fixedVersion,
     this.knownExploited = false,
     this.malicious = false,
     this.source = 'OSV',
+    this.aliases = const [],
   });
   final String id;
   final String summary;
-  final double severity; // CVSS-like 0..10, 0 = unknown
+
+  /// CVSS base score 0..10 when one was actually computed from a
+  /// vector or published as a number; 0 = unknown. A qualitative
+  /// bucket (HIGH/MODERATE/...) is never dressed up as an exact
+  /// score: it lands here only as a floor with [severityBasis]
+  /// saying `bucket:HIGH (floor, not a CVSS score)`.
+  final double severity;
+
+  /// How [severity] was derived: `cvss-v3`, `cvss-v2`, `published`,
+  /// `bucket:<LEVEL> (floor, not a CVSS score)`, or empty = unknown.
+  final String severityBasis;
   final String? fixedVersion;
   final bool knownExploited;
   final bool malicious;
   final String source;
+
+  /// Other ids for the same advisory (OSV `aliases`, e.g. a GHSA id
+  /// whose alias is the CVE). KEV is keyed by CVE, so matching only
+  /// [id] would miss every GHSA-primary finding.
+  final List<String> aliases;
+
+  /// Every id this advisory is known by, upper-cased for matching.
+  Set<String> get allIds => {id.toUpperCase(), for (final a in aliases) a.toUpperCase()};
+
+  Vulnerability copyWith({bool? knownExploited, String? source}) => Vulnerability(
+    id: id,
+    summary: summary,
+    severity: severity,
+    severityBasis: severityBasis,
+    fixedVersion: fixedVersion,
+    knownExploited: knownExploited ?? this.knownExploited,
+    malicious: malicious,
+    source: source ?? this.source,
+    aliases: aliases,
+  );
 }
 
 class Finding {
@@ -816,16 +1067,19 @@ bool isReachable(Component c, String codeText) {
   return patterns.any(code.contains);
 }
 
-Finding prioritize(
-  Component c,
-  Vulnerability v, {
-  bool reachable = false,
-  List<Signal> signals = const [],
-}) {
+Finding prioritize(Component c, Vulnerability v, {bool reachable = false, List<Signal> signals = const []}) {
   final reasons = <String>[];
   var score = v.severity * 6; // up to 60 from severity
   if (v.severity > 0) {
-    reasons.add('severity ${v.severity.toStringAsFixed(1)}/10');
+    reasons.add(
+      v.severityBasis.startsWith('bucket:')
+          ? 'severity at least ${v.severity.toStringAsFixed(1)}/10 '
+                '(${v.severityBasis})'
+          : 'severity ${v.severity.toStringAsFixed(1)}/10'
+                '${v.severityBasis.isEmpty ? '' : ' (${v.severityBasis})'}',
+    );
+  } else if (!v.malicious) {
+    reasons.add('severity unknown (no CVSS score published)');
   }
   if (v.malicious) {
     score = 100;
@@ -840,9 +1094,7 @@ Finding prioritize(
     reasons.add('used by project code (reachable)');
   } else {
     score -= 10;
-    reasons.add(
-      'no direct use found in supplied code (may still be transitive)',
-    );
+    reasons.add('no direct use found in supplied code (may still be transitive)');
   }
   if (c.direct) {
     score += 5;
@@ -905,11 +1157,7 @@ List<Finding> prioritizeAll(
 /// explicitly INCOMPLETE/UNKNOWN — an empty findings list then means
 /// "not (fully) checked", never "no vulnerabilities", and a zero
 /// known-exploited count is never stated as fact.
-String summarizeFindings(
-  List<Finding> findings, {
-  List<ScanIssue> issues = const [],
-  bool kevChecked = true,
-}) {
+String summarizeFindings(List<Finding> findings, {List<ScanIssue> issues = const [], bool kevChecked = true}) {
   final incomplete = issues.isNotEmpty || !kevChecked;
   final banner = !incomplete
       ? ''
@@ -946,9 +1194,7 @@ class FixProposal {
   final String evidenceBefore;
   final String testCommand;
 
-  bool get applicable =>
-      finding.vulnerability.fixedVersion != null &&
-      !finding.vulnerability.malicious;
+  bool get applicable => finding.vulnerability.fixedVersion != null && !finding.vulnerability.malicious;
 }
 
 /// Builds a proposal only. Applying it is outside Sentinel: a human (or
@@ -962,8 +1208,7 @@ FixProposal proposeFix(Finding f) {
     diff =
         '- ${c.name}: ${c.version}  # REMOVE: malicious advisory ${v.id}; audit code that ran it, rotate exposed secrets';
   } else if (v.fixedVersion != null) {
-    diff =
-        '- ${c.name}: ${c.version}\n+ ${c.name}: ${v.fixedVersion}  # fixes ${v.id}';
+    diff = '- ${c.name}: ${c.version}\n+ ${c.name}: ${v.fixedVersion}  # fixes ${v.id}';
   } else {
     diff =
         '# No fixed version for ${v.id} in ${c.name} ${c.version}: pin, replace, or mitigate; do not upgrade blindly.';
@@ -979,8 +1224,7 @@ FixProposal proposeFix(Finding f) {
   return FixProposal(
     finding: f,
     diff: diff,
-    evidenceBefore:
-        '${f.priority} score ${f.score.toStringAsFixed(0)}/100; ${f.reasons.join('; ')}',
+    evidenceBefore: '${f.priority} score ${f.score.toStringAsFixed(0)}/100; ${f.reasons.join('; ')}',
     testCommand: test,
   );
 }
@@ -1011,11 +1255,7 @@ class ApprovedFix {
 // ---- Phase 5: continuous monitoring ----
 
 class Snapshot {
-  const Snapshot({
-    required this.at,
-    required this.findingKeys,
-    required this.componentKeys,
-  });
+  const Snapshot({required this.at, required this.findingKeys, required this.componentKeys});
   final DateTime at;
   final Set<String> findingKeys;
   final Set<String> componentKeys;
@@ -1062,8 +1302,7 @@ class MonitorAlert {
 }
 
 class SentinelMonitor {
-  SentinelMonitor({List<Snapshot>? history, this.historyUnreadable = false})
-    : history = [...?history];
+  SentinelMonitor({List<Snapshot>? history, this.historyUnreadable = false}) : history = [...?history];
   final List<Snapshot> history;
   static const maxHistory = 100;
 

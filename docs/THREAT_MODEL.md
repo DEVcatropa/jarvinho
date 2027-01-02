@@ -30,7 +30,13 @@
    permission/idempotency registries fail closed).
 5. **Network** goes through the host allowlist client; user-typed hosts are
    explicit opt-ins, plain HTTP only for opted-in LAN addresses, tokens
-   never over HTTP.
+   never over HTTP. Fixed hosts are HTTPS on port 443 only, userinfo is
+   refused everywhere, and redirects are followed by the allowlist
+   client itself with every hop re-validated and credential headers
+   stripped cross-host — an allowed host cannot bounce a request (or a
+   key) elsewhere. MCP servers are allowlisted only while at least one
+   tool is enabled; a disabled server has no network reach. No service
+   defaults to a plain HTTP client.
 
 ## Threats per capability / Ameaças por capacidade
 
@@ -46,10 +52,10 @@
 | Secrets | Leakage into logs, errors, history, prompts | Central redactor on outputs; keys in secure storage; idempotency/audit/checkpoints store hashes or redacted text | Redactor patterns cannot catch every secret format |
 | Task recovery | Tampered checkpoint skips or repeats steps; restored permissions | Checkpoint integrity hash, index sequence validation, verified steps skipped, permissions never persisted (fresh authorization on resume), attempt epochs vs replay claims | Local attacker with storage write access can delete checkpoints (denial of recovery, not escalation) |
 | Task isolation | Permissions/variables/budgets leak between concurrent tasks | Immutable `ExecutionContext` (copied, unmodifiable, restrict-only derivation), per-run audit log and call budget, copied bindings/providers | Shared registries (audit/idempotency) are intentionally global; revocation affects all tasks |
-| Updates | Tampered or substituted APK, downgrade | SHA-256 verified against the release `.sha256` asset before bytes are returned; checksum must name the exact APK; download hosts allowlisted; size cap; rollback documented in `docs/SAFE_UPDATES.md` | Compromise of the GitHub account/release pipeline itself; checksum and APK come from the same release, so this proves integrity against transit/mirror tampering, not against a malicious release |
+| Updates | Tampered or substituted APK, downgrade | Settings-wired check via a scoped client pinned to `DEVcatropa/jarvinho` latest-release + `jarvinho-<tag>.apk(.sha256)` paths (github.com is not on the shared allowlist); draft/prerelease/loose tags refused; SHA-256 verified before bytes are returned; size cap; app never installs; rollback in `docs/SAFE_UPDATES.md` | Compromise of the GitHub account/release pipeline itself; checksum and APK come from the same release and there is no signature/attestation verification yet, so this proves integrity against transit/mirror tampering, not release genuineness |
 | Memory | Poisoned or corrupted long-term memory | Structured entries with source/confidence, corruption-tolerant load, user can view/delete | User-approved false memories persist until deleted |
 | Defense Lab | Lab tooling used against third parties | Authorized-lab-only design, synthetic data, audit list; no attack tooling | Misuse of general knowledge is out of scope |
-| Supply chain | Malicious dependency/action update | Lockfile-enforced CI, pinned action SHAs, dependency review, gitleaks, Sentinel SBOM/threat-intel | Zero-day in a pinned dependency |
+| Supply chain | Malicious dependency/action update | Lockfile-enforced CI, pinned action SHAs, dependency review, gitleaks, Sentinel SBOM (lockfile integrity pins + source-kind carried into CycloneDX/SPDX; no registry purl for git/path code) and threat-intel (CVSS computed from vectors, bucket floors labelled, fixed-version interval-matched, KEV via aliases, EUVD fuzzy/pagination honesty) | Zero-day in a pinned dependency; unpinned components (e.g. Go without go.sum) have no integrity anchor |
 
 ## Rules for new capabilities / Regras
 

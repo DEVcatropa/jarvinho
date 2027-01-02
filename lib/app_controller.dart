@@ -21,6 +21,7 @@ import 'features/mcp/mcp_store.dart';
 import 'features/mcp/tool_loop.dart';
 import 'features/prompts/prompt_library.dart';
 import 'features/tasks/task_recovery.dart';
+import 'features/update/update_check.dart';
 import 'l10n/app_localizations.dart';
 
 /// Native names of the bundled languages, used to tell the AI which language to answer in.
@@ -47,9 +48,17 @@ class AppController extends ChangeNotifier {
       idempotency = IdempotencyRegistry(store.prefs),
       permissionAudit = PermissionAuditRegistry(store.prefs),
       checkpoints = TaskCheckpointStore(store.prefs) {
-    // The only user-typed host allowed is the server of the current provider.
+    // User-typed hosts allowed: the current provider's server, and
+    // MCP servers with at least one tool enabled. A saved-but-disabled
+    // MCP server (no enabled tools) is NOT allowlisted: disabling a
+    // server must actually cut its network reach, not just hide its
+    // tools from the model.
     client = AllowlistClient(
-        () => [?settings.userServerUrl, for (final s in mcp.servers()) s.url],
+        () => [
+              ?settings.userServerUrl,
+              for (final s in mcp.servers())
+                if (s.enabledTools.isNotEmpty) s.url,
+            ],
         () => settings.allowLanHttp, inner);
     packs = LanguagePackService(store.prefs, client: client);
   }
@@ -214,6 +223,21 @@ class AppController extends ChangeNotifier {
     }
     return bindings;
   }
+
+  /// Update check (Settings): latest release via the scoped update
+  /// client — github.com is deliberately not on the shared
+  /// allowlist, so only the pinned repo/tag/asset paths are
+  /// reachable, and only from here.
+  Future<ReleaseInfo?> checkLatestRelease() =>
+      fetchLatestRelease(updateClient());
+
+  /// Download + SHA-256-verify the newer release APK. Returns null
+  /// when already current; throws [UpdateVerificationException]
+  /// when a newer release cannot be verified. Bytes are verified
+  /// and reported, never installed by the app (see update_check.dart
+  /// provenance note).
+  Future<VerifiedUpdate?> downloadVerifiedUpdate() =>
+      fetchVerifiedUpdate(updateClient(), currentVersion: jarvinhoVersion);
 
   String systemPrompt(BuildContext context) =>
       'You are Jarvinho, a concise voice assistant for software developers. '

@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 
+import '../net/host_allowlist.dart';
 import 'llm_provider.dart';
 
 /// Google Gemini through the Generative Language API (`generateContent`).
@@ -11,7 +12,7 @@ class GeminiProvider implements CancellableLlmProvider {
     required this.model,
     this.baseUrl = geminiBaseUrl,
     http.Client? client,
-  }) : _client = client ?? http.Client();
+  }) : _client = client ?? AllowlistClient(() => [baseUrl], () => false);
 
   static const geminiBaseUrl = 'https://generativelanguage.googleapis.com/v1beta';
 
